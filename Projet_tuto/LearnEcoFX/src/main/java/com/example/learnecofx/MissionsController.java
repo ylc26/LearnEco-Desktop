@@ -1,0 +1,266 @@
+package com.example.learnecofx;
+
+import com.learneco.app.model.ChildProfile;
+import com.learneco.app.model.Mission;
+import com.learneco.app.model.MissionValidation;
+import com.learneco.app.model.User;
+import com.learneco.app.model.enums.MissionStatus;
+import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.DialogUtil;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MissionsController {
+    @FXML
+    private ComboBox<ChildProfile> childFilterCombo;
+    @FXML
+    private Label pageTitleLabel;
+    @FXML
+    private FlowPane missionsContainer;
+    @FXML
+    private Button addMissionButton;
+
+    private User currentUser;
+    private List<ChildProfile> children = List.of();
+
+    @FXML
+    public void initialize() {
+        try {
+            currentUser = AppState.requireUser();
+            if (currentUser.getRole() == UserRole.CHILD) {
+                SceneRouter.goTo("enfant_missions.fxml");
+                return;
+            }
+
+            childFilterCombo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
+                @Override
+                protected void updateItem(ChildProfile item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setText(empty || item == null ? null : item.getDisplayName());
+                }
+            });
+            childFilterCombo.setButtonCell(new javafx.scene.control.ListCell<>() {
+                @Override
+                protected void updateItem(ChildProfile item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setText(empty || item == null ? null : item.getDisplayName());
+                }
+            });
+            childFilterCombo.valueProperty().addListener((obs, oldValue, newValue) -> refreshData());
+
+            refreshChildren();
+        } catch (Exception exception) {
+            AppState.logout();
+            SceneRouter.goTo("login.fxml");
+        }
+    }
+
+    @FXML
+    private void validateMission() {
+        AlertUtil.showWarning("Action contextuelle", "Selectionnez une mission.", "Utilisez les boutons dans la carte mission.");
+    }
+
+    @FXML
+    private void rejectMission() {
+        AlertUtil.showWarning("Action contextuelle", "Selectionnez une mission.", "Utilisez les boutons dans la carte mission.");
+    }
+
+    @FXML
+    private void openAddMission() {
+        SceneRouter.goTo("add_mission.fxml");
+    }
+
+    @FXML
+    private void goAccueil() {
+        SceneRouter.goTo("parent_dashboard.fxml");
+    }
+
+    @FXML
+    private void goJeux() {
+        SceneRouter.goTo("games_quiz.fxml");
+    }
+
+    @FXML
+    private void goStats() {
+        SceneRouter.goTo("statistiques.fxml");
+    }
+
+    @FXML
+    private void goClassement() {
+        SceneRouter.goTo("classement.fxml");
+    }
+
+    @FXML
+    private void goParametres() {
+        SceneRouter.goTo("parametres.fxml");
+    }
+
+    @FXML
+    private void logout() {
+        AppState.logout();
+        SceneRouter.goTo("login.fxml");
+    }
+
+    private void refreshChildren() {
+        children = AppState.context().getChildProfileService().listByAdult(currentUser);
+        childFilterCombo.getItems().setAll(children);
+        if (children.isEmpty()) {
+            childFilterCombo.setDisable(true);
+            addMissionButton.setDisable(true);
+            missionsContainer.getChildren().setAll(emptyMessage("Ajoutez d'abord un enfant pour gerer les missions."));
+            pageTitleLabel.setText("Missions");
+            return;
+        }
+        childFilterCombo.setDisable(false);
+        addMissionButton.setDisable(!currentUser.isPremium());
+
+        Long selectedId = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+        ChildProfile selected = children.stream()
+            .filter(child -> selectedId != null && child.getId() == selectedId)
+            .findFirst()
+            .orElse(children.get(0));
+        childFilterCombo.setValue(selected);
+        AppState.context().getSessionManager().setSelectedChildId(selected.getId());
+        refreshData();
+    }
+
+    private void refreshData() {
+        ChildProfile selectedChild = childFilterCombo.getValue();
+        if (selectedChild == null) {
+            missionsContainer.getChildren().setAll(emptyMessage("Aucun enfant selectionne."));
+            pageTitleLabel.setText("Missions");
+            return;
+        }
+
+        AppState.context().getSessionManager().setSelectedChildId(selectedChild.getId());
+        pageTitleLabel.setText("Missions - " + selectedChild.getDisplayName());
+
+        List<Mission> missions = AppState.context().getMissionService().listAvailableMissions(currentUser);
+        Map<Long, MissionStatus> statusByMission = new HashMap<>();
+        for (MissionValidation validation : AppState.context().getMissionService().listChildMissionStates(selectedChild.getId())) {
+            statusByMission.put(validation.getMissionId(), validation.getStatus());
+        }
+
+        missionsContainer.getChildren().clear();
+        for (Mission mission : missions) {
+            MissionStatus status = statusByMission.getOrDefault(mission.getId(), MissionStatus.NOT_COMPLETED);
+            missionsContainer.getChildren().add(buildMissionCard(selectedChild, mission, status));
+        }
+    }
+
+    private VBox buildMissionCard(ChildProfile selectedChild, Mission mission, MissionStatus status) {
+        VBox card = new VBox(12);
+        card.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "mission-card-pending" : "mission-card");
+        card.setPrefWidth(400);
+        card.setPadding(new Insets(22, 24, 22, 24));
+
+        HBox row = new HBox(16);
+        Label icon = new Label(iconForMission(mission.getIconKey()));
+        icon.getStyleClass().add("mission-icon");
+
+        VBox content = new VBox(10);
+        HBox titleRow = new HBox(10);
+        Label title = new Label(mission.getTitle() + (mission.isPremium() ? " (Premium)" : ""));
+        title.getStyleClass().add("mission-title");
+        Label points = new Label("+" + mission.getPoints() + " pts");
+        points.getStyleClass().add("points-badge");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+        titleRow.getChildren().addAll(title, spacer, points);
+
+        Label description = new Label(mission.getDescription());
+        description.getStyleClass().add("mission-desc");
+        description.setWrapText(true);
+
+        Label statusLabel = new Label("Etat: " + toFrenchStatus(status));
+        statusLabel.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "pending-text" : "status-text");
+
+        content.getChildren().addAll(titleRow, description, statusLabel);
+
+        if (status == MissionStatus.PENDING_VALIDATION) {
+            HBox actions = new HBox(10);
+            Button validate = new Button("Valider");
+            validate.getStyleClass().add("validate-btn");
+            validate.setOnAction(event -> validateMission(selectedChild, mission));
+            Button reject = new Button("Rejeter");
+            reject.getStyleClass().add("reject-btn");
+            reject.setOnAction(event -> rejectMission(selectedChild, mission));
+            actions.getChildren().addAll(validate, reject);
+            content.getChildren().add(actions);
+        }
+
+        row.getChildren().addAll(icon, content);
+        card.getChildren().add(row);
+        return card;
+    }
+
+    private VBox emptyMessage(String text) {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("big-card");
+        box.setPadding(new Insets(20));
+        Label label = new Label(text);
+        label.getStyleClass().add("page-subtitle");
+        box.getChildren().add(label);
+        return box;
+    }
+
+    private void validateMission(ChildProfile child, Mission mission) {
+        if (!DialogUtil.confirm("Confirmer validation", "Valider cette mission ?", "Les points seront ajoutes au score de l'enfant.")) {
+            return;
+        }
+        try {
+            AppState.context().getMissionService().validateByAdult(currentUser, mission.getId(), child.getId());
+            refreshData();
+            DialogUtil.showInfo("Mission validee", "Validation reussie", "Les points ont ete attribues.");
+        } catch (Exception exception) {
+            AlertUtil.showWarning("Validation impossible", "La mission ne peut pas etre validee.", exception.getMessage());
+        }
+    }
+
+    private void rejectMission(ChildProfile child, Mission mission) {
+        if (!DialogUtil.confirm("Confirmer rejet", "Rejeter cette mission ?", "La mission reviendra en etat non complete.")) {
+            return;
+        }
+        try {
+            AppState.context().getMissionService().rejectByAdult(currentUser, mission.getId(), child.getId());
+            refreshData();
+            DialogUtil.showInfo("Mission rejetee", "Rejet enregistre", "La mission a ete rejetee.");
+        } catch (Exception exception) {
+            AlertUtil.showWarning("Rejet impossible", "La mission ne peut pas etre rejetee.", exception.getMessage());
+        }
+    }
+
+    private String toFrenchStatus(MissionStatus status) {
+        return switch (status) {
+            case NOT_COMPLETED -> "Non completee";
+            case PENDING_VALIDATION -> "En attente";
+            case VALIDATED -> "Validee";
+        };
+    }
+
+    private String iconForMission(String iconKey) {
+        if (iconKey == null || iconKey.isBlank()) {
+            return "🎯";
+        }
+        return switch (iconKey.toLowerCase()) {
+            case "leaf", "🍃" -> "🍃";
+            case "droplet", "drop", "💧" -> "💧";
+            case "recycle", "♻", "♻️" -> "♻️";
+            case "sun", "☀" -> "☀️";
+            case "wind", "💨" -> "💨";
+            default -> iconKey;
+        };
+    }
+}

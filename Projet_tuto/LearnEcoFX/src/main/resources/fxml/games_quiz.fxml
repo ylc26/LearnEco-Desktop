@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.learnecofx.GamesController"
+            prefWidth="1200.0" prefHeight="780.0"
+            styleClass="root-container">
+
+    <left>
+        <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
+            <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
+
+            <HBox spacing="10" styleClass="logo-box">
+                <Label text="🌱" styleClass="logo-icon"/>
+                <Label text="LearnEco+" styleClass="logo-text"/>
+            </HBox>
+
+            <VBox spacing="10" styleClass="menu-box">
+                <Button text="Accueil" onAction="#goAccueil" styleClass="menu-btn"/>
+                <Button text="Missions" onAction="#goMissions" styleClass="menu-btn"/>
+                <Button text="Jeux" styleClass="menu-btn-active"/>
+                <Button text="Statistiques" onAction="#goStatistiques" styleClass="menu-btn"/>
+                <Button text="Classement" onAction="#goClassement" styleClass="menu-btn"/>
+                <Button text="Parametres" onAction="#goParametres" styleClass="menu-btn"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="24" styleClass="content-root">
+            <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <VBox spacing="6">
+                    <Label text="Quiz et Mini-jeux" styleClass="page-title"/>
+                    <Label text="Repondez au quiz pour gagner des points" styleClass="page-subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <ComboBox fx:id="quizSelector" prefWidth="260"/>
+            </HBox>
+
+            <HBox spacing="14">
+                <Button text="Quiz" styleClass="toggle-tab-active" onAction="#goQuiz"/>
+                <Button text="Mini-jeux" styleClass="toggle-tab" onAction="#goMiniGames"/>
+            </HBox>
+
+            <Button fx:id="createQuizButton"
+                    text="+ Creer un quiz personnalise"
+                    onAction="#openCreateQuiz"
+                    styleClass="purple-btn"
+                    maxWidth="300"/>
+
+            <VBox spacing="18" styleClass="big-card" maxWidth="860">
+                <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
+
+                <HBox>
+                    <Label fx:id="quizProgressLabel" text="Question 0 / 0" styleClass="small-muted"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="quizScoreLabel" text="Score: 0 pts" styleClass="green-text"/>
+                </HBox>
+
+                <ProgressBar fx:id="quizProgressBar" progress="0.0" prefWidth="760" styleClass="quiz-progress"/>
+
+                <Label fx:id="quizQuestionLabel"
+                       text="Aucune question disponible"
+                       wrapText="true"
+                       styleClass="quiz-question"/>
+
+                <Button fx:id="answer1Btn" text="Reponse 1" styleClass="quiz-answer" onAction="#selectAnswer1"/>
+                <Button fx:id="answer2Btn" text="Reponse 2" styleClass="quiz-answer" onAction="#selectAnswer2"/>
+                <Button fx:id="answer3Btn" text="Reponse 3" styleClass="quiz-answer" onAction="#selectAnswer3"/>
+                <Button fx:id="answer4Btn" text="Reponse 4" styleClass="quiz-answer" onAction="#selectAnswer4"/>
+
+                <HBox spacing="12">
+                    <Button text="Valider ma reponse" onAction="#validateAnswer" styleClass="validate-btn"/>
+                    <Button text="Question suivante" onAction="#nextQuestion" styleClass="btn-info"/>
+                    <Button text="Recommencer" onAction="#restartQuiz" styleClass="cancel-btn"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

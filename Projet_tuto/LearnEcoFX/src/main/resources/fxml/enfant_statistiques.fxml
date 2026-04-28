@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.learnecofx.EnfantStatistiquesController"
+            styleClass="root-bg">
+
+    <left>
+        <VBox prefWidth="230" styleClass="sidebar">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="12" prefHeight="80" styleClass="sidebar-top">
+                    <children>
+                        <Label text="🌱" styleClass="brand-icon"/>
+                        <Label text="LearnEco+" styleClass="brand-text"/>
+                    </children>
+                    <padding><Insets top="20" right="20" bottom="20" left="16"/></padding>
+                </HBox>
+
+                <VBox spacing="8" styleClass="menu-box">
+                    <children>
+                        <Button text="Accueil" styleClass="menu-btn" onAction="#goAccueil"/>
+                        <Button text="Missions" styleClass="menu-btn" onAction="#goMissions"/>
+                        <Button text="Jeux" styleClass="menu-btn" onAction="#goJeux"/>
+                        <Button text="Statistiques" styleClass="menu-btn-active"/>
+                        <Button text="Classement" styleClass="menu-btn" onAction="#goClassement"/>
+                    </children>
+                    <padding><Insets top="18" right="12" bottom="18" left="12"/></padding>
+                </VBox>
+
+                <Region VBox.vgrow="ALWAYS"/>
+                <VBox styleClass="logout-wrap">
+                    <children>
+                        <Button text="Deconnexion" styleClass="logout-btn" onAction="#logout"/>
+                    </children>
+                    <padding><Insets top="10" right="12" bottom="14" left="12"/></padding>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+
+    <center>
+        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" styleClass="page-scroll">
+            <content>
+                <VBox spacing="18" styleClass="main-area">
+                    <VBox spacing="6" styleClass="page-header">
+                        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+                        <children>
+                            <Label text="Mes statistiques" styleClass="page-title"/>
+                            <Label text="Observe tes progres ecologiques" styleClass="page-subtitle"/>
+                        </children>
+                    </VBox>
+
+                    <FlowPane hgap="20" vgap="20" prefWrapLength="1000">
+                        <padding><Insets left="24" right="24"/></padding>
+                        <children>
+                            <VBox prefWidth="250" spacing="10" styleClass="dashboard-card">
+                                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                                <children>
+                                    <Label text="Score total" styleClass="card-label"/>
+                                    <Label fx:id="scoreLabel" text="0" styleClass="big-number-green"/>
+                                    <Label text="points gagnes" styleClass="small-muted"/>
+                                </children>
+                            </VBox>
+
+                            <VBox prefWidth="250" spacing="10" styleClass="dashboard-card">
+                                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                                <children>
+                                    <Label text="Niveau" styleClass="card-label"/>
+                                    <Label fx:id="levelLabel" text="1" styleClass="big-number-blue"/>
+                                    <Label text="niveau actuel" styleClass="small-muted"/>
+                                </children>
+                            </VBox>
+
+                            <VBox prefWidth="250" spacing="10" styleClass="dashboard-card">
+                                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                                <children>
+                                    <Label text="Badges" styleClass="card-label"/>
+                                    <Label fx:id="badgesLabel" text="0" styleClass="big-number-green"/>
+                                    <Label text="badges obtenus" styleClass="small-muted"/>
+                                </children>
+                            </VBox>
+                        </children>
+                    </FlowPane>
+
+                    <VBox spacing="20" styleClass="dashboard-card">
+                        <padding><Insets top="22" right="22" bottom="22" left="22"/></padding>
+                        <VBox.margin><Insets top="0" right="24" bottom="24" left="24"/></VBox.margin>
+                        <children>
+                            <Label text="Repartition de mes activites" styleClass="section-title"/>
+                            <PieChart fx:id="activityPieChart" prefHeight="320" prefWidth="420"/>
+                        </children>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

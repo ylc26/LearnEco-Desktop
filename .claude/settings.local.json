@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/example/learnecofx/Session.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/example/learnecofx/UserSession.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/MainApp.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/Launcher.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/GamesController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/HomeController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/LoginController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/MainShellController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/MissionsController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/PageController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/RankingController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/SettingsController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller/StatisticsController.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/ui/SceneManager.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/ui/PageId.java' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/view/ViewPaths.java')",
+      "Bash(rmdir 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/controller' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/ui' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/view')",
+      "Bash(sed -i '/import com\\\\.learneco\\\\.app\\\\.ui\\\\.SceneManager;/d' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/AppContext.java')",
+      "Bash(sed -i '/private SceneManager sceneManager;/d' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/AppContext.java')",
+      "Bash(sed -i '/public void setSceneManager\\(SceneManager sceneManager\\) {/{N;N;d}' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/AppContext.java')",
+      "Bash(sed -i '/public SceneManager getSceneManager\\(\\) {/{N;N;d}' 'projet - Copie/front-javafx/LearnEcoFX/src/main/java/com/learneco/app/AppContext.java')"
+    ]
+  }
+}

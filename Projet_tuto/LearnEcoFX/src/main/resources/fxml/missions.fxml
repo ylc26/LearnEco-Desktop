@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.learnecofx.MissionsController"
+            prefWidth="1200.0" prefHeight="780.0"
+            styleClass="root-container">
+
+    <left>
+        <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
+            <padding>
+                <Insets top="24" right="16" bottom="24" left="16"/>
+            </padding>
+
+            <HBox spacing="10" styleClass="logo-box">
+                <Label text="🌱" styleClass="logo-icon"/>
+                <Label text="LearnEco+" styleClass="logo-text"/>
+            </HBox>
+
+            <VBox spacing="10" styleClass="menu-box">
+                <Button text="Accueil" onAction="#goAccueil" styleClass="menu-btn"/>
+                <Button text="Missions" styleClass="menu-btn-active"/>
+                <Button text="Jeux" onAction="#goJeux" styleClass="menu-btn"/>
+                <Button text="Statistiques" onAction="#goStats" styleClass="menu-btn"/>
+                <Button text="Classement" onAction="#goClassement" styleClass="menu-btn"/>
+                <Button text="Parametres" onAction="#goParametres" styleClass="menu-btn"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
+        </VBox>
+    </left>
+
+    <center>
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    styleClass="main-scroll">
+            <content>
+                <VBox spacing="24" styleClass="content-root">
+                    <padding>
+                        <Insets top="28" right="32" bottom="28" left="32"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT">
+                        <VBox spacing="6">
+                            <Label fx:id="pageTitleLabel" text="Missions" styleClass="page-title"/>
+                            <Label text="Suivez les missions et leurs validations" styleClass="page-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="childFilterCombo" prefWidth="210"/>
+                        <Button fx:id="addMissionButton" text="+ Ajouter mission" onAction="#openAddMission" styleClass="purple-btn"/>
+                    </HBox>
+
+                    <FlowPane fx:id="missionsContainer" hgap="18" vgap="18" prefWrapLength="880"/>
+
+                    <VBox spacing="12" styleClass="tip-box">
+                        <padding>
+                            <Insets top="18" right="18" bottom="18" left="18"/>
+                        </padding>
+                        <Label text="Astuce: une mission validee met a jour le score et le classement en temps reel."
+                               styleClass="tip-text"
+                               wrapText="true"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

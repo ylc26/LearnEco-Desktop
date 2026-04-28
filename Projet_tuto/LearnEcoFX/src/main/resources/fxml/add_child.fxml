@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.learnecofx.AddChildController"
+            prefWidth="1200.0" prefHeight="780.0"
+            styleClass="root-container">
+
+    <center>
+        <VBox spacing="20" maxWidth="560" alignment="TOP_LEFT" styleClass="content-root">
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
+
+            <Button text="Retour" onAction="#onBack" styleClass="menu-outline-btn"/>
+            <Label text="Ajouter un enfant" styleClass="page-title"/>
+
+            <VBox spacing="8">
+                <Label text="Nom" styleClass="page-subtitle"/>
+                <TextField fx:id="nameField" promptText="Prenom de l'enfant"/>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Age" styleClass="page-subtitle"/>
+                <TextField fx:id="ageField"/>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Identifiant de connexion enfant" styleClass="page-subtitle"/>
+                <TextField fx:id="loginField" promptText="ex: emma"/>
+            </VBox>
+
+            <VBox spacing="10">
+                <Label text="Avatar" styleClass="page-subtitle"/>
+
+                <FlowPane hgap="10" vgap="10" prefWrapLength="420">
+                    <Button text="👦" onAction="#selectAvatarBoy1" styleClass="avatar-btn selected-avatar-btn"/>
+                    <Button text="👧" onAction="#selectAvatarGirl1" styleClass="avatar-btn"/>
+                    <Button text="🧒" onAction="#selectAvatarBoy2" styleClass="avatar-btn"/>
+                    <Button text="👨" onAction="#selectAvatarBoy3" styleClass="avatar-btn"/>
+                    <Button text="👴" onAction="#selectAvatarOld1" styleClass="avatar-btn"/>
+                    <Button text="👩" onAction="#selectAvatarWoman1" styleClass="avatar-btn"/>
+                    <Button text="🦸" onAction="#selectAvatarHero1" styleClass="avatar-btn"/>
+                    <Button text="🧙" onAction="#selectAvatarMage1" styleClass="avatar-btn"/>
+                    <Button text="🧚" onAction="#selectAvatarFairy1" styleClass="avatar-btn"/>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Mot de passe" styleClass="page-subtitle"/>
+                <PasswordField fx:id="passwordField" promptText="Mot de passe"/>
+            </VBox>
+
+            <HBox spacing="14">
+                <Button text="Ajouter" onAction="#onAdd" styleClass="validate-btn"/>
+                <Button text="Annuler" onAction="#onCancel" styleClass="cancel-btn"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,697 @@
+.root {
+    -fx-font-family: "Arial";
+    -fx-background-color: #f5f7f8;
+}
+
+/* =========================
+   STRUCTURE GLOBALE
+   ========================= */
+
+.root-container,
+.root-bg,
+.content-root,
+.main-area {
+    -fx-background-color: #f5f7f8;
+}
+
+.sidebar {
+    -fx-background-color: white;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 24 16 24 16;
+}
+
+.logo-box,
+.sidebar-top {
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 10 8 24 8;
+    -fx-alignment: center-left;
+}
+
+.logo-icon,
+.brand-icon {
+    -fx-font-size: 28px;
+}
+
+.logo-text,
+.brand-text {
+    -fx-font-size: 20px;
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: bold;
+}
+
+.menu-box {
+    -fx-background-color: white;
+    -fx-padding: 20 0 0 0;
+}
+
+/* =========================
+   MENU
+   ========================= */
+
+.menu-btn,
+.menu-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #334155;
+    -fx-font-size: 16px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-pref-width: 220px;
+    -fx-pref-height: 48px;
+    -fx-padding: 16 18 16 18;
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+}
+
+.menu-btn:hover,
+.menu-button:hover {
+    -fx-background-color: #f1f5f9;
+}
+
+.menu-btn-active,
+.menu-button-active {
+    -fx-background-color: #12c94b;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-pref-width: 220px;
+    -fx-pref-height: 48px;
+    -fx-padding: 16 18 16 18;
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+}
+
+.logout-wrap {
+    -fx-border-color: #e5e7eb transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.logout-btn,
+.logout-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #ef4444;
+    -fx-font-size: 16px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-pref-width: 220px;
+    -fx-padding: 14 10 14 10;
+    -fx-cursor: hand;
+}
+
+/* =========================
+   TITRES / TEXTE
+   ========================= */
+
+.page-header {
+    -fx-background-color: #f5f7f8;
+    -fx-border-color: transparent transparent #d9dee7 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.page-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #475569;
+}
+
+.section-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.card-title,
+.card-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #334155;
+}
+
+.small-muted,
+.bottom-stat-label {
+    -fx-font-size: 18px;
+    -fx-text-fill: #6b7280;
+}
+
+.green-text {
+    -fx-text-fill: #16a34a;
+    -fx-font-size: 16px;
+}
+
+.pending-text {
+    -fx-text-fill: #d97706;
+    -fx-font-size: 14px;
+}
+
+.status-text {
+    -fx-text-fill: #334155;
+    -fx-font-size: 14px;
+}
+
+/* =========================
+   CHAMPS / FORMULAIRES
+   ========================= */
+
+.text-field,
+.password-field,
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 10 14 10 14;
+    -fx-font-size: 16px;
+}
+
+.text-area {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 10 12 10 12;
+    -fx-font-size: 16px;
+}
+
+.text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+}
+
+.check-box {
+    -fx-font-size: 16px;
+    -fx-text-fill: #334155;
+}
+
+/* =========================
+   BOUTONS
+   ========================= */
+
+.validate-btn,
+.btn-success {
+    -fx-background-color: #16c652;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+
+.reject-btn,
+.cancel-btn {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+
+.btn-info,
+.cyan-btn {
+    -fx-background-color: #14b8a6;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 12 20 12 20;
+    -fx-cursor: hand;
+}
+
+.menu-green-btn {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #15803d;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 10 16 10 16;
+    -fx-cursor: hand;
+}
+
+.menu-outline-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #16a34a;
+    -fx-border-color: #16a34a;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 10 16 10 16;
+    -fx-cursor: hand;
+}
+
+.purple-btn {
+    -fx-background-color: linear-gradient(to right, #b05cff, #8f44fd);
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 12 20 12 20;
+    -fx-cursor: hand;
+}
+
+.disabled-big-btn {
+    -fx-background-color: #d1d5db;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 18px;
+    -fx-background-radius: 12;
+    -fx-padding: 16 20 16 20;
+}
+
+.premium-status-btn {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #d97706;
+    -fx-font-size: 16px;
+    -fx-background-radius: 12;
+    -fx-padding: 12 18 12 18;
+}
+
+/* =========================
+   CARTES / BLOCS
+   ========================= */
+
+.card-summary,
+.big-card,
+.dashboard-card,
+.table-card,
+.mission-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0, 0, 4);
+    -fx-padding: 24;
+}
+
+.mission-card-pending,
+.premium-game-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #f4b400;
+    -fx-border-width: 2;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0, 0, 4);
+}
+
+.tip-box {
+    -fx-background-color: #d8f5dd;
+    -fx-background-radius: 16;
+    -fx-border-color: #61d68a;
+    -fx-border-radius: 16;
+}
+
+.tip-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #0f766e;
+}
+
+/* =========================
+   MISSIONS
+   ========================= */
+
+.missions-grid {
+    -fx-background-color: transparent;
+}
+
+.mission-icon {
+    -fx-font-size: 28px;
+    -fx-min-width: 56px;
+    -fx-min-height: 56px;
+    -fx-alignment: center;
+    -fx-background-color: #d7f5ec;
+    -fx-background-radius: 999;
+    -fx-text-fill: #0f8f78;
+}
+
+.mission-title {
+    -fx-font-size: 18px;
+    -fx-text-fill: #0f172a;
+}
+
+.mission-desc {
+    -fx-font-size: 14px;
+    -fx-text-fill: #475569;
+}
+
+.points-badge {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #16a34a;
+    -fx-padding: 8 14 8 14;
+    -fx-background-radius: 999;
+    -fx-font-size: 16px;
+}
+
+/* =========================
+   STATS
+   ========================= */
+
+.big-stat {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.big-green-number,
+.big-number-green {
+    -fx-font-size: 42px;
+    -fx-text-fill: #16a34a;
+}
+
+.big-number-blue {
+    -fx-font-size: 42px;
+    -fx-text-fill: #0891b2;
+}
+
+.stat-number,
+.bottom-stat-number {
+    -fx-font-size: 32px;
+    -fx-text-fill: #0f172a;
+}
+
+.dot-mission,
+.stat-dot-green {
+    -fx-text-fill: #10b981;
+    -fx-font-size: 24px;
+}
+
+.dot-quiz,
+.stat-dot-purple {
+    -fx-text-fill: #8b5cf6;
+    -fx-font-size: 24px;
+}
+
+.dot-game,
+.stat-dot-orange {
+    -fx-text-fill: #f59e0b;
+    -fx-font-size: 24px;
+}
+
+.badge-icon,
+.badge-circle {
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 999;
+    -fx-padding: 12;
+    -fx-font-size: 22px;
+}
+
+/* =========================
+   SCROLL
+   ========================= */
+
+.main-scroll,
+.page-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.main-scroll > .viewport,
+.page-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.page-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.page-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 999px;
+}
+
+.page-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+/* =========================
+   TOGGLE / TABS
+   ========================= */
+
+.toggle-button {
+    -fx-background-color: white;
+    -fx-border-color: #12c94b;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-text-fill: #12c94b;
+    -fx-padding: 8 18 8 18;
+}
+
+.toggle-button:selected {
+    -fx-background-color: #12c94b;
+    -fx-text-fill: white;
+}
+
+.toggle-tab {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-font-size: 16px;
+    -fx-background-radius: 12;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+
+.toggle-tab-active {
+    -fx-background-color: #12c94b;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-background-radius: 12;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+
+.toggle-tab-active-alt {
+    -fx-background-color: #14b8a6;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-background-radius: 12;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+}
+
+.toggle-switch-on {
+    -fx-background-color: #12c94b;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-min-width: 72px;
+    -fx-min-height: 34px;
+    -fx-cursor: hand;
+}
+
+.toggle-switch-off {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+    -fx-min-width: 72px;
+    -fx-min-height: 34px;
+    -fx-cursor: hand;
+}
+
+/* =========================
+   AVATARS / CLASSEMENT
+   ========================= */
+
+.avatar-btn {
+    -fx-min-width: 72px;
+    -fx-min-height: 54px;
+    -fx-font-size: 24px;
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+}
+
+.avatar-btn:hover {
+    -fx-background-color: #e5e7eb;
+}
+
+.selected-avatar-btn {
+    -fx-background-color: #d9fbe3;
+    -fx-border-color: #12c94b;
+    -fx-border-width: 1.5;
+}
+
+.avatar-gold,
+.avatar-silver,
+.avatar-bronze {
+    -fx-font-size: 34px;
+    -fx-alignment: CENTER;
+    -fx-min-width: 84px;
+    -fx-min-height: 84px;
+    -fx-max-width: 84px;
+    -fx-max-height: 84px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+}
+
+.avatar-gold {
+    -fx-background-color: #facc15;
+    -fx-border-color: #f4b400;
+    -fx-border-width: 3px;
+}
+
+.avatar-silver {
+    -fx-background-color: #cbd5e1;
+}
+
+.avatar-bronze {
+    -fx-background-color: #f59e0b;
+}
+
+.crown-label,
+.podium-crown {
+    -fx-font-size: 32px;
+    -fx-text-fill: #eab308;
+}
+
+.podium-name {
+    -fx-font-size: 16px;
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: bold;
+}
+
+.podium-score {
+    -fx-font-size: 14px;
+    -fx-text-fill: #475569;
+}
+
+.podium-medal,
+.row-badges {
+    -fx-font-size: 28px;
+}
+
+.podium-rank,
+.rank-normal {
+    -fx-font-size: 22px;
+    -fx-text-fill: #334155;
+}
+
+.rank-gold {
+    -fx-text-fill: #eab308;
+    -fx-font-size: 22px;
+}
+
+.rank-silver {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 22px;
+}
+
+.rank-bronze {
+    -fx-text-fill: #d97706;
+    -fx-font-size: 22px;
+}
+
+.table-header-row,
+.ranking-header {
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-head {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.table-row,
+.ranking-row {
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-background-color: white;
+    -fx-alignment: center-left;
+}
+
+.table-row:hover {
+    -fx-background-color: #f8fafc;
+}
+
+.mini-avatar {
+    -fx-font-size: 22px;
+    -fx-background-color: #10c547;
+    -fx-background-radius: 999px;
+    -fx-padding: 7 10 7 10;
+}
+
+.row-name {
+    -fx-font-size: 15px;
+    -fx-text-fill: #0f172a;
+}
+
+.row-score-green {
+    -fx-font-size: 15px;
+    -fx-text-fill: #16a34a;
+    -fx-font-weight: bold;
+}
+
+/* =========================
+   QUIZ / JEUX
+   ========================= */
+
+.quiz-question {
+    -fx-font-size: 18px;
+    -fx-text-fill: #1f2937;
+}
+
+.quiz-answer {
+    -fx-background-color: white;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-font-size: 16px;
+    -fx-text-fill: #1f2937;
+    -fx-padding: 16 20 16 20;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+}
+
+.quiz-answer:hover {
+    -fx-background-color: #f8fafc;
+}
+
+.quiz-progress {
+    -fx-accent: #14b8a6;
+}
+
+.game-big-icon {
+    -fx-font-size: 52px;
+}
+
+.premium-label {
+    -fx-text-fill: #d97706;
+    -fx-font-size: 16px;
+}
+
+.modal-root {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+}
+
+.good-answer-label {
+    -fx-font-size: 16px;
+    -fx-text-fill: #16a34a;
+}
+
+.good-answer-btn {
+    -fx-background-color: #12c94b;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-background-radius: 12;
+    -fx-min-width: 54px;
+    -fx-min-height: 44px;
+    -fx-cursor: hand;
+}
+
+.answer-select-btn {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #475569;
+    -fx-font-size: 18px;
+    -fx-background-radius: 12;
+    -fx-min-width: 54px;
+    -fx-min-height: 44px;
+    -fx-cursor: hand;
+}

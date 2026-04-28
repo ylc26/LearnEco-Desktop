@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.learnecofx.AddMissionController"
+            prefWidth="1200.0" prefHeight="780.0"
+            styleClass="root-container">
+
+    <center>
+        <VBox spacing="18" maxWidth="520" alignment="TOP_LEFT" styleClass="content-root">
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
+
+            <Button text="← Retour" onAction="#back" styleClass="menu-outline-btn"/>
+
+            <Label text="Créer une mission personnalisée" styleClass="page-title"/>
+
+            <VBox spacing="8">
+                <Label text="Titre" styleClass="page-subtitle"/>
+                <TextField fx:id="titleField" promptText="Ex: Recycler 5 bouteilles"/>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Description" styleClass="page-subtitle"/>
+                <TextArea fx:id="descriptionArea"
+                          promptText="Description détaillée..."
+                          prefRowCount="4"
+                          wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="10">
+                <Label text="Icône" styleClass="page-subtitle"/>
+                <FlowPane hgap="10" vgap="10" prefWrapLength="420">
+                    <Button text="🍃" onAction="#selectLeaf" styleClass="avatar-btn selected-avatar-btn"/>
+                    <Button text="💧" onAction="#selectDrop" styleClass="avatar-btn"/>
+                    <Button text="♻" onAction="#selectRecycle" styleClass="avatar-btn"/>
+                    <Button text="☀" onAction="#selectSun" styleClass="avatar-btn"/>
+                    <Button text="💨" onAction="#selectWind" styleClass="avatar-btn"/>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="8">
+                <Label text="Points" styleClass="page-subtitle"/>
+                <TextField fx:id="pointsField"/>
+            </VBox>
+
+            <CheckBox fx:id="premiumCheckBox" text="Mission Premium"/>
+
+            <HBox spacing="14">
+                <Button text="Créer la mission"
+                        onAction="#createMission"
+                        styleClass="purple-btn"/>
+
+                <Button text="Annuler"
+                        onAction="#cancel"
+                        styleClass="cancel-btn"/>
+            </HBox>
+        </VBox>
+    </center>
+
+</BorderPane>

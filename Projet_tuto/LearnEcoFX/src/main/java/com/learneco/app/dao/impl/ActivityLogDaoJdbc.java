@@ -1,0 +1,80 @@
+package com.learneco.app.dao.impl;
+
+import com.learneco.app.dao.ActivityLogDao;
+import com.learneco.app.dao.impl.mapper.JdbcMapperUtil;
+import com.learneco.app.db.ConnectionManager;
+import com.learneco.app.model.ActivityEvent;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ActivityLogDaoJdbc implements ActivityLogDao {
+    private final ConnectionManager connectionManager;
+
+    public ActivityLogDaoJdbc(ConnectionManager connectionManager) {
+        this.connectionManager = connectionManager;
+    }
+
+    /**
+     * Returns a combined, time-ordered list of:
+     *   - missions validated (from mission_validations JOIN missions)
+     *   - quiz attempts completed (from quiz_attempts JOIN quizzes)
+     *
+     * No separate activity_log table needed — we derive events from existing tables.
+     * Each quiz attempt is ONE row (one event per quiz completed).
+     */
+    @Override
+    public List<ActivityEvent> findByChild(long childProfileId) {
+        String sql = """
+            SELECT 0                   AS id,
+                   mv.child_profile_id AS child_profile_id,
+                   'MISSION_VALIDATED' AS event_type,
+                   m.title             AS description,
+                   m.points            AS points,
+                   mv.reviewed_at      AS created_at
+            FROM mission_validations mv
+            JOIN missions m ON m.id = mv.mission_id
+            WHERE mv.child_profile_id = ?
+              AND mv.status = 'VALIDATED'
+              AND mv.reviewed_at IS NOT NULL
+
+            UNION ALL
+
+            SELECT qa.id              AS id,
+                   qa.child_profile_id AS child_profile_id,
+                   'QUIZ_COMPLETED'   AS event_type,
+                   q.title            AS description,
+                   qa.score           AS points,
+                   qa.attempted_at    AS created_at
+            FROM quiz_attempts qa
+            JOIN quizzes q ON q.id = qa.quiz_id
+            WHERE qa.child_profile_id = ?
+
+            ORDER BY created_at DESC
+            """;
+        List<ActivityEvent> events = new ArrayList<>();
+        try (Connection connection = connectionManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, childProfileId);
+            statement.setLong(2, childProfileId);
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    events.add(new ActivityEvent(
+                        rs.getLong("id"),
+                        rs.getLong("child_profile_id"),
+                        rs.getString("event_type"),
+                        rs.getString("description"),
+                        rs.getInt("points"),
+                        JdbcMapperUtil.toDateTime(rs, "created_at")
+                    ));
+                }
+            }
+            return events;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Erreur de lecture de l'historique d'activite.", exception);
+        }
+    }
+}

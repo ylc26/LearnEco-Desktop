@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.learnecofx.JeuxController">
+
+    <left>
+        <VBox prefWidth="260.0" styleClass="sidebar">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="logo-box">
+                    <children>
+                        <Label text="🌱" styleClass="logo-icon"/>
+                        <Label text="LearnEco+" styleClass="logo-text"/>
+                    </children>
+                    <padding>
+                        <Insets top="25" right="20" bottom="25" left="20"/>
+                    </padding>
+                </HBox>
+
+                <VBox spacing="8" styleClass="menu-box">
+                    <children>
+                        <Button text="🏠  Accueil" styleClass="menu-btn" onAction="#goAccueil"/>
+                        <Button text="🎯  Missions" styleClass="menu-btn" onAction="#goMissions"/>
+                        <Button text="🎮  Jeux" styleClass="menu-btn-active"/>
+                        <Button text="📊  Statistiques" styleClass="menu-btn" onAction="#goStats"/>
+                        <Button text="🏆  Classement" styleClass="menu-btn" onAction="#goClassement"/>
+                        <Button text="⚙️  Paramètres" styleClass="menu-btn" onAction="#goParametres"/>
+                    </children>
+                    <padding>
+                        <Insets top="20" right="12" bottom="20" left="12"/>
+                    </padding>
+                </VBox>
+
+                <Region VBox.vgrow="ALWAYS"/>
+
+                <VBox styleClass="logout-box">
+                    <children>
+                        <Button text="↪  Déconnexion" styleClass="logout-btn" onAction="#logout"/>
+                    </children>
+                    <padding>
+                        <Insets top="15" right="20" bottom="25" left="20"/>
+                    </padding>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="22" styleClass="content-root">
+            <children>
+
+                <HBox alignment="CENTER_LEFT">
+                    <children>
+                        <VBox spacing="6">
+                            <children>
+                                <Label text="Jeux éducatifs 🎮" styleClass="page-title"/>
+                                <Label text="Apprendre l’écologie en jouant" styleClass="page-subtitle"/>
+                            </children>
+                        </VBox>
+                    </children>
+                    <padding>
+                        <Insets top="24" right="24" bottom="8" left="24"/>
+                    </padding>
+                </HBox>
+
+                <FlowPane hgap="20" vgap="20">
+                    <padding>
+                        <Insets top="0" right="24" bottom="0" left="24"/>
+                    </padding>
+                    <children>
+
+                        <VBox prefWidth="280" spacing="12" styleClass="mission-card">
+                            <padding>
+                                <Insets top="20" right="20" bottom="20" left="20"/>
+                            </padding>
+                            <children>
+                                <Label text="♻️ Tri des déchets" styleClass="mission-title"/>
+                                <Label text="Classe les déchets dans la bonne poubelle." styleClass="mission-desc" wrapText="true"/>
+                                <Label text="+ 20 pts" styleClass="points-badge"/>
+                                <Button text="Jouer" styleClass="validate-btn" onAction="#jouerTri"/>
+                            </children>
+                        </VBox>
+
+                        <VBox prefWidth="280" spacing="12" styleClass="mission-card">
+                            <padding>
+                                <Insets top="20" right="20" bottom="20" left="20"/>
+                            </padding>
+                            <children>
+                                <Label text="💧 Éco Quiz Eau" styleClass="mission-title"/>
+                                <Label text="Réponds à des questions sur l’économie d’eau." styleClass="mission-desc" wrapText="true"/>
+                                <Label text="+ 15 pts" styleClass="points-badge"/>
+                                <Button text="Commencer" styleClass="validate-btn" onAction="#jouerEau"/>
+                            </children>
+                        </VBox>
+
+                        <VBox prefWidth="280" spacing="12" styleClass="mission-card">
+                            <padding>
+                                <Insets top="20" right="20" bottom="20" left="20"/>
+                            </padding>
+                            <children>
+                                <Label text="⚡ Mission Énergie" styleClass="mission-title"/>
+                                <Label text="Trouve les bons gestes pour économiser l’électricité." styleClass="mission-desc" wrapText="true"/>
+                                <Label text="+ 25 pts" styleClass="points-badge"/>
+                                <Button text="Jouer" styleClass="validate-btn" onAction="#jouerEnergie"/>
+                            </children>
+                        </VBox>
+
+                    </children>
+                </FlowPane>
+
+                <HBox styleClass="tip-box">
+                    <children>
+                        <Label text="💡 Conseil : les mini-jeux permettent de réviser rapidement les bons gestes écologiques."
+                               wrapText="true"
+                               styleClass="tip-text"/>
+                    </children>
+                    <padding>
+                        <Insets top="18" right="20" bottom="18" left="20"/>
+                    </padding>
+                    <VBox.margin>
+                        <Insets top="0" right="24" bottom="24" left="24"/>
+                    </VBox.margin>
+                </HBox>
+
+            </children>
+        </VBox>
+    </center>
+
+</BorderPane>

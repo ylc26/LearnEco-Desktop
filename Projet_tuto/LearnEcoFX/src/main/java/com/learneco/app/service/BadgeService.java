@@ -1,0 +1,51 @@
+package com.learneco.app.service;
+
+import com.learneco.app.dao.BadgeDao;
+import com.learneco.app.dao.ChildBadgeDao;
+import com.learneco.app.model.Badge;
+import com.learneco.app.model.ChildBadge;
+import com.learneco.app.model.User;
+import com.learneco.app.util.InputValidator;
+
+import java.util.List;
+
+public class BadgeService {
+    private final BadgeDao badgeDao;
+    private final ChildBadgeDao childBadgeDao;
+    private final ChildProfileService childProfileService;
+    private final AccessControlService accessControlService;
+
+    public BadgeService(BadgeDao badgeDao,
+                        ChildBadgeDao childBadgeDao,
+                        ChildProfileService childProfileService,
+                        AccessControlService accessControlService) {
+        this.badgeDao = badgeDao;
+        this.childBadgeDao = childBadgeDao;
+        this.childProfileService = childProfileService;
+        this.accessControlService = accessControlService;
+    }
+
+    public long createCustomBadge(User adultUser, String name, String description, String icon, Long missionId) {
+        accessControlService.requireAdult(adultUser);
+        accessControlService.requirePremium(adultUser, "Creation de badge personnalise");
+        InputValidator.requireNonBlank(name, "Le nom du badge est requis.");
+        InputValidator.requireNonBlank(icon, "L'icone du badge est requise.");
+        Badge badge = new Badge(0L, name.trim(), description == null ? null : description.trim(), icon.trim(),
+            adultUser.getId(), missionId, true, true);
+        return badgeDao.create(badge);
+    }
+
+    public void assignBadge(User adultUser, long childProfileId, long badgeId) {
+        accessControlService.requireAdult(adultUser);
+        childProfileService.requireOwnedChild(adultUser, childProfileId);
+        childBadgeDao.assign(childProfileId, badgeId);
+    }
+
+    public List<Badge> listBadges() {
+        return badgeDao.findActive();
+    }
+
+    public List<ChildBadge> listChildBadges(long childProfileId) {
+        return childBadgeDao.findByChild(childProfileId);
+    }
+}
