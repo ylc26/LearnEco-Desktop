@@ -23,13 +23,12 @@ public class MiniGameDaoJdbc implements MiniGameDao {
         String sql = """
             SELECT id, title, description, icon_key, points, is_premium, is_active
             FROM mini_games
-            WHERE is_active = 1 AND (? = 1 OR is_premium = 0)
+            WHERE is_active = 1
             ORDER BY id
             """;
         List<MiniGame> games = new ArrayList<>();
         try (Connection connection = connectionManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, premium ? 1 : 0);
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     games.add(new MiniGame(

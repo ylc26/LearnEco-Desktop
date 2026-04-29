@@ -263,6 +263,139 @@ public class DatabaseInitializer {
               AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 2)
             """,
             """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Prendre un bain chaque jour', 0, 3
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 1
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 3)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Laver la voiture tous les jours', 0, 4
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 1
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 4)
+            """,
+            """
+            INSERT INTO quiz_questions (quiz_id, question_text, question_order)
+            SELECT q.id, 'Quelle energie est renouvelable ?', 2
+            FROM quizzes q
+            WHERE q.title = 'Quiz ecologie de base'
+              AND NOT EXISTS (SELECT 1 FROM quiz_questions qq WHERE qq.quiz_id = q.id AND qq.question_order = 2)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Le charbon', 0, 1
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 2
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 1)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Le petrole', 0, 2
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 2
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 2)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'L''energie solaire', 1, 3
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 2
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 3)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Le gaz naturel', 0, 4
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 2
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 4)
+            """,
+            """
+            INSERT INTO quiz_questions (quiz_id, question_text, question_order)
+            SELECT q.id, 'Que signifie recycler ?', 3
+            FROM quizzes q
+            WHERE q.title = 'Quiz ecologie de base'
+              AND NOT EXISTS (SELECT 1 FROM quiz_questions qq WHERE qq.quiz_id = q.id AND qq.question_order = 3)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Jeter les dechets dans la nature', 0, 1
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 3
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 1)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Transformer les dechets en nouveaux produits', 1, 2
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 3
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 2)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Bruler les dechets', 0, 3
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 3
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 3)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Acheter plus de produits', 0, 4
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 3
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 4)
+            """,
+            """
+            INSERT INTO quiz_questions (quiz_id, question_text, question_order)
+            SELECT q.id, 'Quel transport pollue le moins ?', 4
+            FROM quizzes q
+            WHERE q.title = 'Quiz ecologie de base'
+              AND NOT EXISTS (SELECT 1 FROM quiz_questions qq WHERE qq.quiz_id = q.id AND qq.question_order = 4)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'La voiture individuelle', 0, 1
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 4
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 1)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'L''avion', 0, 2
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 4
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 2)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Le velo', 1, 3
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 4
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 3)
+            """,
+            """
+            INSERT INTO quiz_answers (question_id, answer_text, is_correct, answer_order)
+            SELECT qq.id, 'Le bateau a moteur', 0, 4
+            FROM quiz_questions qq
+            JOIN quizzes q ON q.id = qq.quiz_id
+            WHERE q.title = 'Quiz ecologie de base' AND qq.question_order = 4
+              AND NOT EXISTS (SELECT 1 FROM quiz_answers qa WHERE qa.question_id = qq.id AND qa.answer_order = 4)
+            """,
+            """
             INSERT INTO mini_games (title, description, icon_key, points, is_premium, is_active)
             SELECT 'Tri des dechets', 'Apprendre a trier correctement les dechets.', 'recycle', 30, 1, 1
             WHERE NOT EXISTS (SELECT 1 FROM mini_games WHERE title = 'Tri des dechets')

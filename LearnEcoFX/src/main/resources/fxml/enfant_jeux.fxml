@@ -2,7 +2,9 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
@@ -66,34 +68,76 @@
                             <VBox fx:id="gameCard1" prefWidth="260" spacing="12" styleClass="dashboard-card">
                                 <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
                                 <children>
-                                    <Label fx:id="game1Title" text="Mini-jeu 1" styleClass="card-label"/>
+                                    <HBox>
+                                        <Label fx:id="game1Title" text="Mini-jeu 1" styleClass="card-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="game1PremiumLabel" text="" styleClass="premium-badge"/>
+                                    </HBox>
                                     <Label fx:id="game1Description" text="Description" wrapText="true" styleClass="page-subtitle"/>
                                     <Label fx:id="game1Points" text="+0 pts" styleClass="row-score-green"/>
-                                    <Button text="Jouer" styleClass="menu-btn" onAction="#playTri"/>
+                                    <Button fx:id="game1PlayButton" text="Jouer" styleClass="menu-btn" onAction="#playTri"/>
+                                    <Label fx:id="game1UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
                                 </children>
                             </VBox>
 
                             <VBox fx:id="gameCard2" prefWidth="260" spacing="12" styleClass="dashboard-card">
                                 <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
                                 <children>
-                                    <Label fx:id="game2Title" text="Mini-jeu 2" styleClass="card-label"/>
+                                    <HBox>
+                                        <Label fx:id="game2Title" text="Mini-jeu 2" styleClass="card-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="game2PremiumLabel" text="" styleClass="premium-badge"/>
+                                    </HBox>
                                     <Label fx:id="game2Description" text="Description" wrapText="true" styleClass="page-subtitle"/>
                                     <Label fx:id="game2Points" text="+0 pts" styleClass="row-score-green"/>
-                                    <Button text="Jouer" styleClass="menu-btn" onAction="#playEau"/>
+                                    <Button fx:id="game2PlayButton" text="Jouer" styleClass="menu-btn" onAction="#playEau"/>
+                                    <Label fx:id="game2UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
                                 </children>
                             </VBox>
 
                             <VBox fx:id="gameCard3" prefWidth="260" spacing="12" styleClass="dashboard-card">
                                 <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
                                 <children>
-                                    <Label fx:id="game3Title" text="Mini-jeu 3" styleClass="card-label"/>
+                                    <HBox>
+                                        <Label fx:id="game3Title" text="Mini-jeu 3" styleClass="card-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="game3PremiumLabel" text="" styleClass="premium-badge"/>
+                                    </HBox>
                                     <Label fx:id="game3Description" text="Description" wrapText="true" styleClass="page-subtitle"/>
                                     <Label fx:id="game3Points" text="+0 pts" styleClass="row-score-green"/>
-                                    <Button text="Jouer" styleClass="menu-btn" onAction="#playEnergie"/>
+                                    <Button fx:id="game3PlayButton" text="Jouer" styleClass="menu-btn" onAction="#playEnergie"/>
+                                    <Label fx:id="game3UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
                                 </children>
                             </VBox>
                         </children>
                     </FlowPane>
+
+                    <!-- Section Quiz -->
+                    <VBox spacing="12" styleClass="dashboard-card">
+                        <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+                        <children>
+                            <Label text="Quiz ecologie" styleClass="card-label"/>
+                            <Label text="Teste tes connaissances sur l'ecologie" styleClass="page-subtitle"/>
+                            <ComboBox fx:id="quizSelector" promptText="Choisir un quiz" prefWidth="300"/>
+                            <HBox spacing="12" alignment="CENTER_LEFT">
+                                <children>
+                                    <Label fx:id="quizScoreLabel" text="Score : 0" styleClass="row-score-green"/>
+                                    <Label fx:id="quizProgressLabel" text="" styleClass="page-subtitle"/>
+                                </children>
+                            </HBox>
+                            <ProgressBar fx:id="quizProgressBar" prefWidth="400" progress="0"/>
+                            <Label fx:id="quizQuestionLabel" text="" wrapText="true" styleClass="card-label"/>
+                            <VBox fx:id="quizAnswersBox" spacing="8">
+                                <children>
+                                    <Button fx:id="quizAnswer1Btn" text="" prefWidth="380" styleClass="menu-btn" onAction="#selectAnswer1"/>
+                                    <Button fx:id="quizAnswer2Btn" text="" prefWidth="380" styleClass="menu-btn" onAction="#selectAnswer2"/>
+                                    <Button fx:id="quizAnswer3Btn" text="" prefWidth="380" styleClass="menu-btn" onAction="#selectAnswer3"/>
+                                    <Button fx:id="quizAnswer4Btn" text="" prefWidth="380" styleClass="menu-btn" onAction="#selectAnswer4"/>
+                                </children>
+                            </VBox>
+                            <Button fx:id="startQuizBtn" text="Commencer" styleClass="menu-btn-active" onAction="#startQuiz"/>
+                        </children>
+                    </VBox>
 
                     <Region prefHeight="30"/>
                 </VBox>
