@@ -28,17 +28,17 @@
             </HBox>
 
             <VBox spacing="10" styleClass="menu-box">
-                <Button text="⌂  Accueil" onAction="#goAccueil" styleClass="menu-btn"/>
-                <Button text="🎯  Missions" onAction="#goMissions" styleClass="menu-btn"/>
-                <Button text="🎮  Jeux" onAction="#goJeux" styleClass="menu-btn"/>
-                <Button text="📊  Statistiques" onAction="#goStatistiques" styleClass="menu-btn"/>
-                <Button text="🏆  Classement" onAction="#goClassement" styleClass="menu-btn"/>
-                <Button text="⚙️  Paramètres" styleClass="menu-btn-active"/>
+                <Button text="Accueil" onAction="#goAccueil" styleClass="menu-btn"/>
+                <Button text="Missions" onAction="#goMissions" styleClass="menu-btn"/>
+                <Button text="Jeux" onAction="#goJeux" styleClass="menu-btn"/>
+                <Button text="Statistiques" onAction="#goStatistiques" styleClass="menu-btn"/>
+                <Button text="Classement" onAction="#goClassement" styleClass="menu-btn"/>
+                <Button text="Parametres" styleClass="menu-btn-active"/>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button text="↪ Déconnexion" onAction="#logout" styleClass="logout-btn"/>
+            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
         </VBox>
     </left>
 
