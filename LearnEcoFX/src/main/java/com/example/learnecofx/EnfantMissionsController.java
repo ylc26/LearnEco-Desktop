@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.Mission;
 import com.learneco.app.model.MissionValidation;
@@ -31,52 +31,52 @@ public class EnfantMissionsController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() != UserRole.CHILD) {
-                SceneRouter.goTo("missions.fxml");
+                RouteurScene.goTo("missions.fxml");
                 return;
             }
             refreshMissions();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("enfant_dashboard.fxml");
+        RouteurScene.goTo("enfant_dashboard.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("enfant_jeux.fxml");
+        RouteurScene.goTo("enfant_jeux.fxml");
     }
 
     @FXML
     private void goStats() {
-        SceneRouter.goTo("enfant_statistiques.fxml");
+        RouteurScene.goTo("enfant_statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("enfant_classement.fxml");
+        RouteurScene.goTo("enfant_classement.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void refreshMissions() {
         statusByMission.clear();
-        List<MissionValidation> states = AppState.context().getMissionService().listChildMissionStates(currentUser.getId());
+        List<MissionValidation> states = EtatApplication.context().getMissionService().listChildMissionStates(currentUser.getId());
         for (MissionValidation state : states) {
             statusByMission.put(state.getMissionId(), state.getStatus());
         }
 
-        List<Mission> missions = AppState.context().getMissionService().listDailyMissions(currentUser, currentUser.getId());
+        List<Mission> missions = EtatApplication.context().getMissionService().listDailyMissions(currentUser, currentUser.getId());
         missionsContainer.getChildren().clear();
         if (missions.isEmpty()) {
             Label empty = new Label("Aucune mission disponible.");
@@ -103,7 +103,7 @@ public class EnfantMissionsController {
         description.getStyleClass().add("page-subtitle");
 
         HBox meta = new HBox(10);
-        Label points = new Label("⭐ " + mission.getPoints() + " points");
+        Label points = new Label("â­ " + mission.getPoints() + " points");
         points.getStyleClass().add("row-score-green");
         Label state = new Label(toFrenchStatus(status));
         state.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "pending-text" : "small-muted");
@@ -124,7 +124,7 @@ public class EnfantMissionsController {
 
     private void markCompleted(Mission mission) {
         try {
-            AppState.context().getMissionService().markCompletedByChild(currentUser, mission.getId());
+            EtatApplication.context().getMissionService().markCompletedByChild(currentUser, mission.getId());
             DialogUtil.showInfo("Mission envoyee", "Validation demandee", "Ta mission est en attente de validation.");
             refreshMissions();
         } catch (Exception exception) {
@@ -142,14 +142,14 @@ public class EnfantMissionsController {
 
     private String iconForMission(String iconKey) {
         if (iconKey == null || iconKey.isBlank()) {
-            return "🎯";
+            return "ðŸŽ¯";
         }
         return switch (iconKey.toLowerCase()) {
-            case "leaf", "🍃" -> "🍃";
-            case "droplet", "drop", "💧" -> "💧";
-            case "recycle", "♻", "♻️" -> "♻️";
-            case "sun", "☀" -> "☀️";
-            case "wind", "💨" -> "💨";
+            case "leaf", "ðŸƒ" -> "ðŸƒ";
+            case "droplet", "drop", "ðŸ’§" -> "ðŸ’§";
+            case "recycle", "â™»", "â™»ï¸" -> "â™»ï¸";
+            case "sun", "â˜€" -> "â˜€ï¸";
+            case "wind", "ðŸ’¨" -> "ðŸ’¨";
             default -> iconKey;
         };
     }

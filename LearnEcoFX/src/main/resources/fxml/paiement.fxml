@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.example.learnecofx.PaymentController"
+            fx:controller="com.example.learnecofx.PaiementController"
             prefWidth="1200.0" prefHeight="780.0"
             styleClass="root-container">
 
@@ -56,7 +56,7 @@
                 <Label fx:id="errorLabel" text="" styleClass="error-label" wrapText="true"/>
 
                 <VBox spacing="10">
-                    <Button text="Payer 4,99 € / mois"
+                    <Button text="Payer 4,99 â‚¬ / mois"
                             onAction="#onPay"
                             styleClass="validate-btn"
                             maxWidth="Infinity"/>
@@ -75,8 +75,8 @@
                     <padding>
                         <Insets top="20" right="20" bottom="20" left="20"/>
                     </padding>
-                    <Label text="4,99 € / mois" styleClass="page-title"/>
-                    <Label text="Sans engagement · Annulable a tout moment" styleClass="small-muted"/>
+                    <Label text="4,99 â‚¬ / mois" styleClass="page-title"/>
+                    <Label text="Sans engagement Â· Annulable a tout moment" styleClass="small-muted"/>
                 </VBox>
 
                 <VBox spacing="12" styleClass="big-card">
@@ -84,11 +84,11 @@
                         <Insets top="20" right="20" bottom="20" left="20"/>
                     </padding>
                     <Label text="Inclus dans le premium :" styleClass="card-title"/>
-                    <Label text="✔  Quiz personnalises illimites" styleClass="green-text"/>
-                    <Label text="✔  Mini-jeux exclusifs" styleClass="green-text"/>
-                    <Label text="✔  Export CSV et PDF des statistiques" styleClass="green-text"/>
-                    <Label text="✔  Graphiques d'activite avances" styleClass="green-text"/>
-                    <Label text="✔  Acces prioritaire aux nouvelles missions" styleClass="green-text"/>
+                    <Label text="âœ”  Quiz personnalises illimites" styleClass="green-text"/>
+                    <Label text="âœ”  Mini-jeux exclusifs" styleClass="green-text"/>
+                    <Label text="âœ”  Export CSV et PDF des statistiques" styleClass="green-text"/>
+                    <Label text="âœ”  Graphiques d'activite avances" styleClass="green-text"/>
+                    <Label text="âœ”  Acces prioritaire aux nouvelles missions" styleClass="green-text"/>
                 </VBox>
             </VBox>
 

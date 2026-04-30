@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.MiniGame;
 import com.learneco.app.model.Quiz;
@@ -21,7 +21,7 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GamesController {
+public class JeuxPrincipalController {
     @FXML
     private ComboBox<Quiz> quizSelector;
     @FXML
@@ -102,7 +102,7 @@ public class GamesController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
 
             if (quizSelector != null) {
                 configureQuizSelector();
@@ -112,21 +112,21 @@ public class GamesController {
             if (game1Title != null) {
                 if (currentUser.getRole() != UserRole.CHILD && !currentUser.isPremium()) {
                     AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
-                    SceneRouter.goTo("games_quiz.fxml");
+                    RouteurScene.goTo("jeux_quiz.fxml");
                     return;
                 }
                 refreshMiniGamesSection();
             }
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     @FXML
@@ -135,7 +135,7 @@ public class GamesController {
             AlertUtil.showWarning("Action reservee", "Creation non autorisee.", "Seul un adulte peut creer un quiz.");
             return;
         }
-        SceneRouter.goTo("create_quiz.fxml");
+        RouteurScene.goTo("create_quiz.fxml");
     }
 
     @FXML
@@ -221,21 +221,21 @@ public class GamesController {
 
     @FXML
     private void goAccueil() {
-        AppState.goToHomeForCurrentUser();
+        EtatApplication.goToHomeForCurrentUser();
     }
 
     @FXML
     private void goMissions() {
         if (currentUser.getRole() == UserRole.CHILD) {
-            SceneRouter.goTo("enfant_missions.fxml");
+            RouteurScene.goTo("enfant_missions.fxml");
         } else {
-            SceneRouter.goTo("missions.fxml");
+            RouteurScene.goTo("missions.fxml");
         }
     }
 
     @FXML
     private void goQuiz() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
@@ -244,30 +244,30 @@ public class GamesController {
             AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
             return;
         }
-        SceneRouter.goTo("games_mini.fxml");
+        RouteurScene.goTo("jeux_mini.fxml");
     }
 
     @FXML
     private void goStatistiques() {
         if (currentUser.getRole() == UserRole.CHILD) {
-            SceneRouter.goTo("enfant_statistiques.fxml");
+            RouteurScene.goTo("enfant_statistiques.fxml");
         } else {
-            SceneRouter.goTo("statistiques.fxml");
+            RouteurScene.goTo("statistiques.fxml");
         }
     }
 
     @FXML
     private void goClassement() {
         if (currentUser.getRole() == UserRole.CHILD) {
-            SceneRouter.goTo("enfant_classement.fxml");
+            RouteurScene.goTo("enfant_classement.fxml");
         } else {
-            SceneRouter.goTo("classement.fxml");
+            RouteurScene.goTo("classement.fxml");
         }
     }
 
     @FXML
     private void goParametres() {
-        SceneRouter.goTo("parametres.fxml");
+        RouteurScene.goTo("parametres.fxml");
     }
 
     private void configureQuizSelector() {
@@ -289,7 +289,7 @@ public class GamesController {
     }
 
     private void refreshQuizSection() {
-        List<Quiz> quizzes = AppState.context().getQuizService().listAvailableQuizzes(currentUser);
+        List<Quiz> quizzes = EtatApplication.context().getQuizService().listAvailableQuizzes(currentUser);
         quizSelector.getItems().setAll(quizzes);
         if (createQuizButton != null) {
             boolean adult = currentUser.getRole() != UserRole.CHILD;
@@ -317,10 +317,10 @@ public class GamesController {
         if (quiz == null) {
             return;
         }
-        currentQuestions = AppState.context().getQuizService().listQuestions(quiz.getId());
+        currentQuestions = EtatApplication.context().getQuizService().listQuestions(quiz.getId());
         List<List<QuizAnswer>> answers = new ArrayList<>();
         for (QuizQuestion question : currentQuestions) {
-            answers.add(AppState.context().getQuizService().listAnswers(question.getId()));
+            answers.add(EtatApplication.context().getQuizService().listAnswers(question.getId()));
         }
         currentAnswers = answers;
         currentQuestionIndex = 0;
@@ -406,7 +406,7 @@ public class GamesController {
         quizProgressBar.setProgress(1);
         if (currentUser.getRole() == UserRole.CHILD && quizSelector.getValue() != null) {
             try {
-                AppState.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, maxScore);
+                EtatApplication.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, maxScore);
             } catch (Exception exception) {
                 AlertUtil.showWarning("Enregistrement impossible", "Le score n'a pas pu etre sauvegarde.", exception.getMessage());
             }
@@ -472,7 +472,7 @@ public class GamesController {
     }
 
     private void refreshMiniGamesSection() {
-        currentMiniGames = AppState.context().getMiniGameService().listAvailableGames(currentUser);
+        currentMiniGames = EtatApplication.context().getMiniGameService().listAvailableGames(currentUser);
         bindMiniGameCard(0, gameCard1, game1Icon, game1PremiumLabel, game1Title, game1Description, game1Points, game1Button);
         bindMiniGameCard(1, gameCard2, game2Icon, game2PremiumLabel, game2Title, game2Description, game2Points, game2Button);
         bindMiniGameCard(2, gameCard3, game3Icon, game3PremiumLabel, game3Title, game3Description, game3Points, game3Button);
@@ -516,7 +516,7 @@ public class GamesController {
         }
         try {
             if (currentUser.getRole() == UserRole.CHILD) {
-                AppState.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
+                EtatApplication.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
             }
             DialogUtil.showInfo("Mini-jeu lance", game.getTitle(), "Session enregistree (+ " + game.getPoints() + " pts).");
         } catch (Exception exception) {

@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.config.AppConfig;
 import javafx.fxml.FXMLLoader;
@@ -6,7 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class SceneRouter {
+public class RouteurScene {
 
     private static Stage stage;
 
@@ -20,7 +20,7 @@ public class SceneRouter {
         }
         try {
             FXMLLoader loader = new FXMLLoader(
-                    SceneRouter.class.getResource("/fxml/" + fxmlFile)
+                    RouteurScene.class.getResource("/fxml/" + fxmlFile)
             );
 
             Parent root = loader.load();
@@ -30,13 +30,13 @@ public class SceneRouter {
             if (currentScene == null) {
                 Scene scene = new Scene(root, AppConfig.WINDOW_WIDTH, AppConfig.WINDOW_HEIGHT);
                 scene.getStylesheets().add(
-                        SceneRouter.class.getResource("/css/app.css").toExternalForm()
+                        RouteurScene.class.getResource("/css/app.css").toExternalForm()
                 );
                 stage.setScene(scene);
             } else {
                 currentScene.setRoot(root);
 
-                String stylesheet = SceneRouter.class.getResource("/css/app.css").toExternalForm();
+                String stylesheet = RouteurScene.class.getResource("/css/app.css").toExternalForm();
                 if (!currentScene.getStylesheets().contains(stylesheet)) {
                     currentScene.getStylesheets().add(stylesheet);
                 }

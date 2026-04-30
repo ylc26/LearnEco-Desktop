@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import java.util.List;
 
@@ -96,12 +96,12 @@ public class EnfantJeuxController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() != UserRole.CHILD) {
-                SceneRouter.goTo("games_mini.fxml");
+                RouteurScene.goTo("jeux_mini.fxml");
                 return;
             }
-            games = AppState.context().getMiniGameService().listAvailableGames(currentUser);
+            games = EtatApplication.context().getMiniGameService().listAvailableGames(currentUser);
             bindGame(0, gameCard1, game1Title, game1Description, game1Points);
             bindGame(1, gameCard2, game2Title, game2Description, game2Points);
             bindGame(2, gameCard3, game3Title, game3Description, game3Points);
@@ -111,29 +111,29 @@ public class EnfantJeuxController {
             quizQuestionLabel.setVisible(false);
             quizQuestionLabel.setManaged(false);
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("enfant_dashboard.fxml");
+        RouteurScene.goTo("enfant_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("enfant_missions.fxml");
+        RouteurScene.goTo("enfant_missions.fxml");
     }
 
     @FXML
     private void goStats() {
-        SceneRouter.goTo("enfant_statistiques.fxml");
+        RouteurScene.goTo("enfant_statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("enfant_classement.fxml");
+        RouteurScene.goTo("enfant_classement.fxml");
     }
 
     @FXML
@@ -153,8 +153,8 @@ public class EnfantJeuxController {
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void bindGame(int index, VBox card, Label title, Label description, Label points) {
@@ -168,7 +168,7 @@ public class EnfantJeuxController {
         description.setText(game.getDescription());
         points.setText("+" + game.getPoints() + " pts");
         
-        // Gérer l'affichage premium
+        // GÃ©rer l'affichage premium
         Label premiumLabel = switch (index) {
             case 0 -> game1PremiumLabel;
             case 1 -> game2PremiumLabel;
@@ -208,7 +208,7 @@ public class EnfantJeuxController {
     }
 
     private void loadQuizzes() {
-        List<Quiz> quizzes = AppState.context().getQuizService().listAvailableQuizzes(currentUser);
+        List<Quiz> quizzes = EtatApplication.context().getQuizService().listAvailableQuizzes(currentUser);
         quizSelector.getItems().setAll(quizzes);
         quizSelector.setConverter(new javafx.util.StringConverter<Quiz>() {
             @Override public String toString(Quiz q) { return q == null ? "" : q.getTitle(); }
@@ -224,9 +224,9 @@ public class EnfantJeuxController {
             return;
         }
         if (!quizStarted) {
-            currentQuestions = AppState.context().getQuizService().listQuestions(selected.getId());
+            currentQuestions = EtatApplication.context().getQuizService().listQuestions(selected.getId());
             currentAnswers = currentQuestions.stream()
-                .map(q -> AppState.context().getQuizService().listAnswers(q.getId()))
+                .map(q -> EtatApplication.context().getQuizService().listAnswers(q.getId()))
                 .toList();
             currentQuestionIndex = 0;
             currentScore = 0;
@@ -307,7 +307,7 @@ public class EnfantJeuxController {
         int max = currentQuestions.size();
         quizScoreLabel.setText("Score : " + currentScore + "/" + max);
         try {
-            AppState.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, max);
+            EtatApplication.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, max);
         } catch (Exception ignored) {}
         DialogUtil.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " !");
     }
@@ -322,7 +322,7 @@ public class EnfantJeuxController {
             return;
         }
         try {
-            AppState.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
+            EtatApplication.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
             DialogUtil.showInfo("Mini-jeu lance", game.getTitle(), "Session enregistree (+ " + game.getPoints() + " pts).");
         } catch (Exception exception) {
             AlertUtil.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());

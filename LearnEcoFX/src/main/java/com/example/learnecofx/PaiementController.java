@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.util.DialogUtil;
@@ -7,7 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-public class PaymentController {
+public class PaiementController {
 
     @FXML private TextField cardHolderField;
     @FXML private TextField cardNumberField;
@@ -20,12 +20,12 @@ public class PaymentController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             errorLabel.setText("");
             setupCardNumberFormatter();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -33,20 +33,20 @@ public class PaymentController {
     private void onPay() {
         errorLabel.setText("");
         try {
-            User upgraded = AppState.context().getSubscriptionService().pay(
+            User upgraded = EtatApplication.context().getSubscriptionService().pay(
                 currentUser,
                 cardNumberField.getText(),
                 expiryField.getText(),
                 cvvField.getText(),
                 cardHolderField.getText()
             );
-            AppState.context().getSessionManager().open(upgraded);
+            EtatApplication.context().getSessionManager().open(upgraded);
             DialogUtil.showInfo(
                 "Paiement accepte",
                 "Bienvenue dans le Premium !",
                 "Votre abonnement mensuel est actif. Profitez de toutes les fonctionnalites."
             );
-            AppState.goToHomeForCurrentUser();
+            EtatApplication.goToHomeForCurrentUser();
         } catch (Exception exception) {
             errorLabel.setText(exception.getMessage());
         }
@@ -54,7 +54,7 @@ public class PaymentController {
 
     @FXML
     private void onSkip() {
-        AppState.goToHomeForCurrentUser();
+        EtatApplication.goToHomeForCurrentUser();
     }
 
     private void setupCardNumberFormatter() {

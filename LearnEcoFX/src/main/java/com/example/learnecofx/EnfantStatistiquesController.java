@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.StatisticsOverview;
 import com.learneco.app.model.StatisticsSnapshot;
@@ -27,13 +27,13 @@ public class EnfantStatistiquesController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() != UserRole.CHILD) {
-                SceneRouter.goTo("statistiques.fxml");
+                RouteurScene.goTo("statistiques.fxml");
                 return;
             }
-            StatisticsOverview overview = AppState.context().getStatisticsService().buildOverviewForChild(currentUser.getId());
-            List<StatisticsSnapshot> snapshots = AppState.context().getStatisticsService().historyForChild(currentUser.getId());
+            StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(currentUser.getId());
+            List<StatisticsSnapshot> snapshots = EtatApplication.context().getStatisticsService().historyForChild(currentUser.getId());
             int miniGames = snapshots.isEmpty() ? 0 : snapshots.get(0).getMiniGamesPlayed();
 
             scoreLabel.setText(String.valueOf(overview.getTotalScore()));
@@ -52,27 +52,27 @@ public class EnfantStatistiquesController {
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("enfant_dashboard.fxml");
+        RouteurScene.goTo("enfant_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("enfant_missions.fxml");
+        RouteurScene.goTo("enfant_missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("enfant_jeux.fxml");
+        RouteurScene.goTo("enfant_jeux.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("enfant_classement.fxml");
+        RouteurScene.goTo("enfant_classement.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 }

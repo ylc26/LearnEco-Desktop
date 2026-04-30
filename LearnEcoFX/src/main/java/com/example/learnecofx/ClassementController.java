@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.Badge;
 import com.learneco.app.model.ChildProfile;
@@ -66,9 +66,9 @@ public class ClassementController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_classement.fxml");
+                RouteurScene.goTo("enfant_classement.fxml");
                 return;
             }
 
@@ -91,39 +91,39 @@ public class ClassementController {
             renderPremiumControls();
             refreshRanking();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
     private void goStatistiques() {
-        SceneRouter.goTo("statistiques.fxml");
+        RouteurScene.goTo("statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("classement.fxml");
+        RouteurScene.goTo("classement.fxml");
     }
 
     @FXML
     private void goParametres() {
-        SceneRouter.goTo("parametres.fxml");
+        RouteurScene.goTo("parametres.fxml");
     }
 
     @FXML
@@ -150,7 +150,7 @@ public class ClassementController {
         }
         try {
             AssetCatalog.ThemeColor color = colorCombo.getValue();
-            AppState.context().getChildProfileService().personalizeChild(
+            EtatApplication.context().getChildProfileService().personalizeChild(
                 currentUser,
                 selectedChild.getId(),
                 selectedAvatar,
@@ -170,7 +170,7 @@ public class ClassementController {
             return;
         }
         try {
-            long badgeId = AppState.context().getBadgeService().createCustomBadge(
+            long badgeId = EtatApplication.context().getBadgeService().createCustomBadge(
                 currentUser,
                 badgeNameField.getText(),
                 badgeDescriptionField.getText(),
@@ -179,7 +179,7 @@ public class ClassementController {
             );
             ChildProfile selectedChild = childFilterCombo.getValue();
             if (selectedChild != null) {
-                AppState.context().getBadgeService().assignBadge(currentUser, selectedChild.getId(), badgeId);
+                EtatApplication.context().getBadgeService().assignBadge(currentUser, selectedChild.getId(), badgeId);
             }
             badgeNameField.clear();
             badgeDescriptionField.clear();
@@ -193,8 +193,8 @@ public class ClassementController {
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void renderPremiumControls() {
@@ -214,10 +214,10 @@ public class ClassementController {
     }
 
     private void refreshRanking() {
-        rankedChildren = AppState.context().getRankingService().rankingForAdult(currentUser);
+        rankedChildren = EtatApplication.context().getRankingService().rankingForAdult(currentUser);
         childFilterCombo.getItems().setAll(rankedChildren);
         if (!rankedChildren.isEmpty()) {
-            Long selectedId = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+            Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
             ChildProfile selected = rankedChildren.stream()
                 .filter(c -> selectedId != null && c.getId() == selectedId)
                 .findFirst()
@@ -234,7 +234,7 @@ public class ClassementController {
         if (child == null) {
             return;
         }
-        AppState.context().getSessionManager().setSelectedChildId(child.getId());
+        EtatApplication.context().getSessionManager().setSelectedChildId(child.getId());
         selectedAvatar = AssetCatalog.normalizeAvatarKey(child.getAvatar());
         selectAvatar(selectedAvatar);
         if (colorCombo != null) {
@@ -307,8 +307,8 @@ public class ClassementController {
             return;
         }
         childBadgesContainer.getChildren().clear();
-        AppState.context().getChildProfileService().synchronizeLevelBadges(child.getId());
-        List<Badge> badges = AppState.context().getBadgeService().listBadgesForChild(child.getId());
+        EtatApplication.context().getChildProfileService().synchronizeLevelBadges(child.getId());
+        List<Badge> badges = EtatApplication.context().getBadgeService().listBadgesForChild(child.getId());
         if (badges.isEmpty()) {
             Label empty = new Label("Aucun badge debloque pour cet enfant.");
             empty.getStyleClass().add("small-muted");

@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
@@ -42,27 +42,27 @@ public class ParentDashboardController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_dashboard.fxml");
+                RouteurScene.goTo("enfant_dashboard.fxml");
                 return;
             }
             refreshDashboard();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void deconnexion() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     @FXML
     private void ajouterEnfant() {
-        SceneRouter.goTo("add_child.fxml");
+        RouteurScene.goTo("add_child.fxml");
     }
 
     @FXML
@@ -77,37 +77,37 @@ public class ParentDashboardController {
 
     @FXML
     private void accueil() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void missions() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     @FXML
     private void jeux() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
     private void statistiques() {
-        SceneRouter.goTo("statistiques.fxml");
+        RouteurScene.goTo("statistiques.fxml");
     }
 
     @FXML
     private void classement() {
-        SceneRouter.goTo("classement.fxml");
+        RouteurScene.goTo("classement.fxml");
     }
 
     @FXML
     private void parametres() {
-        SceneRouter.goTo("parametres.fxml");
+        RouteurScene.goTo("parametres.fxml");
     }
 
     private void refreshDashboard() {
-        List<ChildProfile> children = AppState.context().getChildProfileService().listByAdult(currentUser);
-        int pending = AppState.context().getMissionService().listPendingForAdult(currentUser, null).size();
+        List<ChildProfile> children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
+        int pending = EtatApplication.context().getMissionService().listPendingForAdult(currentUser, null).size();
         int scoreTotal = children.stream().mapToInt(ChildProfile::getScore).sum();
 
         profilesCountLabel.setText(String.valueOf(children.size()));
@@ -185,7 +185,7 @@ public class ParentDashboardController {
                 child.getLevel(),
                 true
             );
-            AppState.context().getChildProfileService().update(currentUser, updated);
+            EtatApplication.context().getChildProfileService().update(currentUser, updated);
             refreshDashboard();
             DialogUtil.showInfo("Profil mis a jour", "Modification reussie", "Le profil enfant a ete modifie.");
         } catch (Exception exception) {
@@ -198,10 +198,10 @@ public class ParentDashboardController {
             return;
         }
         try {
-            AppState.context().getChildProfileService().delete(currentUser, child.getId());
-            Long selectedChild = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+            EtatApplication.context().getChildProfileService().delete(currentUser, child.getId());
+            Long selectedChild = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
             if (selectedChild != null && selectedChild == child.getId()) {
-                AppState.context().getSessionManager().setSelectedChildId(null);
+                EtatApplication.context().getSessionManager().setSelectedChildId(null);
             }
             refreshDashboard();
             DialogUtil.showInfo("Profil supprime", "Suppression reussie", "Le profil enfant a ete supprime.");

@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
@@ -14,7 +14,7 @@ import javafx.scene.layout.FlowPane;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddChildController {
+public class AjouterEnfantController {
 
     @FXML
     private TextField nameField;
@@ -34,9 +34,9 @@ public class AddChildController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_dashboard.fxml");
+                RouteurScene.goTo("enfant_dashboard.fxml");
                 return;
             }
             if (ageField != null) {
@@ -44,8 +44,8 @@ public class AddChildController {
             }
             renderAvatarCatalog();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -60,7 +60,7 @@ public class AddChildController {
             if (login.isEmpty()) {
                 login = normalizeLogin(name);
             }
-            AppState.context().getChildProfileService().create(
+            EtatApplication.context().getChildProfileService().create(
                 currentUser,
                 name,
                 age,
@@ -69,7 +69,7 @@ public class AddChildController {
                 password
             );
             DialogUtil.showInfo("Profil ajoute", "Creation reussie", "Le profil enfant a ete ajoute.");
-            SceneRouter.goTo("parent_dashboard.fxml");
+            RouteurScene.goTo("parent_dashboard.fxml");
         } catch (NumberFormatException exception) {
             AlertUtil.showWarning("Age invalide", "Entrez un age valide.", "L'age doit etre un nombre entre 6 et 18.");
         } catch (Exception exception) {
@@ -79,12 +79,12 @@ public class AddChildController {
 
     @FXML
     private void onCancel() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void onBack() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     private String normalizeLogin(String value) {

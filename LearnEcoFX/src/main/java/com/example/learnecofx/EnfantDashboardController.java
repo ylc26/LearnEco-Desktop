@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.StatisticsOverview;
 import com.learneco.app.model.User;
@@ -28,13 +28,13 @@ public class EnfantDashboardController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() != UserRole.CHILD) {
-                SceneRouter.goTo("parent_dashboard.fxml");
+                RouteurScene.goTo("parent_dashboard.fxml");
                 return;
             }
 
-            StatisticsOverview overview = AppState.context().getStatisticsService().buildOverviewForChild(currentUser.getId());
+            StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(currentUser.getId());
             welcomeLabel.setText("Bienvenue " + currentUser.getUsername());
             subtitleLabel.setText(currentUser.isPremium() ? "Mode premium actif" : "Continue tes missions pour progresser");
             missionsLabel.setText(String.valueOf(overview.getMissionsValidated()));
@@ -49,27 +49,27 @@ public class EnfantDashboardController {
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("enfant_missions.fxml");
+        RouteurScene.goTo("enfant_missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("enfant_jeux.fxml");
+        RouteurScene.goTo("enfant_jeux.fxml");
     }
 
     @FXML
     private void goStats() {
-        SceneRouter.goTo("enfant_statistiques.fxml");
+        RouteurScene.goTo("enfant_statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("enfant_classement.fxml");
+        RouteurScene.goTo("enfant_classement.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 }

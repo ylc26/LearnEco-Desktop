@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.AppContext;
 import com.learneco.app.model.User;
@@ -10,10 +10,10 @@ import java.util.Optional;
  * Shared application state for the new integrated frontend.
  * Keeps a single backend context and exposes helpers for routing/session access.
  */
-public final class AppState {
+public final class EtatApplication {
     private static final AppContext APP_CONTEXT = AppContext.bootstrap();
 
-    private AppState() {
+    private EtatApplication() {
     }
 
     public static AppContext context() {
@@ -42,14 +42,14 @@ public final class AppState {
 
     public static void goToHomeForCurrentUser() {
         if (!isAuthenticated()) {
-            SceneRouter.goTo("login.fxml");
+            RouteurScene.goTo("connexion.fxml");
             return;
         }
         User user = requireUser();
         if (user.getRole() == UserRole.CHILD) {
-            SceneRouter.goTo("enfant_dashboard.fxml");
+            RouteurScene.goTo("enfant_dashboard.fxml");
         } else {
-            SceneRouter.goTo("parent_dashboard.fxml");
+            RouteurScene.goTo("parent_dashboard.fxml");
         }
     }
 }

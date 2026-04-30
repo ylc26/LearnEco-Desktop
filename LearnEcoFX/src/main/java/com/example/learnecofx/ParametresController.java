@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.Settings;
@@ -47,9 +47,9 @@ public class ParametresController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_dashboard.fxml");
+                RouteurScene.goTo("enfant_dashboard.fxml");
                 return;
             }
 
@@ -57,11 +57,11 @@ public class ParametresController {
             refreshAccountFields();
             loadChildren();
 
-            currentSettings = AppState.context().getSettingsService().getForUser(currentUser);
+            currentSettings = EtatApplication.context().getSettingsService().getForUser(currentUser);
             refreshToggleButtons();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -116,12 +116,12 @@ public class ParametresController {
             DialogUtil.showInfo("Premium actif", "Votre compte est deja premium.", "Toutes les fonctionnalites premium sont disponibles.");
             return;
         }
-        SceneRouter.goTo("payment.fxml");
+        RouteurScene.goTo("paiement.fxml");
     }
 
     @FXML
     private void goDemandesPremium() {
-        SceneRouter.goTo("payment.fxml");
+        RouteurScene.goTo("paiement.fxml");
     }
 
 
@@ -140,7 +140,7 @@ public class ParametresController {
             return;
         }
         try {
-            AppState.context().getChildProfileService().updateChildCredentials(
+            EtatApplication.context().getChildProfileService().updateChildCredentials(
                 currentUser,
                 selectedChild.getId(),
                 childLoginField.getText(),
@@ -202,33 +202,33 @@ public class ParametresController {
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
     private void goStatistiques() {
-        SceneRouter.goTo("statistiques.fxml");
+        RouteurScene.goTo("statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("classement.fxml");
+        RouteurScene.goTo("classement.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void refreshAccountFields() {
@@ -257,13 +257,13 @@ public class ParametresController {
         childSelectorCombo.valueProperty().addListener((obs, oldChild, newChild) -> {
             if (newChild != null) {
                 childLoginField.setText(newChild.getLoginUsername());
-                AppState.context().getSessionManager().setSelectedChildId(newChild.getId());
+                EtatApplication.context().getSessionManager().setSelectedChildId(newChild.getId());
             }
         });
     }
 
     private void loadChildren() {
-        children = AppState.context().getChildProfileService().listByAdult(currentUser);
+        children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
         childSelectorCombo.getItems().setAll(children);
         if (children.isEmpty()) {
             childSelectorCombo.setDisable(true);
@@ -278,7 +278,7 @@ public class ParametresController {
         childPasswordField.setDisable(false);
         childPasswordConfirmField.setDisable(false);
 
-        Long selectedId = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+        Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
         ChildProfile selected = children.stream()
             .filter(child -> selectedId != null && child.getId() == selectedId)
             .findFirst()
@@ -289,7 +289,7 @@ public class ParametresController {
 
     private void persistSettings() {
         try {
-            AppState.context().getSettingsService().save(currentSettings);
+            EtatApplication.context().getSettingsService().save(currentSettings);
             refreshToggleButtons();
         } catch (Exception exception) {
             AlertUtil.showWarning("Sauvegarde impossible", "Les parametres n'ont pas pu etre enregistres.", exception.getMessage());

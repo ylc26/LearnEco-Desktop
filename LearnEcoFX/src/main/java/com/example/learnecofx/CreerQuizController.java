@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreateQuizController {
+public class CreerQuizController {
 
     @FXML
     private VBox questionFormsContainer;
@@ -26,11 +26,11 @@ public class CreateQuizController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             addQuestion();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -69,7 +69,7 @@ public class CreateQuizController {
             String title = "Quiz personnalise - " + currentUser.getUsername();
             String description = "Quiz cree depuis l'interface front-javafx";
 
-            AppState.context().getQuizService().createFullCustomQuiz(
+            EtatApplication.context().getQuizService().createFullCustomQuiz(
                 currentUser,
                 title,
                 description,
@@ -77,7 +77,7 @@ public class CreateQuizController {
                 raw.toString()
             );
             DialogUtil.showInfo("Quiz cree", "Creation reussie", "Le quiz personnalise est maintenant disponible.");
-            SceneRouter.goTo("games_quiz.fxml");
+            RouteurScene.goTo("jeux_quiz.fxml");
         } catch (Exception exception) {
             AlertUtil.showWarning("Creation impossible", "Le quiz ne peut pas etre cree.", exception.getMessage());
         }
@@ -85,7 +85,7 @@ public class CreateQuizController {
 
     @FXML
     private void cancel() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     private String required(String value) {

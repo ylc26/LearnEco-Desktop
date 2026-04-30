@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.ActivityEvent;
 import com.learneco.app.model.ChildProfile;
@@ -54,9 +54,9 @@ public class StatistiquesController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_statistiques.fxml");
+                RouteurScene.goTo("enfant_statistiques.fxml");
                 return;
             }
 
@@ -79,34 +79,34 @@ public class StatistiquesController {
 
             loadChildren();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("classement.fxml");
+        RouteurScene.goTo("classement.fxml");
     }
 
     @FXML
     private void goParametres() {
-        SceneRouter.goTo("parametres.fxml");
+        RouteurScene.goTo("parametres.fxml");
     }
 
     @FXML
@@ -121,9 +121,9 @@ public class StatistiquesController {
             return;
         }
         try {
-            List<StatisticsSnapshot> history = AppState.context().getStatisticsService().historyForChild(child.getId());
+            List<StatisticsSnapshot> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
             Path output = Path.of("exports", "stats-" + child.getId() + "-" + timestampForFile() + ".csv");
-            AppState.context().getCsvExportService().exportStatistics(output, history);
+            EtatApplication.context().getCsvExportService().exportStatistics(output, history);
             DialogUtil.showInfo("Export CSV termine", "Fichier genere", output.toAbsolutePath().toString());
         } catch (Exception exception) {
             AlertUtil.showWarning("Export impossible", "Le CSV n'a pas pu etre genere.", exception.getMessage());
@@ -142,9 +142,9 @@ public class StatistiquesController {
             return;
         }
         try {
-            List<StatisticsSnapshot> history = AppState.context().getStatisticsService().historyForChild(child.getId());
+            List<StatisticsSnapshot> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
             Path output = Path.of("exports", "stats-" + child.getId() + "-" + timestampForFile() + ".pdf");
-            AppState.context().getPdfExportService().exportStatistics(output, "Rapport statistiques LearnEco+", history);
+            EtatApplication.context().getPdfExportService().exportStatistics(output, "Rapport statistiques LearnEco+", history);
             DialogUtil.showInfo("Export PDF termine", "Fichier genere", output.toAbsolutePath().toString());
         } catch (Exception exception) {
             AlertUtil.showWarning("Export impossible", "Le PDF n'a pas pu etre genere.", exception.getMessage());
@@ -153,12 +153,12 @@ public class StatistiquesController {
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void loadChildren() {
-        children = AppState.context().getChildProfileService().listByAdult(currentUser);
+        children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
         childFilterCombo.getItems().setAll(children);
         if (children.isEmpty()) {
             childFilterCombo.setDisable(true);
@@ -167,13 +167,13 @@ public class StatistiquesController {
             return;
         }
         childFilterCombo.setDisable(false);
-        Long selectedId = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+        Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
         ChildProfile selected = children.stream()
             .filter(c -> selectedId != null && c.getId() == selectedId)
             .findFirst()
             .orElse(children.get(0));
         childFilterCombo.setValue(selected);
-        AppState.context().getSessionManager().setSelectedChildId(selected.getId());
+        EtatApplication.context().getSessionManager().setSelectedChildId(selected.getId());
         refreshForChild(selected);
     }
 
@@ -183,10 +183,10 @@ public class StatistiquesController {
             return;
         }
 
-        AppState.context().getSessionManager().setSelectedChildId(child.getId());
+        EtatApplication.context().getSessionManager().setSelectedChildId(child.getId());
         try {
-            StatisticsOverview overview = AppState.context().getStatisticsService().buildOverviewForChild(child.getId());
-            List<StatisticsSnapshot> snapshots = AppState.context().getStatisticsService().historyForChild(child.getId());
+            StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(child.getId());
+            List<StatisticsSnapshot> snapshots = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
             int miniGames = snapshots.isEmpty() ? 0 : snapshots.get(0).getMiniGamesPlayed();
 
             scoreLabel.setText(String.valueOf(overview.getTotalScore()));
@@ -217,7 +217,7 @@ public class StatistiquesController {
             if (!currentUser.isPremium()) {
                 return;
             }
-            List<ActivityEvent> events = AppState.context().getStatisticsService().activityHistoryForChild(childId);
+            List<ActivityEvent> events = EtatApplication.context().getStatisticsService().activityHistoryForChild(childId);
             if (events.isEmpty()) {
                 historyContainer.getChildren().add(historyRow("Aucune activite", "Pas d'evenement enregistre pour le moment.", "0"));
                 return;
@@ -230,7 +230,7 @@ public class StatistiquesController {
                 ));
             }
         } catch (Exception exception) {
-            historyContainer.getChildren().add(historyRow("Erreur", exception.getMessage(), "—"));
+            historyContainer.getChildren().add(historyRow("Erreur", exception.getMessage(), "â€”"));
         }
     }
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.example.learnecofx.GamesController"
+            fx:controller="com.example.learnecofx.JeuxPrincipalController"
             prefWidth="1200.0" prefHeight="780.0"
             styleClass="root-container">
 
@@ -19,7 +19,7 @@
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
 
             <HBox spacing="10" styleClass="logo-box">
-                <Label text="🌱" styleClass="logo-icon"/>
+                <Label text="ðŸŒ±" styleClass="logo-icon"/>
                 <Label text="LearnEco+" styleClass="logo-text"/>
             </HBox>
 
@@ -51,7 +51,7 @@
             <FlowPane hgap="24" vgap="24" prefWrapLength="920">
                 <VBox fx:id="gameCard1" spacing="14" prefWidth="290" styleClass="premium-game-card">
                     <padding><Insets top="28" right="24" bottom="24" left="24"/></padding>
-                    <Label fx:id="game1Icon" text="🎮" styleClass="game-big-icon"/>
+                    <Label fx:id="game1Icon" text="ðŸŽ®" styleClass="game-big-icon"/>
                     <Label fx:id="game1PremiumLabel" text="Premium" styleClass="premium-label"/>
                     <Label fx:id="game1Title" text="Mini-jeu 1" styleClass="section-title"/>
                     <Label fx:id="game1Description" text="Description" wrapText="true" styleClass="small-muted"/>
@@ -61,7 +61,7 @@
 
                 <VBox fx:id="gameCard2" spacing="14" prefWidth="290" styleClass="premium-game-card">
                     <padding><Insets top="28" right="24" bottom="24" left="24"/></padding>
-                    <Label fx:id="game2Icon" text="🎮" styleClass="game-big-icon"/>
+                    <Label fx:id="game2Icon" text="ðŸŽ®" styleClass="game-big-icon"/>
                     <Label fx:id="game2PremiumLabel" text="Premium" styleClass="premium-label"/>
                     <Label fx:id="game2Title" text="Mini-jeu 2" styleClass="section-title"/>
                     <Label fx:id="game2Description" text="Description" wrapText="true" styleClass="small-muted"/>
@@ -71,7 +71,7 @@
 
                 <VBox fx:id="gameCard3" spacing="14" prefWidth="290" styleClass="premium-game-card">
                     <padding><Insets top="28" right="24" bottom="24" left="24"/></padding>
-                    <Label fx:id="game3Icon" text="🎮" styleClass="game-big-icon"/>
+                    <Label fx:id="game3Icon" text="ðŸŽ®" styleClass="game-big-icon"/>
                     <Label fx:id="game3PremiumLabel" text="Premium" styleClass="premium-label"/>
                     <Label fx:id="game3Title" text="Mini-jeu 3" styleClass="section-title"/>
                     <Label fx:id="game3Description" text="Description" wrapText="true" styleClass="small-muted"/>

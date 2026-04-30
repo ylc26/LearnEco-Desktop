@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.Mission;
@@ -39,9 +39,9 @@ public class MissionsController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_missions.fxml");
+                RouteurScene.goTo("enfant_missions.fxml");
                 return;
             }
 
@@ -63,8 +63,8 @@ public class MissionsController {
 
             refreshChildren();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -80,42 +80,42 @@ public class MissionsController {
 
     @FXML
     private void openAddMission() {
-        SceneRouter.goTo("add_mission.fxml");
+        RouteurScene.goTo("add_mission.fxml");
     }
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("parent_dashboard.fxml");
+        RouteurScene.goTo("parent_dashboard.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("games_quiz.fxml");
+        RouteurScene.goTo("jeux_quiz.fxml");
     }
 
     @FXML
     private void goStats() {
-        SceneRouter.goTo("statistiques.fxml");
+        RouteurScene.goTo("statistiques.fxml");
     }
 
     @FXML
     private void goClassement() {
-        SceneRouter.goTo("classement.fxml");
+        RouteurScene.goTo("classement.fxml");
     }
 
     @FXML
     private void goParametres() {
-        SceneRouter.goTo("parametres.fxml");
+        RouteurScene.goTo("parametres.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void refreshChildren() {
-        children = AppState.context().getChildProfileService().listByAdult(currentUser);
+        children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
         childFilterCombo.getItems().setAll(children);
         if (children.isEmpty()) {
             childFilterCombo.setDisable(true);
@@ -127,13 +127,13 @@ public class MissionsController {
         childFilterCombo.setDisable(false);
         addMissionButton.setDisable(!currentUser.isPremium());
 
-        Long selectedId = AppState.context().getSessionManager().getSelectedChildId().orElse(null);
+        Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
         ChildProfile selected = children.stream()
             .filter(child -> selectedId != null && child.getId() == selectedId)
             .findFirst()
             .orElse(children.get(0));
         childFilterCombo.setValue(selected);
-        AppState.context().getSessionManager().setSelectedChildId(selected.getId());
+        EtatApplication.context().getSessionManager().setSelectedChildId(selected.getId());
         refreshData();
     }
 
@@ -145,12 +145,12 @@ public class MissionsController {
             return;
         }
 
-        AppState.context().getSessionManager().setSelectedChildId(selectedChild.getId());
+        EtatApplication.context().getSessionManager().setSelectedChildId(selectedChild.getId());
         pageTitleLabel.setText("Missions - " + selectedChild.getDisplayName());
 
-        List<Mission> missions = AppState.context().getMissionService().listDailyMissions(currentUser, selectedChild.getId());
+        List<Mission> missions = EtatApplication.context().getMissionService().listDailyMissions(currentUser, selectedChild.getId());
         Map<Long, MissionStatus> statusByMission = new HashMap<>();
-        for (MissionValidation validation : AppState.context().getMissionService().listChildMissionStates(selectedChild.getId())) {
+        for (MissionValidation validation : EtatApplication.context().getMissionService().listChildMissionStates(selectedChild.getId())) {
             statusByMission.put(validation.getMissionId(), validation.getStatus());
         }
 
@@ -226,7 +226,7 @@ public class MissionsController {
             return;
         }
         try {
-            AppState.context().getMissionService().validateByAdult(currentUser, mission.getId(), child.getId());
+            EtatApplication.context().getMissionService().validateByAdult(currentUser, mission.getId(), child.getId());
             refreshData();
             DialogUtil.showInfo("Mission validee", "Validation reussie", "Les points ont ete attribues.");
         } catch (Exception exception) {
@@ -239,7 +239,7 @@ public class MissionsController {
             return;
         }
         try {
-            AppState.context().getMissionService().rejectByAdult(currentUser, mission.getId(), child.getId());
+            EtatApplication.context().getMissionService().rejectByAdult(currentUser, mission.getId(), child.getId());
             refreshData();
             DialogUtil.showInfo("Mission rejetee", "Rejet enregistre", "La mission a ete rejetee.");
         } catch (Exception exception) {
@@ -257,14 +257,14 @@ public class MissionsController {
 
     private String iconForMission(String iconKey) {
         if (iconKey == null || iconKey.isBlank()) {
-            return "🎯";
+            return "ðŸŽ¯";
         }
         return switch (iconKey.toLowerCase()) {
-            case "leaf", "🍃" -> "🍃";
-            case "droplet", "drop", "💧" -> "💧";
-            case "recycle", "♻", "♻️" -> "♻️";
-            case "sun", "☀" -> "☀️";
-            case "wind", "💨" -> "💨";
+            case "leaf", "ðŸƒ" -> "ðŸƒ";
+            case "droplet", "drop", "ðŸ’§" -> "ðŸ’§";
+            case "recycle", "â™»", "â™»ï¸" -> "â™»ï¸";
+            case "sun", "â˜€" -> "â˜€ï¸";
+            case "wind", "ðŸ’¨" -> "ðŸ’¨";
             default -> iconKey;
         };
     }

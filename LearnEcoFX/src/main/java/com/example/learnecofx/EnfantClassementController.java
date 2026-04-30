@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
@@ -24,12 +24,12 @@ public class EnfantClassementController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() != UserRole.CHILD) {
-                SceneRouter.goTo("classement.fxml");
+                RouteurScene.goTo("classement.fxml");
                 return;
             }
-            List<ChildProfile> ranking = AppState.context().getRankingService().rankingForChild(currentUser);
+            List<ChildProfile> ranking = EtatApplication.context().getRankingService().rankingForChild(currentUser);
             renderRanking(ranking);
         } catch (Exception exception) {
             AlertUtil.showWarning("Chargement impossible", "Le classement enfant ne peut pas etre charge.", exception.getMessage());
@@ -38,28 +38,28 @@ public class EnfantClassementController {
 
     @FXML
     private void goAccueil() {
-        SceneRouter.goTo("enfant_dashboard.fxml");
+        RouteurScene.goTo("enfant_dashboard.fxml");
     }
 
     @FXML
     private void goMissions() {
-        SceneRouter.goTo("enfant_missions.fxml");
+        RouteurScene.goTo("enfant_missions.fxml");
     }
 
     @FXML
     private void goJeux() {
-        SceneRouter.goTo("enfant_jeux.fxml");
+        RouteurScene.goTo("enfant_jeux.fxml");
     }
 
     @FXML
     private void goStats() {
-        SceneRouter.goTo("enfant_statistiques.fxml");
+        RouteurScene.goTo("enfant_statistiques.fxml");
     }
 
     @FXML
     private void logout() {
-        AppState.logout();
-        SceneRouter.goTo("login.fxml");
+        EtatApplication.logout();
+        RouteurScene.goTo("connexion.fxml");
     }
 
     private void renderRanking(List<ChildProfile> ranking) {
@@ -84,9 +84,9 @@ public class EnfantClassementController {
 
         HBox row = new HBox(10);
         String rankPrefix = switch (rank) {
-            case 1 -> "🥇";
-            case 2 -> "🥈";
-            case 3 -> "🥉";
+            case 1 -> "ðŸ¥‡";
+            case 2 -> "ðŸ¥ˆ";
+            case 3 -> "ðŸ¥‰";
             default -> "#" + rank;
         };
 

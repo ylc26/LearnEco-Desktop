@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
@@ -12,7 +12,7 @@ import javafx.scene.control.ToggleGroup;
 
 import java.util.Optional;
 
-public class LoginController {
+public class ConnexionController {
     @FXML
     private TextField usernameField;
     @FXML
@@ -42,7 +42,7 @@ public class LoginController {
     private void onLogin() {
         try {
             UserRole selectedRole = resolveRole();
-            Optional<User> authenticated = AppState.context().getAuthService().login(
+            Optional<User> authenticated = EtatApplication.context().getAuthService().login(
                 usernameField.getText(),
                 passwordField.getText(),
                 selectedRole
@@ -51,8 +51,8 @@ public class LoginController {
                 AlertUtil.showWarning("Connexion refusee", "Identifiants invalides.", "Verifiez le role et les identifiants.");
                 return;
             }
-            AppState.context().getSessionManager().open(authenticated.get());
-            AppState.goToHomeForCurrentUser();
+            EtatApplication.context().getSessionManager().open(authenticated.get());
+            EtatApplication.goToHomeForCurrentUser();
         } catch (Exception exception) {
             AlertUtil.showWarning("Connexion impossible", "Le compte ne peut pas se connecter.", exception.getMessage());
         }
@@ -71,17 +71,17 @@ public class LoginController {
 
     private void createAdult(UserRole role, boolean premium) {
         try {
-            User user = AppState.context().getAuthService().createAdultAccount(
+            User user = EtatApplication.context().getAuthService().createAdultAccount(
                 usernameField.getText(),
                 passwordField.getText(),
                 role,
                 premium
             );
-            AppState.context().getSessionManager().open(user);
+            EtatApplication.context().getSessionManager().open(user);
             if (role == UserRole.PARENT) {
-                SceneRouter.goTo("payment.fxml");
+                RouteurScene.goTo("paiement.fxml");
             } else {
-                AppState.goToHomeForCurrentUser();
+                EtatApplication.goToHomeForCurrentUser();
             }
         } catch (Exception exception) {
             AlertUtil.showWarning("Creation impossible", "Le compte ne peut pas etre cree.", exception.getMessage());

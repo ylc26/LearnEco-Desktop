@@ -1,4 +1,4 @@
-package com.example.learnecofx;
+﻿package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
@@ -14,7 +14,7 @@ import javafx.scene.layout.FlowPane;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddMissionController {
+public class AjouterMissionController {
 
     @FXML
     private TextField titleField;
@@ -32,9 +32,9 @@ public class AddMissionController {
     @FXML
     public void initialize() {
         try {
-            currentUser = AppState.requireUser();
+            currentUser = EtatApplication.requireUser();
             if (currentUser.getRole() == UserRole.CHILD) {
-                SceneRouter.goTo("enfant_missions.fxml");
+                RouteurScene.goTo("enfant_missions.fxml");
                 return;
             }
             if (pointsField != null) {
@@ -42,8 +42,8 @@ public class AddMissionController {
             }
             renderIconCatalog();
         } catch (Exception exception) {
-            AppState.logout();
-            SceneRouter.goTo("login.fxml");
+            EtatApplication.logout();
+            RouteurScene.goTo("connexion.fxml");
         }
     }
 
@@ -55,7 +55,7 @@ public class AddMissionController {
                 return;
             }
             int points = Integer.parseInt(pointsField.getText().trim());
-            AppState.context().getMissionService().createCustomMission(
+            EtatApplication.context().getMissionService().createCustomMission(
                 currentUser,
                 titleField.getText(),
                 descriptionArea.getText(),
@@ -63,7 +63,7 @@ public class AddMissionController {
                 points
             );
             DialogUtil.showInfo("Mission creee", "Creation reussie", "La mission personnalisee est disponible.");
-            SceneRouter.goTo("missions.fxml");
+            RouteurScene.goTo("missions.fxml");
         } catch (NumberFormatException exception) {
             AlertUtil.showWarning("Points invalides", "Valeur numerique requise.", "Le nombre de points doit etre un entier positif.");
         } catch (Exception exception) {
@@ -73,12 +73,12 @@ public class AddMissionController {
 
     @FXML
     private void cancel() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     @FXML
     private void back() {
-        SceneRouter.goTo("missions.fxml");
+        RouteurScene.goTo("missions.fxml");
     }
 
     private void renderIconCatalog() {
