@@ -104,6 +104,23 @@ public class UserDaoJdbc implements UserDao {
         }
     }
 
+    @Override
+    public boolean updatePremium(long userId, boolean premium) {
+        String sql = """
+            UPDATE users
+            SET is_premium = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND is_active = 1
+            """;
+        try (Connection connection = connectionManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, premium ? 1 : 0);
+            statement.setLong(2, userId);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Erreur de mise a jour du statut premium.", exception);
+        }
+    }
+
     private User mapUser(ResultSet resultSet) throws SQLException {
         return new User(
             resultSet.getLong("id"),

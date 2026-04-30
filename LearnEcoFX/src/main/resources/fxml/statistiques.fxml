@@ -92,12 +92,12 @@
                         </VBox>
                     </HBox>
 
-                    <VBox spacing="20" styleClass="big-card">
+                    <VBox fx:id="activityChartCard" spacing="20" styleClass="big-card">
                         <Label text="Repartition des activites" styleClass="section-title"/>
                         <PieChart fx:id="activityChart" prefHeight="360"/>
                     </VBox>
 
-                    <VBox spacing="18" styleClass="big-card">
+                    <VBox fx:id="historyCard" spacing="18" styleClass="big-card">
                         <Label text="Historique d'activite" styleClass="section-title"/>
                         <VBox fx:id="historyContainer" spacing="10"/>
                     </VBox>

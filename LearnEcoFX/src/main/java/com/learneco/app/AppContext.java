@@ -116,7 +116,7 @@ public final class AppContext {
 
         AccessControlService accessControlService = new AccessControlService();
         AuthService authService                   = new AuthService(userDao);
-        ChildProfileService childProfileService   = new ChildProfileService(childProfileDao, accessControlService);
+        ChildProfileService childProfileService   = new ChildProfileService(childProfileDao, badgeDao, childBadgeDao, accessControlService);
         MissionService missionService             = new MissionService(missionDao, missionValidationDao, childProfileService, accessControlService);
         QuizService quizService                   = new QuizService(quizDao, quizQuestionDao, quizAnswerDao, quizAttemptDao, childProfileService, accessControlService);
         MiniGameService miniGameService           = new MiniGameService(miniGameDao);

@@ -41,18 +41,7 @@
 
             <VBox spacing="10">
                 <Label text="Avatar" styleClass="page-subtitle"/>
-
-                <FlowPane hgap="10" vgap="10" prefWrapLength="420">
-                    <Button text="👦" onAction="#selectAvatarBoy1" styleClass="avatar-btn selected-avatar-btn"/>
-                    <Button text="👧" onAction="#selectAvatarGirl1" styleClass="avatar-btn"/>
-                    <Button text="🧒" onAction="#selectAvatarBoy2" styleClass="avatar-btn"/>
-                    <Button text="👨" onAction="#selectAvatarBoy3" styleClass="avatar-btn"/>
-                    <Button text="👴" onAction="#selectAvatarOld1" styleClass="avatar-btn"/>
-                    <Button text="👩" onAction="#selectAvatarWoman1" styleClass="avatar-btn"/>
-                    <Button text="🦸" onAction="#selectAvatarHero1" styleClass="avatar-btn"/>
-                    <Button text="🧙" onAction="#selectAvatarMage1" styleClass="avatar-btn"/>
-                    <Button text="🧚" onAction="#selectAvatarFairy1" styleClass="avatar-btn"/>
-                </FlowPane>
+                <FlowPane fx:id="avatarCatalogPane" hgap="10" vgap="10" prefWrapLength="420"/>
             </VBox>
 
             <VBox spacing="8">

@@ -41,7 +41,7 @@ public class StatisticsService {
     public long captureSnapshot(long childProfileId, int totalScore, int miniGamesPlayed) {
         long missionsCompleted = missionValidationDao.countValidatedByChild(childProfileId);
         long quizzesCompleted = quizAttemptDao.countByChild(childProfileId);
-        int level = (totalScore / 50) + 1;
+        int level = ChildProfileService.levelForScore(totalScore);
         StatisticsSnapshot snapshot = new StatisticsSnapshot(
             0L,
             childProfileId,
@@ -81,6 +81,7 @@ public class StatisticsService {
     }
 
     public StatisticsOverview buildOverviewForChild(long childProfileId) {
+        childProfileService.synchronizeLevelBadges(childProfileId);
         ChildProfile child = childProfileService.requireById(childProfileId);
         long missionsCompleted = missionValidationDao.countValidatedByChild(childProfileId);
         long quizzesCompleted = quizAttemptDao.countByChild(childProfileId);

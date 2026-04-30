@@ -43,6 +43,10 @@ public class StatistiquesController {
     private PieChart activityChart;
     @FXML
     private VBox historyContainer;
+    @FXML
+    private VBox activityChartCard;
+    @FXML
+    private VBox historyCard;
 
     private User currentUser;
     private List<ChildProfile> children = List.of();
@@ -71,6 +75,7 @@ public class StatistiquesController {
                 }
             });
             childFilterCombo.valueProperty().addListener((obs, oldChild, newChild) -> refreshForChild(newChild));
+            configurePremiumSections();
 
             loadChildren();
         } catch (Exception exception) {
@@ -191,11 +196,13 @@ public class StatistiquesController {
             jeuxCountLabel.setText(String.valueOf(miniGames));
             badgesCountLabel.setText(overview.getBadgesCount() + " badges");
 
-            activityChart.setData(FXCollections.observableArrayList(
-                new PieChart.Data("Missions", overview.getMissionsValidated()),
-                new PieChart.Data("Quiz", overview.getQuizzesPlayed()),
-                new PieChart.Data("Mini-jeux", miniGames)
-            ));
+            if (currentUser.isPremium()) {
+                activityChart.setData(FXCollections.observableArrayList(
+                    new PieChart.Data("Missions", overview.getMissionsValidated()),
+                    new PieChart.Data("Quiz", overview.getQuizzesPlayed()),
+                    new PieChart.Data("Mini-jeux", miniGames)
+                ));
+            }
 
             refreshHistory(child.getId());
         } catch (Exception exception) {
@@ -208,7 +215,6 @@ public class StatistiquesController {
         historyContainer.getChildren().clear();
         try {
             if (!currentUser.isPremium()) {
-                historyContainer.getChildren().add(historyRow("Historique premium", "Passez premium pour afficher le detail des activites.", "—"));
                 return;
             }
             List<ActivityEvent> events = AppState.context().getStatisticsService().activityHistoryForChild(childId);
@@ -266,5 +272,13 @@ public class StatistiquesController {
 
     private String timestampForFile() {
         return LocalDateTime.now().toString().replace(":", "-");
+    }
+
+    private void configurePremiumSections() {
+        boolean premium = currentUser.isPremium();
+        activityChartCard.setVisible(premium);
+        activityChartCard.setManaged(premium);
+        historyCard.setVisible(premium);
+        historyCard.setManaged(premium);
     }
 }

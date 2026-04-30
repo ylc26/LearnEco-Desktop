@@ -7,6 +7,7 @@ import com.learneco.app.model.User;
 import com.learneco.app.model.enums.MissionStatus;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -147,7 +148,7 @@ public class MissionsController {
         AppState.context().getSessionManager().setSelectedChildId(selectedChild.getId());
         pageTitleLabel.setText("Missions - " + selectedChild.getDisplayName());
 
-        List<Mission> missions = AppState.context().getMissionService().listAvailableMissions(currentUser);
+        List<Mission> missions = AppState.context().getMissionService().listDailyMissions(currentUser, selectedChild.getId());
         Map<Long, MissionStatus> statusByMission = new HashMap<>();
         for (MissionValidation validation : AppState.context().getMissionService().listChildMissionStates(selectedChild.getId())) {
             statusByMission.put(validation.getMissionId(), validation.getStatus());
@@ -163,19 +164,23 @@ public class MissionsController {
     private VBox buildMissionCard(ChildProfile selectedChild, Mission mission, MissionStatus status) {
         VBox card = new VBox(12);
         card.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "mission-card-pending" : "mission-card");
-        card.setPrefWidth(400);
+        card.setPrefWidth(430);
         card.setPadding(new Insets(22, 24, 22, 24));
 
         HBox row = new HBox(16);
-        Label icon = new Label(iconForMission(mission.getIconKey()));
+        Label icon = new Label(AssetCatalog.missionIconGlyph(mission.getIconKey()));
         icon.getStyleClass().add("mission-icon");
 
         VBox content = new VBox(10);
+        content.setPrefWidth(320);
+        HBox.setHgrow(content, javafx.scene.layout.Priority.ALWAYS);
         HBox titleRow = new HBox(10);
         Label title = new Label(mission.getTitle() + (mission.isPremium() ? " (Premium)" : ""));
         title.getStyleClass().add("mission-title");
+        title.setWrapText(true);
         Label points = new Label("+" + mission.getPoints() + " pts");
         points.getStyleClass().add("points-badge");
+        points.setMinWidth(Region.USE_PREF_SIZE);
         Region spacer = new Region();
         HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
         titleRow.getChildren().addAll(title, spacer, points);

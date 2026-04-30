@@ -7,11 +7,17 @@ import com.learneco.app.model.MissionValidation;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.MissionStatus;
 import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.InputValidator;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 public class MissionService {
+    private static final int DAILY_STANDARD_MISSIONS = 5;
+    private static final int DAILY_PREMIUM_MISSIONS = 5;
+
     private final MissionDao missionDao;
     private final MissionValidationDao missionValidationDao;
     private final ChildProfileService childProfileService;
@@ -31,8 +37,39 @@ public class MissionService {
         return missionDao.findActiveForPremium(user.isPremium());
     }
 
+    public List<Mission> listDailyMissions(User user, long childProfileId) {
+        if (user.getRole() == UserRole.CHILD && user.getId() != childProfileId) {
+            throw new BusinessException("Un enfant ne peut voir que ses propres missions.");
+        }
+        if (user.getRole() != UserRole.CHILD) {
+            childProfileService.requireOwnedChild(user, childProfileId);
+        }
+
+        List<Mission> available = missionDao.findActiveForPremium(user.isPremium());
+        List<Mission> standard = pickDaily(
+            available.stream().filter(mission -> !mission.isPremium()).toList(),
+            childProfileId,
+            false,
+            DAILY_STANDARD_MISSIONS
+        );
+        if (!user.isPremium()) {
+            return standard;
+        }
+
+        List<Mission> premium = pickDaily(
+            available.stream().filter(Mission::isPremium).toList(),
+            childProfileId,
+            true,
+            DAILY_PREMIUM_MISSIONS
+        );
+        return java.util.stream.Stream.concat(standard.stream(), premium.stream()).toList();
+    }
+
     public List<MissionValidation> listChildMissionStates(long childProfileId) {
-        return missionValidationDao.findByChild(childProfileId);
+        LocalDate today = LocalDate.now();
+        return missionValidationDao.findByChild(childProfileId).stream()
+            .filter(validation -> isFromDate(validation, today))
+            .toList();
     }
 
     public void markCompletedByChild(User childUser, long missionId) {
@@ -79,7 +116,7 @@ public class MissionService {
         missionValidationDao.upsertStatus(missionId, childProfileId, MissionStatus.NOT_COMPLETED, adultUser.getId(), "Rejetee");
     }
 
-    public long createCustomMission(User adultUser, String title, String description, String iconKey, int points, boolean premiumMission) {
+    public long createCustomMission(User adultUser, String title, String description, String iconKey, int points) {
         accessControlService.requireAdult(adultUser);
         accessControlService.requirePremium(adultUser, "Creation de mission personnalisee");
         InputValidator.requireNonBlank(title, "Le titre mission est requis.");
@@ -88,7 +125,27 @@ public class MissionService {
         if (points <= 0) {
             throw new BusinessException("Les points mission doivent etre strictement positifs.");
         }
-        Mission mission = new Mission(0L, title.trim(), description.trim(), iconKey.trim(), points, premiumMission, adultUser.getId(), true, true);
+        Mission mission = new Mission(0L, title.trim(), description.trim(), AssetCatalog.normalizeMissionIconKey(iconKey), points, true, adultUser.getId(), true, true);
         return missionDao.createCustomMission(mission);
+    }
+
+    private List<Mission> pickDaily(List<Mission> missions, long childProfileId, boolean premium, int limit) {
+        LocalDate today = LocalDate.now();
+        return missions.stream()
+            .sorted(Comparator.comparingLong(mission -> dailyOrder(mission, childProfileId, today, premium)))
+            .limit(limit)
+            .toList();
+    }
+
+    private long dailyOrder(Mission mission, long childProfileId, LocalDate date, boolean premium) {
+        String seed = date + ":" + childProfileId + ":" + premium + ":" + mission.getId();
+        return Integer.toUnsignedLong(seed.hashCode());
+    }
+
+    private boolean isFromDate(MissionValidation validation, LocalDate date) {
+        if (validation.getRequestedAt() != null && validation.getRequestedAt().toLocalDate().equals(date)) {
+            return true;
+        }
+        return validation.getReviewedAt() != null && validation.getReviewedAt().toLocalDate().equals(date);
     }
 }

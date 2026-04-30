@@ -7,8 +7,8 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
@@ -22,7 +22,7 @@
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
 
             <HBox spacing="10" styleClass="logo-box">
-                <Label text="🌱" styleClass="logo-icon"/>
+                <Label text="&#x1F331;" styleClass="logo-icon"/>
                 <Label text="LearnEco+" styleClass="logo-text"/>
             </HBox>
 
@@ -56,6 +56,7 @@
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
                         <ComboBox fx:id="childFilterCombo" prefWidth="230"/>
+                        <Button text="Selectionner l'enfant" onAction="#selectionnerEnfant" styleClass="menu-outline-btn"/>
                     </HBox>
 
                     <HBox spacing="24" styleClass="big-card">
@@ -82,18 +83,25 @@
                         <VBox fx:id="rankingContainer" spacing="8"/>
                     </VBox>
 
-                    <VBox spacing="14" styleClass="big-card">
+                    <VBox spacing="8" styleClass="big-card">
+                        <Label text="Badges de l'enfant selectionne" styleClass="section-title"/>
+                        <VBox fx:id="childBadgesContainer" spacing="8"/>
+                    </VBox>
+
+                    <VBox fx:id="badgeCard" spacing="14" styleClass="big-card">
                         <Label text="Creer un badge personnalise" styleClass="section-title"/>
                         <TextField fx:id="badgeNameField" promptText="Nom du badge"/>
-                        <TextField fx:id="badgeIconField" promptText="Icone du badge (ex: 🌱)"/>
+                        <FlowPane fx:id="badgeIconCatalogPane" hgap="10" vgap="10" prefWrapLength="520"/>
                         <TextField fx:id="badgeDescriptionField" promptText="Description du badge"/>
                         <Button text="Creer badge" onAction="#creerBadge" styleClass="purple-btn"/>
                     </VBox>
 
-                    <VBox spacing="14" styleClass="big-card">
+                    <VBox fx:id="personalizationCard" spacing="14" styleClass="big-card">
                         <Label text="Personnaliser l'enfant selectionne" styleClass="section-title"/>
-                        <TextField fx:id="avatarField" promptText="Nouvel avatar (ex: 🦸)"/>
-                        <TextField fx:id="colorField" promptText="Couleur theme (ex: #16c652)"/>
+                        <Label text="Avatar" styleClass="page-subtitle"/>
+                        <FlowPane fx:id="avatarCatalogPane" hgap="10" vgap="10" prefWrapLength="520"/>
+                        <Label text="Couleur theme" styleClass="page-subtitle"/>
+                        <ComboBox fx:id="colorCombo" prefWidth="260"/>
                         <Button text="Appliquer personnalisation" onAction="#personnaliserEnfant" styleClass="btn-info"/>
                     </VBox>
                 </VBox>

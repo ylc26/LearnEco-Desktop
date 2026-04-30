@@ -5,6 +5,7 @@ import com.learneco.app.dao.ChildBadgeDao;
 import com.learneco.app.model.Badge;
 import com.learneco.app.model.ChildBadge;
 import com.learneco.app.model.User;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.InputValidator;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class BadgeService {
         accessControlService.requirePremium(adultUser, "Creation de badge personnalise");
         InputValidator.requireNonBlank(name, "Le nom du badge est requis.");
         InputValidator.requireNonBlank(icon, "L'icone du badge est requise.");
-        Badge badge = new Badge(0L, name.trim(), description == null ? null : description.trim(), icon.trim(),
+        Badge badge = new Badge(0L, name.trim(), description == null ? null : description.trim(), AssetCatalog.normalizeBadgeIconKey(icon),
             adultUser.getId(), missionId, true, true);
         return badgeDao.create(badge);
     }
@@ -43,6 +44,15 @@ public class BadgeService {
 
     public List<Badge> listBadges() {
         return badgeDao.findActive();
+    }
+
+    public List<Badge> listBadgesForChild(long childProfileId) {
+        List<Long> childBadgeIds = childBadgeDao.findByChild(childProfileId).stream()
+            .map(ChildBadge::getBadgeId)
+            .toList();
+        return badgeDao.findActive().stream()
+            .filter(badge -> childBadgeIds.contains(badge.getId()))
+            .toList();
     }
 
     public List<ChildBadge> listChildBadges(long childProfileId) {

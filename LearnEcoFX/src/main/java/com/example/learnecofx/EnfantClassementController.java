@@ -4,6 +4,7 @@ import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
@@ -89,7 +90,7 @@ public class EnfantClassementController {
             default -> "#" + rank;
         };
 
-        Label nameLabel = new Label(rankPrefix + " " + child.getAvatar() + " " + child.getDisplayName());
+        Label nameLabel = new Label(rankPrefix + " " + AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
         nameLabel.getStyleClass().add("card-label");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);

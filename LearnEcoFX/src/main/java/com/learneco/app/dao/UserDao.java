@@ -13,4 +13,6 @@ public interface UserDao {
     boolean existsAdultUsername(String username);
 
     long createAdultUser(String username, String password, UserRole role, boolean premium);
+
+    boolean updatePremium(long userId, boolean premium);
 }

@@ -1,9 +1,13 @@
 package com.learneco.app.service;
 
+import com.learneco.app.dao.BadgeDao;
+import com.learneco.app.dao.ChildBadgeDao;
 import com.learneco.app.dao.ChildProfileDao;
+import com.learneco.app.model.Badge;
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.InputValidator;
 import com.learneco.app.util.PasswordUtil;
 
@@ -13,12 +17,21 @@ import java.util.List;
 public class ChildProfileService {
     /** Maximum number of children for a non-premium parent. Premium parents have no limit. */
     private static final long STANDARD_PARENT_MAX_CHILDREN = 5;
+    private static final int POINTS_PER_LEVEL = 100;
+    private static final List<Integer> LEVEL_BADGE_THRESHOLDS = List.of(1, 5, 10, 20);
 
     private final ChildProfileDao childProfileDao;
+    private final BadgeDao badgeDao;
+    private final ChildBadgeDao childBadgeDao;
     private final AccessControlService accessControlService;
 
-    public ChildProfileService(ChildProfileDao childProfileDao, AccessControlService accessControlService) {
+    public ChildProfileService(ChildProfileDao childProfileDao,
+                               BadgeDao badgeDao,
+                               ChildBadgeDao childBadgeDao,
+                               AccessControlService accessControlService) {
         this.childProfileDao = childProfileDao;
+        this.badgeDao = badgeDao;
+        this.childBadgeDao = childBadgeDao;
         this.accessControlService = accessControlService;
     }
 
@@ -65,7 +78,7 @@ public class ChildProfileService {
             adult.getId(),
             displayName.trim(),
             age,
-            avatar.trim(),
+            AssetCatalog.normalizeAvatarKey(avatar),
             "#4CAF50",
             loginUsername.trim(),
             0,
@@ -73,6 +86,7 @@ public class ChildProfileService {
             true
         );
         long id = childProfileDao.create(profile, PasswordUtil.hash(password));
+        unlockLevelBadges(id);
         return new ChildProfile(id, profile.getAdultOwnerId(), profile.getDisplayName(), profile.getAge(),
             profile.getAvatar(), profile.getThemeColor(), profile.getLoginUsername(), profile.getScore(), profile.getLevel(), profile.isActive());
     }
@@ -114,6 +128,15 @@ public class ChildProfileService {
             return;
         }
         childProfileDao.addScoreAndRefreshLevel(childId, points);
+        unlockLevelBadges(childId);
+    }
+
+    public void synchronizeLevelBadges(long childId) {
+        unlockLevelBadges(childId);
+    }
+
+    public static int levelForScore(int score) {
+        return (Math.max(score, 0) / POINTS_PER_LEVEL) + 1;
     }
 
     public void personalizeChild(User adult, long childId, String avatar, String themeColor) {
@@ -127,14 +150,38 @@ public class ChildProfileService {
             existing.getAdultOwnerId(),
             existing.getDisplayName(),
             existing.getAge(),
-            avatar.trim(),
-            themeColor.trim(),
+            AssetCatalog.normalizeAvatarKey(avatar),
+            AssetCatalog.themeColorByHex(themeColor).hex(),
             existing.getLoginUsername(),
             existing.getScore(),
             existing.getLevel(),
             existing.isActive()
         );
         update(adult, updated);
+    }
+
+    public void updateChildCredentials(User adult, long childId, String loginUsername, String password) {
+        accessControlService.requireAdult(adult);
+        ChildProfile existing = requireOwnedChild(adult, childId);
+        InputValidator.requireNonBlank(loginUsername, "L'identifiant enfant est requis.");
+        InputValidator.requireNonBlank(password, "Le mot de passe enfant est requis.");
+
+        String normalizedLogin = loginUsername.trim();
+        childProfileDao.findByLoginUsername(normalizedLogin)
+            .filter(other -> other.getId() != existing.getId())
+            .ifPresent(other -> {
+                throw new BusinessException("Ce nom de connexion enfant est deja utilise.");
+            });
+
+        boolean ok = childProfileDao.updateCredentials(
+            existing.getId(),
+            adult.getId(),
+            normalizedLogin,
+            PasswordUtil.hash(password)
+        );
+        if (!ok) {
+            throw new BusinessException("Identifiants enfant non modifiables.");
+        }
     }
 
     private void validateChildInput(String displayName, int age, String avatar, String loginUsername, String password) {
@@ -145,5 +192,42 @@ public class ChildProfileService {
         if (age < 6 || age > 18) {
             throw new BusinessException("L'age de l'enfant doit etre entre 6 et 18 ans.");
         }
+    }
+
+    private void unlockLevelBadges(long childId) {
+        ChildProfile child = requireById(childId);
+        for (int threshold : LEVEL_BADGE_THRESHOLDS) {
+            if (child.getLevel() >= threshold) {
+                childBadgeDao.assign(childId, levelBadgeId(threshold));
+            }
+        }
+    }
+
+    private long levelBadgeId(int level) {
+        String name = "Badge niveau " + level;
+        return badgeDao.findActive().stream()
+            .filter(badge -> name.equalsIgnoreCase(badge.getName()))
+            .map(Badge::getId)
+            .findFirst()
+            .orElseGet(() -> badgeDao.create(new Badge(
+                0L,
+                name,
+                "Debloque automatiquement au niveau " + level + ".",
+                iconForLevel(level),
+                null,
+                null,
+                false,
+                true
+            )));
+    }
+
+    private String iconForLevel(int level) {
+        return switch (level) {
+            case 1 -> "badge_seed";
+            case 5 -> "badge_star";
+            case 10 -> "badge_medal";
+            case 20 -> "badge_trophy";
+            default -> "badge_trophy";
+        };
     }
 }

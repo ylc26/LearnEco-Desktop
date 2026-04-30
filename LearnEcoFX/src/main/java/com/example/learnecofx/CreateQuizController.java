@@ -5,29 +5,29 @@ import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CreateQuizController {
 
     @FXML
-    private TextArea questionArea;
-    @FXML
-    private TextField answer1Field;
-    @FXML
-    private TextField answer2Field;
-    @FXML
-    private TextField answer3Field;
-    @FXML
-    private TextField answer4Field;
+    private VBox questionFormsContainer;
 
-    private int correctAnswerIndex = 1;
     private User currentUser;
+    private final List<QuestionForm> questionForms = new ArrayList<>();
 
     @FXML
     public void initialize() {
         try {
             currentUser = AppState.requireUser();
+            addQuestion();
         } catch (Exception exception) {
             AppState.logout();
             SceneRouter.goTo("login.fxml");
@@ -35,23 +35,10 @@ public class CreateQuizController {
     }
 
     @FXML
-    private void selectAnswer1() {
-        correctAnswerIndex = 1;
-    }
-
-    @FXML
-    private void selectAnswer2() {
-        correctAnswerIndex = 2;
-    }
-
-    @FXML
-    private void selectAnswer3() {
-        correctAnswerIndex = 3;
-    }
-
-    @FXML
-    private void selectAnswer4() {
-        correctAnswerIndex = 4;
+    private void addQuestion() {
+        QuestionForm form = new QuestionForm(questionForms.size() + 1);
+        questionForms.add(form);
+        questionFormsContainer.getChildren().add(form.root);
     }
 
     @FXML
@@ -65,27 +52,22 @@ public class CreateQuizController {
             return;
         }
         try {
-            String question = required(questionArea.getText());
-            String answer1 = required(answer1Field.getText());
-            String answer2 = required(answer2Field.getText());
-            String answer3 = required(answer3Field.getText());
-            String answer4 = required(answer4Field.getText());
-
-            String[] answers = new String[]{answer1, answer2, answer3, answer4};
             StringBuilder raw = new StringBuilder();
-            raw.append(question).append("|");
-            for (int i = 0; i < answers.length; i++) {
-                raw.append(answers[i]);
-                if (i + 1 == correctAnswerIndex) {
-                    raw.append("*");
+            for (QuestionForm form : questionForms) {
+                if (!form.isFilled()) {
+                    continue;
                 }
-                if (i < answers.length - 1) {
-                    raw.append("|");
+                if (!raw.isEmpty()) {
+                    raw.append(System.lineSeparator());
                 }
+                raw.append(form.toRawLine());
+            }
+            if (raw.isEmpty()) {
+                throw new IllegalArgumentException("Ajoutez au moins une question complete.");
             }
 
-            String title = "Quiz personnalisé - " + currentUser.getUsername();
-            String description = "Quiz créé depuis l'interface front-javafx";
+            String title = "Quiz personnalise - " + currentUser.getUsername();
+            String description = "Quiz cree depuis l'interface front-javafx";
 
             AppState.context().getQuizService().createFullCustomQuiz(
                 currentUser,
@@ -108,8 +90,63 @@ public class CreateQuizController {
 
     private String required(String value) {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException("Veuillez remplir tous les champs.");
+            throw new IllegalArgumentException("Veuillez remplir tous les champs d'une question complete.");
         }
         return value.trim();
+    }
+
+    private final class QuestionForm {
+        private final VBox root;
+        private final TextArea questionArea;
+        private final List<TextField> answerFields = new ArrayList<>();
+        private final List<RadioButton> correctButtons = new ArrayList<>();
+
+        private QuestionForm(int number) {
+            root = new VBox(10);
+            root.getStyleClass().add("big-card");
+
+            javafx.scene.control.Label title = new javafx.scene.control.Label("Question " + number);
+            title.getStyleClass().add("section-title");
+
+            questionArea = new TextArea();
+            questionArea.setPromptText("Ecrivez votre question ici...");
+            questionArea.setPrefRowCount(3);
+            questionArea.setWrapText(true);
+
+            ToggleGroup correctGroup = new ToggleGroup();
+            root.getChildren().addAll(title, questionArea);
+            for (int i = 1; i <= 4; i++) {
+                TextField answerField = new TextField();
+                answerField.setPromptText("Reponse " + i);
+                RadioButton correctButton = new RadioButton("Bonne reponse");
+                correctButton.setToggleGroup(correctGroup);
+                if (i == 1) {
+                    correctButton.setSelected(true);
+                }
+                answerFields.add(answerField);
+                correctButtons.add(correctButton);
+
+                HBox row = new HBox(10, answerField, correctButton);
+                HBox.setHgrow(answerField, javafx.scene.layout.Priority.ALWAYS);
+                root.getChildren().add(row);
+            }
+        }
+
+        private boolean isFilled() {
+            boolean hasQuestion = questionArea.getText() != null && !questionArea.getText().trim().isEmpty();
+            boolean hasAnswer = answerFields.stream().anyMatch(field -> field.getText() != null && !field.getText().trim().isEmpty());
+            return hasQuestion || hasAnswer;
+        }
+
+        private String toRawLine() {
+            StringBuilder raw = new StringBuilder(required(questionArea.getText()));
+            for (int i = 0; i < answerFields.size(); i++) {
+                raw.append("|").append(required(answerFields.get(i).getText()));
+                if (correctButtons.get(i).isSelected()) {
+                    raw.append("*");
+                }
+            }
+            return raw.toString();
+        }
     }
 }

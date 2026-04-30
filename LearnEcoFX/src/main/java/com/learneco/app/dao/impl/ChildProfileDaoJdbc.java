@@ -177,11 +177,30 @@ public class ChildProfileDaoJdbc implements ChildProfileDao {
     }
 
     @Override
+    public boolean updateCredentials(long childId, long adultOwnerId, String loginUsername, String passwordHash) {
+        String sql = """
+            UPDATE child_profiles
+            SET login_username = ?, password_hash = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND adult_owner_id = ?
+            """;
+        try (Connection connection = connectionManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, loginUsername);
+            statement.setString(2, passwordHash);
+            statement.setLong(3, childId);
+            statement.setLong(4, adultOwnerId);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Erreur de mise a jour des identifiants enfant.", exception);
+        }
+    }
+
+    @Override
     public void addScoreAndRefreshLevel(long childId, int deltaScore) {
         String sql = """
             UPDATE child_profiles
             SET score = score + ?,
-                level = ((score + ?) / 50) + 1,
+                level = ((score + ?) / 100) + 1,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
             """;

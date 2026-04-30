@@ -4,6 +4,7 @@ import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -137,7 +138,7 @@ public class ParentDashboardController {
         card.setPrefWidth(300);
         card.setPadding(new Insets(18, 18, 18, 18));
 
-        Label name = new Label(child.getAvatar() + " " + child.getDisplayName());
+        Label name = new Label(AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
         name.getStyleClass().add("section-title");
         Label age = new Label("Age : " + child.getAge() + " ans");
         age.getStyleClass().add("small-muted");

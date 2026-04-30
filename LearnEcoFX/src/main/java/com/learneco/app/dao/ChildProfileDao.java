@@ -20,6 +20,8 @@ public interface ChildProfileDao {
 
     boolean update(ChildProfile profile);
 
+    boolean updateCredentials(long childId, long adultOwnerId, String loginUsername, String passwordHash);
+
     void addScoreAndRefreshLevel(long childId, int deltaScore);
 
     boolean deleteByIdAndOwner(long id, long adultOwnerId);

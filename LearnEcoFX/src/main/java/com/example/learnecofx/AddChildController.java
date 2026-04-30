@@ -3,10 +3,16 @@ package com.example.learnecofx;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AddChildController {
 
@@ -18,9 +24,12 @@ public class AddChildController {
     private TextField loginField;
     @FXML
     private PasswordField passwordField;
+    @FXML
+    private FlowPane avatarCatalogPane;
 
-    private String selectedAvatar = "👦";
+    private String selectedAvatar = "avatar_boy";
     private User currentUser;
+    private final List<Button> avatarButtons = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -33,55 +42,11 @@ public class AddChildController {
             if (ageField != null) {
                 ageField.setText("8");
             }
+            renderAvatarCatalog();
         } catch (Exception exception) {
             AppState.logout();
             SceneRouter.goTo("login.fxml");
         }
-    }
-
-    @FXML
-    private void selectAvatarBoy1() {
-        selectedAvatar = "👦";
-    }
-
-    @FXML
-    private void selectAvatarGirl1() {
-        selectedAvatar = "👧";
-    }
-
-    @FXML
-    private void selectAvatarBoy2() {
-        selectedAvatar = "🧒";
-    }
-
-    @FXML
-    private void selectAvatarBoy3() {
-        selectedAvatar = "👨";
-    }
-
-    @FXML
-    private void selectAvatarOld1() {
-        selectedAvatar = "👴";
-    }
-
-    @FXML
-    private void selectAvatarWoman1() {
-        selectedAvatar = "👩";
-    }
-
-    @FXML
-    private void selectAvatarHero1() {
-        selectedAvatar = "🦸";
-    }
-
-    @FXML
-    private void selectAvatarMage1() {
-        selectedAvatar = "🧙";
-    }
-
-    @FXML
-    private void selectAvatarFairy1() {
-        selectedAvatar = "🧚";
     }
 
     @FXML
@@ -133,5 +98,29 @@ public class AddChildController {
 
     private String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private void renderAvatarCatalog() {
+        avatarButtons.clear();
+        avatarCatalogPane.getChildren().clear();
+        for (AssetCatalog.CatalogItem item : AssetCatalog.avatars()) {
+            Button button = new Button(item.glyph());
+            button.setUserData(item.key());
+            button.getStyleClass().add("avatar-btn");
+            button.setOnAction(event -> selectAvatar(item.key()));
+            avatarButtons.add(button);
+            avatarCatalogPane.getChildren().add(button);
+        }
+        selectAvatar(selectedAvatar);
+    }
+
+    private void selectAvatar(String avatarKey) {
+        selectedAvatar = AssetCatalog.normalizeAvatarKey(avatarKey);
+        for (Button button : avatarButtons) {
+            button.getStyleClass().remove("selected-avatar-btn");
+            if (selectedAvatar.equals(button.getUserData())) {
+                button.getStyleClass().add("selected-avatar-btn");
+            }
+        }
     }
 }

@@ -7,12 +7,15 @@ import com.learneco.app.model.QuizQuestion;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -39,6 +42,10 @@ public class GamesController {
     private Button answer3Btn;
     @FXML
     private Button answer4Btn;
+    @FXML
+    private HBox quizActionsBox;
+    @FXML
+    private VBox quizReviewContainer;
 
     @FXML
     private VBox gameCard1;
@@ -98,25 +105,16 @@ public class GamesController {
             currentUser = AppState.requireUser();
 
             if (quizSelector != null) {
-                quizSelector.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
-                    @Override
-                    protected void updateItem(Quiz item, boolean empty) {
-                        super.updateItem(item, empty);
-                        setText(empty || item == null ? null : item.getTitle());
-                    }
-                });
-                quizSelector.setButtonCell(new javafx.scene.control.ListCell<>() {
-                    @Override
-                    protected void updateItem(Quiz item, boolean empty) {
-                        super.updateItem(item, empty);
-                        setText(empty || item == null ? null : item.getTitle());
-                    }
-                });
-                quizSelector.valueProperty().addListener((obs, oldQuiz, newQuiz) -> loadQuiz(newQuiz));
+                configureQuizSelector();
                 refreshQuizSection();
             }
 
             if (game1Title != null) {
+                if (currentUser.getRole() != UserRole.CHILD && !currentUser.isPremium()) {
+                    AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
+                    SceneRouter.goTo("games_quiz.fxml");
+                    return;
+                }
                 refreshMiniGamesSection();
             }
         } catch (Exception exception) {
@@ -142,7 +140,7 @@ public class GamesController {
 
     @FXML
     private void validateAnswer() {
-        if (currentQuestions.isEmpty()) {
+        if (isAdultReadOnly() || currentQuestions.isEmpty()) {
             return;
         }
         if (selectedAnswerIndex < 0) {
@@ -162,7 +160,7 @@ public class GamesController {
 
     @FXML
     private void nextQuestion() {
-        if (currentQuestions.isEmpty()) {
+        if (isAdultReadOnly() || currentQuestions.isEmpty()) {
             return;
         }
         if (!answerValidated) {
@@ -181,7 +179,7 @@ public class GamesController {
 
     @FXML
     private void restartQuiz() {
-        if (quizSelector != null && quizSelector.getValue() != null) {
+        if (!isAdultReadOnly() && quizSelector != null && quizSelector.getValue() != null) {
             loadQuiz(quizSelector.getValue());
         }
     }
@@ -242,6 +240,10 @@ public class GamesController {
 
     @FXML
     private void goMiniGames() {
+        if (currentUser.getRole() != UserRole.CHILD && !currentUser.isPremium()) {
+            AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
+            return;
+        }
         SceneRouter.goTo("games_mini.fxml");
     }
 
@@ -268,24 +270,43 @@ public class GamesController {
         SceneRouter.goTo("parametres.fxml");
     }
 
+    private void configureQuizSelector() {
+        quizSelector.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Quiz item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getTitle());
+            }
+        });
+        quizSelector.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Quiz item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getTitle());
+            }
+        });
+        quizSelector.valueProperty().addListener((obs, oldQuiz, newQuiz) -> loadQuiz(newQuiz));
+    }
+
     private void refreshQuizSection() {
         List<Quiz> quizzes = AppState.context().getQuizService().listAvailableQuizzes(currentUser);
         quizSelector.getItems().setAll(quizzes);
         if (createQuizButton != null) {
-            boolean canCreate = currentUser.getRole() != UserRole.CHILD && currentUser.isPremium();
-            createQuizButton.setDisable(!canCreate);
-            createQuizButton.setVisible(currentUser.getRole() != UserRole.CHILD);
-            createQuizButton.setManaged(currentUser.getRole() != UserRole.CHILD);
+            boolean adult = currentUser.getRole() != UserRole.CHILD;
+            createQuizButton.setDisable(!adult || !currentUser.isPremium());
+            createQuizButton.setVisible(adult);
+            createQuizButton.setManaged(adult);
         }
 
         if (quizzes.isEmpty()) {
             currentQuestions = List.of();
             currentAnswers = List.of();
             quizProgressLabel.setText("Aucun quiz disponible");
-            quizQuestionLabel.setText("Créez un quiz personnalise pour commencer.");
+            quizQuestionLabel.setText("Creez un quiz personnalise pour commencer.");
             quizScoreLabel.setText("Score: 0 pts");
             quizProgressBar.setProgress(0);
             setAnswerButtonsText(List.of());
+            showAdultReview(false);
             return;
         }
         quizSelector.setValue(quizzes.get(0));
@@ -312,8 +333,14 @@ public class GamesController {
             quizQuestionLabel.setText("Ajoutez des questions dans ce quiz.");
             quizProgressBar.setProgress(0);
             setAnswerButtonsText(List.of());
+            showAdultReview(false);
             return;
         }
+        if (isAdultReadOnly()) {
+            showQuizReview();
+            return;
+        }
+        showAdultReview(false);
         showCurrentQuestion();
     }
 
@@ -350,7 +377,7 @@ public class GamesController {
     }
 
     private void selectAnswer(int index) {
-        if (answerValidated) {
+        if (answerValidated || isAdultReadOnly()) {
             return;
         }
         selectedAnswerIndex = index;
@@ -368,11 +395,7 @@ public class GamesController {
         if (button == null || !button.isVisible()) {
             return;
         }
-        if (selected) {
-            button.setStyle("-fx-border-color: #16c652; -fx-border-width: 2;");
-        } else {
-            button.setStyle("");
-        }
+        button.setStyle(selected ? "-fx-border-color: #16c652; -fx-border-width: 2;" : "");
     }
 
     private void endQuiz() {
@@ -388,6 +411,64 @@ public class GamesController {
                 AlertUtil.showWarning("Enregistrement impossible", "Le score n'a pas pu etre sauvegarde.", exception.getMessage());
             }
         }
+    }
+
+    private void showQuizReview() {
+        showAdultReview(true);
+        quizProgressLabel.setText(currentQuestions.size() + " question(s)");
+        quizScoreLabel.setText("Lecture seule");
+        quizQuestionLabel.setText("Consultez les questions et les reponses du quiz selectionne.");
+        quizProgressBar.setProgress(1);
+        setAnswerButtonsText(List.of());
+        quizReviewContainer.getChildren().clear();
+
+        for (int i = 0; i < currentQuestions.size(); i++) {
+            QuizQuestion question = currentQuestions.get(i);
+            VBox card = new VBox(8);
+            card.getStyleClass().add("big-card");
+            card.setPadding(new Insets(14, 16, 14, 16));
+
+            Label questionLabel = new Label((i + 1) + ". " + question.getQuestionText());
+            questionLabel.getStyleClass().add("card-title");
+            questionLabel.setWrapText(true);
+            card.getChildren().add(questionLabel);
+
+            for (QuizAnswer answer : currentAnswers.get(i)) {
+                Label answerLabel = new Label((answer.isCorrect() ? "\u2714 " : "- ") + answer.getAnswerText());
+                answerLabel.getStyleClass().add(answer.isCorrect() ? "green-text" : "small-muted");
+                answerLabel.setWrapText(true);
+                card.getChildren().add(answerLabel);
+            }
+            quizReviewContainer.getChildren().add(card);
+        }
+    }
+
+    private void showAdultReview(boolean reviewVisible) {
+        boolean adultReadOnly = isAdultReadOnly();
+        if (quizReviewContainer != null) {
+            quizReviewContainer.setVisible(adultReadOnly && reviewVisible);
+            quizReviewContainer.setManaged(adultReadOnly && reviewVisible);
+        }
+        if (quizActionsBox != null) {
+            quizActionsBox.setVisible(!adultReadOnly);
+            quizActionsBox.setManaged(!adultReadOnly);
+        }
+        setAnswerVisible(answer1Btn, !adultReadOnly);
+        setAnswerVisible(answer2Btn, !adultReadOnly);
+        setAnswerVisible(answer3Btn, !adultReadOnly);
+        setAnswerVisible(answer4Btn, !adultReadOnly);
+    }
+
+    private void setAnswerVisible(Button button, boolean visible) {
+        if (button == null) {
+            return;
+        }
+        button.setVisible(visible);
+        button.setManaged(visible);
+    }
+
+    private boolean isAdultReadOnly() {
+        return currentUser != null && currentUser.getRole() != UserRole.CHILD;
     }
 
     private void refreshMiniGamesSection() {
@@ -416,7 +497,7 @@ public class GamesController {
         MiniGame game = currentMiniGames.get(index);
         card.setVisible(true);
         card.setManaged(true);
-        iconLabel.setText(iconForGame(game.getIconKey()));
+        iconLabel.setText(AssetCatalog.gameIconGlyph(game.getIconKey()));
         premiumLabel.setText(game.isPremium() ? "Premium" : "Standard");
         titleLabel.setText(game.getTitle());
         descriptionLabel.setText(game.getDescription());
@@ -441,18 +522,5 @@ public class GamesController {
         } catch (Exception exception) {
             AlertUtil.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());
         }
-    }
-
-    private String iconForGame(String iconKey) {
-        if (iconKey == null || iconKey.isBlank()) {
-            return "🎮";
-        }
-        return switch (iconKey.toLowerCase()) {
-            case "recycle", "♻", "♻️" -> "♻️";
-            case "droplet", "drop", "💧" -> "💧";
-            case "puzzle", "🧩" -> "🧩";
-            case "leaf", "🍃" -> "🍃";
-            default -> iconKey;
-        };
     }
 }

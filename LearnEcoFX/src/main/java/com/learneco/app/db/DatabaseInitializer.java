@@ -235,6 +235,86 @@ public class DatabaseInitializer {
             WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Planter une graine')
             """,
             """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Trier le papier', 'Mettre les papiers propres dans la bonne poubelle de tri.', 'recycle', 10, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Trier le papier')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Utiliser une gourde', 'Remplacer une bouteille jetable par une gourde reutilisable.', 'droplet', 15, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Utiliser une gourde')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Ramasser un dechet', 'Ramasser un petit dechet et le jeter dans la bonne poubelle.', 'recycle', 15, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Ramasser un dechet')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Limiter le papier', 'Utiliser le verso d''une feuille avant d''en prendre une nouvelle.', 'leaf', 10, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Limiter le papier')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Debrancher un chargeur', 'Debrancher un chargeur inutilise pour economiser l''energie.', 'sun', 10, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Debrancher un chargeur')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Douche courte', 'Prendre une douche plus courte que d''habitude.', 'droplet', 20, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Douche courte')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Lumiere naturelle', 'Utiliser la lumiere du jour au lieu d''allumer une lampe.', 'sun', 10, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Lumiere naturelle')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Gouter sans emballage', 'Choisir un gouter avec peu ou pas d''emballage jetable.', 'leaf', 15, 0, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Gouter sans emballage')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Defi compost', 'Mettre un dechet organique autorise au compost.', 'seedling', 20, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Defi compost')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Carnet eco', 'Noter trois gestes ecologiques faits aujourd''hui.', 'leaf', 25, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Carnet eco')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Inspection energie', 'Verifier avec un adulte qu''aucun appareil inutile ne reste allume.', 'sun', 25, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Inspection energie')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Mini collecte', 'Organiser une petite collecte de recyclage a la maison ou en classe.', 'recycle', 30, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Mini collecte')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Arrosage malin', 'Arroser une plante au bon moment avec une quantite raisonnable.', 'droplet', 25, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Arrosage malin')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Defi transport doux', 'Faire un trajet court a pied, a velo ou en transport partage.', 'wind', 30, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Defi transport doux')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Ambassadeur eco', 'Expliquer un geste ecologique a quelqu''un autour de toi.', 'seedling', 30, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Ambassadeur eco')
+            """,
+            """
+            INSERT INTO missions (title, description, icon_key, points, is_premium, is_custom, is_active)
+            SELECT 'Recette anti-gaspi', 'Aider a utiliser un reste alimentaire au lieu de le jeter.', 'leaf', 30, 1, 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM missions WHERE title = 'Recette anti-gaspi')
+            """,
+            """
             INSERT INTO quizzes (title, description, is_premium, is_custom, is_active)
             SELECT 'Quiz ecologie de base', 'Questions essentielles sur les gestes eco-citoyens.', 0, 0, 1
             WHERE NOT EXISTS (SELECT 1 FROM quizzes WHERE title = 'Quiz ecologie de base')
@@ -409,6 +489,26 @@ public class DatabaseInitializer {
             INSERT INTO badges (name, description, icon, is_custom, is_active)
             SELECT 'Eco Debutant', 'Premier pas dans les missions eco.', 'badge_seed_1', 0, 1
             WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = 'Eco Debutant')
+            """,
+            """
+            INSERT INTO badges (name, description, icon, is_custom, is_active)
+            SELECT 'Badge niveau 1', 'Debloque automatiquement au niveau 1.', 'badge_seed', 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = 'Badge niveau 1')
+            """,
+            """
+            INSERT INTO badges (name, description, icon, is_custom, is_active)
+            SELECT 'Badge niveau 5', 'Debloque automatiquement au niveau 5.', 'badge_star', 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = 'Badge niveau 5')
+            """,
+            """
+            INSERT INTO badges (name, description, icon, is_custom, is_active)
+            SELECT 'Badge niveau 10', 'Debloque automatiquement au niveau 10.', 'badge_medal', 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = 'Badge niveau 10')
+            """,
+            """
+            INSERT INTO badges (name, description, icon, is_custom, is_active)
+            SELECT 'Badge niveau 20', 'Debloque automatiquement au niveau 20.', 'badge_trophy', 0, 1
+            WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = 'Badge niveau 20')
             """,
             """
             INSERT OR IGNORE INTO mission_validations (mission_id, child_profile_id, status, requested_at)

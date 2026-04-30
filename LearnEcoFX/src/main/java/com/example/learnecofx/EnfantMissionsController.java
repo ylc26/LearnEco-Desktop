@@ -6,6 +6,7 @@ import com.learneco.app.model.User;
 import com.learneco.app.model.enums.MissionStatus;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -75,7 +76,7 @@ public class EnfantMissionsController {
             statusByMission.put(state.getMissionId(), state.getStatus());
         }
 
-        List<Mission> missions = AppState.context().getMissionService().listAvailableMissions(currentUser);
+        List<Mission> missions = AppState.context().getMissionService().listDailyMissions(currentUser, currentUser.getId());
         missionsContainer.getChildren().clear();
         if (missions.isEmpty()) {
             Label empty = new Label("Aucune mission disponible.");
@@ -94,8 +95,9 @@ public class EnfantMissionsController {
         card.getStyleClass().add("dashboard-card");
         card.setPadding(new Insets(20, 20, 20, 20));
 
-        Label title = new Label(iconForMission(mission.getIconKey()) + " " + mission.getTitle());
+        Label title = new Label(AssetCatalog.missionIconGlyph(mission.getIconKey()) + " " + mission.getTitle());
         title.getStyleClass().add("card-label");
+        title.setWrapText(true);
         Label description = new Label(mission.getDescription());
         description.setWrapText(true);
         description.getStyleClass().add("page-subtitle");

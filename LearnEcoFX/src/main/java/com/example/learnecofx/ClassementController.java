@@ -1,20 +1,25 @@
 package com.example.learnecofx;
 
+import com.learneco.app.model.Badge;
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
+import com.learneco.app.util.AssetCatalog;
 import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ClassementController {
@@ -35,18 +40,28 @@ public class ClassementController {
     @FXML
     private VBox rankingContainer;
     @FXML
-    private TextField badgeNameField;
+    private VBox childBadgesContainer;
     @FXML
-    private TextField badgeIconField;
+    private VBox badgeCard;
+    @FXML
+    private VBox personalizationCard;
+    @FXML
+    private TextField badgeNameField;
     @FXML
     private TextField badgeDescriptionField;
     @FXML
-    private TextField avatarField;
+    private FlowPane badgeIconCatalogPane;
     @FXML
-    private TextField colorField;
+    private FlowPane avatarCatalogPane;
+    @FXML
+    private ComboBox<AssetCatalog.ThemeColor> colorCombo;
 
     private User currentUser;
     private List<ChildProfile> rankedChildren = List.of();
+    private String selectedBadgeIcon = "badge_seed";
+    private String selectedAvatar = "avatar_child";
+    private final List<Button> badgeIconButtons = new ArrayList<>();
+    private final List<Button> avatarButtons = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -71,12 +86,9 @@ public class ClassementController {
                     setText(empty || item == null ? null : item.getDisplayName());
                 }
             });
-            childFilterCombo.valueProperty().addListener((obs, oldChild, newChild) -> {
-                if (newChild != null) {
-                    AppState.context().getSessionManager().setSelectedChildId(newChild.getId());
-                }
-            });
+            childFilterCombo.valueProperty().addListener((obs, oldChild, newChild) -> selectChild(newChild));
 
+            renderPremiumControls();
             refreshRanking();
         } catch (Exception exception) {
             AppState.logout();
@@ -115,6 +127,17 @@ public class ClassementController {
     }
 
     @FXML
+    private void selectionnerEnfant() {
+        ChildProfile selectedChild = childFilterCombo.getValue();
+        if (selectedChild == null) {
+            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
+            return;
+        }
+        selectChild(selectedChild);
+        DialogUtil.showInfo("Enfant selectionne", selectedChild.getDisplayName(), "La personnalisation utilisera ce profil.");
+    }
+
+    @FXML
     private void personnaliserEnfant() {
         if (!currentUser.isPremium()) {
             AlertUtil.showWarning("Premium requis", "Fonction reservee au premium.", "Activez premium pour personnaliser un enfant.");
@@ -126,11 +149,12 @@ public class ClassementController {
             return;
         }
         try {
+            AssetCatalog.ThemeColor color = colorCombo.getValue();
             AppState.context().getChildProfileService().personalizeChild(
                 currentUser,
                 selectedChild.getId(),
-                avatarField.getText(),
-                colorField.getText()
+                selectedAvatar,
+                color == null ? AssetCatalog.themeColors().get(0).hex() : color.hex()
             );
             DialogUtil.showInfo("Personnalisation appliquee", "Mise a jour reussie", "Le profil enfant a ete personnalise.");
             refreshRanking();
@@ -150,7 +174,7 @@ public class ClassementController {
                 currentUser,
                 badgeNameField.getText(),
                 badgeDescriptionField.getText(),
-                badgeIconField.getText(),
+                selectedBadgeIcon,
                 null
             );
             ChildProfile selectedChild = childFilterCombo.getValue();
@@ -159,7 +183,7 @@ public class ClassementController {
             }
             badgeNameField.clear();
             badgeDescriptionField.clear();
-            badgeIconField.clear();
+            selectBadgeIcon("badge_seed");
             DialogUtil.showInfo("Badge cree", "Creation reussie", "Le badge a ete cree et attribue si un enfant etait selectionne.");
             refreshRanking();
         } catch (Exception exception) {
@@ -173,6 +197,22 @@ public class ClassementController {
         SceneRouter.goTo("login.fxml");
     }
 
+    private void renderPremiumControls() {
+        boolean premium = currentUser.isPremium();
+        badgeCard.setVisible(premium);
+        badgeCard.setManaged(premium);
+        personalizationCard.setVisible(premium);
+        personalizationCard.setManaged(premium);
+        if (!premium) {
+            return;
+        }
+
+        colorCombo.getItems().setAll(AssetCatalog.themeColors());
+        colorCombo.setValue(AssetCatalog.themeColors().get(0));
+        renderBadgeIconCatalog();
+        renderAvatarCatalog();
+    }
+
     private void refreshRanking() {
         rankedChildren = AppState.context().getRankingService().rankingForAdult(currentUser);
         childFilterCombo.getItems().setAll(rankedChildren);
@@ -183,11 +223,24 @@ public class ClassementController {
                 .findFirst()
                 .orElse(rankedChildren.get(0));
             childFilterCombo.setValue(selected);
-            AppState.context().getSessionManager().setSelectedChildId(selected.getId());
+            selectChild(selected);
         }
 
         setTopLabels();
         buildRankingRows();
+    }
+
+    private void selectChild(ChildProfile child) {
+        if (child == null) {
+            return;
+        }
+        AppState.context().getSessionManager().setSelectedChildId(child.getId());
+        selectedAvatar = AssetCatalog.normalizeAvatarKey(child.getAvatar());
+        selectAvatar(selectedAvatar);
+        if (colorCombo != null) {
+            colorCombo.setValue(AssetCatalog.themeColorByHex(child.getThemeColor()));
+        }
+        refreshChildBadges(child);
     }
 
     private void setTopLabels() {
@@ -199,7 +252,7 @@ public class ClassementController {
     private void setTop(Label nameLabel, Label scoreLabel, int index) {
         if (index < rankedChildren.size()) {
             ChildProfile child = rankedChildren.get(index);
-            nameLabel.setText((index + 1) + ". " + child.getAvatar() + " " + child.getDisplayName());
+            nameLabel.setText((index + 1) + ". " + AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
             scoreLabel.setText(child.getScore() + " pts");
         } else {
             nameLabel.setText("-");
@@ -231,7 +284,7 @@ public class ClassementController {
         rankLabel.setPrefWidth(70);
         rankLabel.getStyleClass().add("card-title");
 
-        Label nameLabel = new Label(child.getAvatar() + " " + child.getDisplayName());
+        Label nameLabel = new Label(AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
         nameLabel.setPrefWidth(280);
         nameLabel.getStyleClass().add("small-muted");
 
@@ -247,5 +300,85 @@ public class ClassementController {
 
         row.getChildren().addAll(rankLabel, nameLabel, scoreLabel, levelLabel, spacer);
         return row;
+    }
+
+    private void refreshChildBadges(ChildProfile child) {
+        if (childBadgesContainer == null) {
+            return;
+        }
+        childBadgesContainer.getChildren().clear();
+        AppState.context().getChildProfileService().synchronizeLevelBadges(child.getId());
+        List<Badge> badges = AppState.context().getBadgeService().listBadgesForChild(child.getId());
+        if (badges.isEmpty()) {
+            Label empty = new Label("Aucun badge debloque pour cet enfant.");
+            empty.getStyleClass().add("small-muted");
+            childBadgesContainer.getChildren().add(empty);
+            return;
+        }
+        for (Badge badge : badges) {
+            HBox row = new HBox(12);
+            row.setPadding(new Insets(8, 6, 8, 6));
+            row.getStyleClass().add("table-row");
+
+            Label icon = new Label(AssetCatalog.badgeIconGlyph(badge.getIcon()));
+            icon.getStyleClass().add("badge-icon");
+            Label name = new Label(badge.getName());
+            name.getStyleClass().add("card-title");
+            Label description = new Label(badge.getDescription() == null ? "" : badge.getDescription());
+            description.setWrapText(true);
+            description.getStyleClass().add("small-muted");
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            row.getChildren().addAll(icon, name, spacer, description);
+            childBadgesContainer.getChildren().add(row);
+        }
+    }
+
+    private void renderBadgeIconCatalog() {
+        badgeIconButtons.clear();
+        badgeIconCatalogPane.getChildren().clear();
+        for (AssetCatalog.CatalogItem item : AssetCatalog.badgeIcons()) {
+            Button button = new Button(item.glyph());
+            button.setUserData(item.key());
+            button.getStyleClass().add("avatar-btn");
+            button.setOnAction(event -> selectBadgeIcon(item.key()));
+            badgeIconButtons.add(button);
+            badgeIconCatalogPane.getChildren().add(button);
+        }
+        selectBadgeIcon(selectedBadgeIcon);
+    }
+
+    private void renderAvatarCatalog() {
+        avatarButtons.clear();
+        avatarCatalogPane.getChildren().clear();
+        for (AssetCatalog.CatalogItem item : AssetCatalog.avatars()) {
+            Button button = new Button(item.glyph());
+            button.setUserData(item.key());
+            button.getStyleClass().add("avatar-btn");
+            button.setOnAction(event -> selectAvatar(item.key()));
+            avatarButtons.add(button);
+            avatarCatalogPane.getChildren().add(button);
+        }
+        selectAvatar(selectedAvatar);
+    }
+
+    private void selectBadgeIcon(String iconKey) {
+        selectedBadgeIcon = AssetCatalog.normalizeBadgeIconKey(iconKey);
+        highlightSelection(badgeIconButtons, selectedBadgeIcon);
+    }
+
+    private void selectAvatar(String avatarKey) {
+        selectedAvatar = AssetCatalog.normalizeAvatarKey(avatarKey);
+        highlightSelection(avatarButtons, selectedAvatar);
+    }
+
+    private void highlightSelection(List<Button> buttons, String selectedKey) {
+        for (Button button : buttons) {
+            button.getStyleClass().remove("selected-avatar-btn");
+            if (selectedKey.equals(button.getUserData())) {
+                button.getStyleClass().add("selected-avatar-btn");
+            }
+        }
     }
 }

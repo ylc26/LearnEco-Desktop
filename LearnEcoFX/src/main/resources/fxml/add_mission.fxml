@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
@@ -22,9 +21,9 @@
                 <Insets top="30" right="30" bottom="30" left="30"/>
             </padding>
 
-            <Button text="← Retour" onAction="#back" styleClass="menu-outline-btn"/>
+            <Button text="Retour" onAction="#back" styleClass="menu-outline-btn"/>
 
-            <Label text="Créer une mission personnalisée" styleClass="page-title"/>
+            <Label text="Creer une mission personnalisee" styleClass="page-title"/>
 
             <VBox spacing="8">
                 <Label text="Titre" styleClass="page-subtitle"/>
@@ -34,20 +33,14 @@
             <VBox spacing="8">
                 <Label text="Description" styleClass="page-subtitle"/>
                 <TextArea fx:id="descriptionArea"
-                          promptText="Description détaillée..."
+                          promptText="Description detaillee..."
                           prefRowCount="4"
                           wrapText="true"/>
             </VBox>
 
             <VBox spacing="10">
-                <Label text="Icône" styleClass="page-subtitle"/>
-                <FlowPane hgap="10" vgap="10" prefWrapLength="420">
-                    <Button text="🍃" onAction="#selectLeaf" styleClass="avatar-btn selected-avatar-btn"/>
-                    <Button text="💧" onAction="#selectDrop" styleClass="avatar-btn"/>
-                    <Button text="♻" onAction="#selectRecycle" styleClass="avatar-btn"/>
-                    <Button text="☀" onAction="#selectSun" styleClass="avatar-btn"/>
-                    <Button text="💨" onAction="#selectWind" styleClass="avatar-btn"/>
-                </FlowPane>
+                <Label text="Icone" styleClass="page-subtitle"/>
+                <FlowPane fx:id="iconCatalogPane" hgap="10" vgap="10" prefWrapLength="420"/>
             </VBox>
 
             <VBox spacing="8">
@@ -55,10 +48,8 @@
                 <TextField fx:id="pointsField"/>
             </VBox>
 
-            <CheckBox fx:id="premiumCheckBox" text="Mission Premium"/>
-
             <HBox spacing="14">
-                <Button text="Créer la mission"
+                <Button text="Creer la mission"
                         onAction="#createMission"
                         styleClass="purple-btn"/>
 

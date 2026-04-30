@@ -40,4 +40,17 @@ public class AuthService {
         long id = userDao.createAdultUser(normalized, PasswordUtil.hash(password), role, premium);
         return new User(id, normalized, role, premium, true);
     }
+
+    public User upgradeToPremium(User adultUser) {
+        if (adultUser.getRole() == UserRole.CHILD) {
+            throw new IllegalArgumentException("Le statut premium se gere depuis un compte adulte.");
+        }
+        if (adultUser.isPremium()) {
+            return adultUser;
+        }
+        if (!userDao.updatePremium(adultUser.getId(), true)) {
+            throw new IllegalStateException("Impossible d'activer le statut premium.");
+        }
+        return new User(adultUser.getId(), adultUser.getUsername(), adultUser.getRole(), true, adultUser.isActive());
+    }
 }
