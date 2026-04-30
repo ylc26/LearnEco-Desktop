@@ -14,6 +14,7 @@ import com.learneco.app.dao.QuizDao;
 import com.learneco.app.dao.QuizQuestionDao;
 import com.learneco.app.dao.SettingsDao;
 import com.learneco.app.dao.StatisticsSnapshotDao;
+import com.learneco.app.dao.SubscriptionDao;
 import com.learneco.app.dao.UserDao;
 import com.learneco.app.dao.impl.ActivityLogDaoJdbc;
 import com.learneco.app.dao.impl.BadgeDaoJdbc;
@@ -28,6 +29,7 @@ import com.learneco.app.dao.impl.QuizDaoJdbc;
 import com.learneco.app.dao.impl.QuizQuestionDaoJdbc;
 import com.learneco.app.dao.impl.SettingsDaoJdbc;
 import com.learneco.app.dao.impl.StatisticsSnapshotDaoJdbc;
+import com.learneco.app.dao.impl.SubscriptionDaoJdbc;
 import com.learneco.app.dao.impl.UserDaoJdbc;
 import com.learneco.app.db.ConnectionManager;
 import com.learneco.app.db.DatabaseInitializer;
@@ -35,14 +37,15 @@ import com.learneco.app.service.AccessControlService;
 import com.learneco.app.service.AuthService;
 import com.learneco.app.service.BadgeService;
 import com.learneco.app.service.ChildProfileService;
+import com.learneco.app.service.CsvExportService;
 import com.learneco.app.service.MiniGameService;
 import com.learneco.app.service.MissionService;
-import com.learneco.app.service.CsvExportService;
 import com.learneco.app.service.PdfExportService;
 import com.learneco.app.service.QuizService;
 import com.learneco.app.service.RankingService;
 import com.learneco.app.service.SettingsService;
 import com.learneco.app.service.StatisticsService;
+import com.learneco.app.service.SubscriptionService;
 import com.learneco.app.session.SessionManager;
 
 public final class AppContext {
@@ -60,6 +63,7 @@ public final class AppContext {
     private final CsvExportService csvExportService;
     private final PdfExportService pdfExportService;
     private final AuthService authService;
+    private final SubscriptionService subscriptionService;
     private final SessionManager sessionManager;
 
     private AppContext(ConnectionManager connectionManager,
@@ -76,6 +80,7 @@ public final class AppContext {
                        CsvExportService csvExportService,
                        PdfExportService pdfExportService,
                        AuthService authService,
+                       SubscriptionService subscriptionService,
                        SessionManager sessionManager) {
         this.connectionManager = connectionManager;
         this.databaseInitializer = databaseInitializer;
@@ -91,6 +96,7 @@ public final class AppContext {
         this.csvExportService = csvExportService;
         this.pdfExportService = pdfExportService;
         this.authService = authService;
+        this.subscriptionService = subscriptionService;
         this.sessionManager = sessionManager;
     }
 
@@ -113,6 +119,7 @@ public final class AppContext {
         SettingsDao settingsDao                     = new SettingsDaoJdbc(connectionManager);
         StatisticsSnapshotDao statisticsSnapshotDao = new StatisticsSnapshotDaoJdbc(connectionManager);
         ActivityLogDao activityLogDao               = new ActivityLogDaoJdbc(connectionManager);
+        SubscriptionDao subscriptionDao             = new SubscriptionDaoJdbc(connectionManager);
 
         AccessControlService accessControlService = new AccessControlService();
         AuthService authService                   = new AuthService(userDao);
@@ -129,76 +136,32 @@ public final class AppContext {
         RankingService rankingService             = new RankingService(childProfileService, accessControlService);
         CsvExportService csvExportService         = new CsvExportService();
         PdfExportService pdfExportService         = new PdfExportService();
+        SubscriptionService subscriptionService   = new SubscriptionService(subscriptionDao, authService);
         SessionManager sessionManager             = new SessionManager();
 
         return new AppContext(
             connectionManager, initializer, userDao, childProfileService, missionService, quizService,
             miniGameService, badgeService, settingsService, statisticsService, rankingService,
-            csvExportService, pdfExportService, authService, sessionManager
+            csvExportService, pdfExportService, authService, subscriptionService, sessionManager
         );
     }
 
-
-
-    public ConnectionManager getConnectionManager() {
-        return connectionManager;
-    }
-
-    public DatabaseInitializer getDatabaseInitializer() {
-        return databaseInitializer;
-    }
-
-    public UserDao getUserDao() {
-        return userDao;
-    }
-
-    public ChildProfileService getChildProfileService() {
-        return childProfileService;
-    }
-
-    public MissionService getMissionService() {
-        return missionService;
-    }
-
-    public QuizService getQuizService() {
-        return quizService;
-    }
-
-    public MiniGameService getMiniGameService() {
-        return miniGameService;
-    }
-
-    public BadgeService getBadgeService() {
-        return badgeService;
-    }
-
-    public SettingsService getSettingsService() {
-        return settingsService;
-    }
-
-    public StatisticsService getStatisticsService() {
-        return statisticsService;
-    }
-
-    public RankingService getRankingService() {
-        return rankingService;
-    }
-
-    public CsvExportService getCsvExportService() {
-        return csvExportService;
-    }
-
-    public PdfExportService getPdfExportService() {
-        return pdfExportService;
-    }
-
-    public AuthService getAuthService() {
-        return authService;
-    }
-
-    public SessionManager getSessionManager() {
-        return sessionManager;
-    }
+    public ConnectionManager getConnectionManager() { return connectionManager; }
+    public DatabaseInitializer getDatabaseInitializer() { return databaseInitializer; }
+    public UserDao getUserDao() { return userDao; }
+    public ChildProfileService getChildProfileService() { return childProfileService; }
+    public MissionService getMissionService() { return missionService; }
+    public QuizService getQuizService() { return quizService; }
+    public MiniGameService getMiniGameService() { return miniGameService; }
+    public BadgeService getBadgeService() { return badgeService; }
+    public SettingsService getSettingsService() { return settingsService; }
+    public StatisticsService getStatisticsService() { return statisticsService; }
+    public RankingService getRankingService() { return rankingService; }
+    public CsvExportService getCsvExportService() { return csvExportService; }
+    public PdfExportService getPdfExportService() { return pdfExportService; }
+    public AuthService getAuthService() { return authService; }
+    public SubscriptionService getSubscriptionService() { return subscriptionService; }
+    public SessionManager getSessionManager() { return sessionManager; }
 
     public void shutdown() {
         connectionManager.close();

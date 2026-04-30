@@ -15,4 +15,6 @@ public interface UserDao {
     long createAdultUser(String username, String password, UserRole role, boolean premium);
 
     boolean updatePremium(long userId, boolean premium);
+
+    Optional<User> findById(long userId);
 }

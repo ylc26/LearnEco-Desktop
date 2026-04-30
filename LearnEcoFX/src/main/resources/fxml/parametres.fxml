@@ -83,10 +83,17 @@
                                 <TextField fx:id="statusField" editable="false"/>
                             </VBox>
                             <Button fx:id="premiumActionButton"
-                                    text="Passer Premium"
+                                    text="Demander le Premium"
                                     onAction="#upgradeToPremium"
                                     styleClass="premium-status-btn"/>
                         </HBox>
+
+                        <Button fx:id="demandesPremiumButton"
+                                text="Gerer les demandes Premium"
+                                onAction="#goDemandesPremium"
+                                styleClass="action-btn"
+                                visible="false"
+                                managed="false"/>
                     </VBox>
 
                     <VBox spacing="18" styleClass="big-card">

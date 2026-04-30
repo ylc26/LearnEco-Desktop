@@ -198,6 +198,16 @@ public class DatabaseInitializer {
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE (owner_type, owner_id)
             )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS subscriptions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id),
+                start_date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                end_date TEXT NOT NULL,
+                amount REAL NOT NULL DEFAULT 4.99,
+                status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'CANCELLED', 'EXPIRED'))
+            )
             """
         );
     }

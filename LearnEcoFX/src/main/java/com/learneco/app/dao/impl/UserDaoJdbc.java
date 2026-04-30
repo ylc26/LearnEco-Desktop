@@ -121,6 +121,27 @@ public class UserDaoJdbc implements UserDao {
         }
     }
 
+    @Override
+    public Optional<User> findById(long userId) {
+        String sql = """
+            SELECT id, username, role, is_premium, is_active
+            FROM users
+            WHERE id = ? AND is_active = 1
+            """;
+        try (Connection connection = connectionManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, userId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapUser(resultSet));
+                }
+            }
+            return Optional.empty();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Erreur de lecture de l'utilisateur par id.", exception);
+        }
+    }
+
     private User mapUser(ResultSet resultSet) throws SQLException {
         return new User(
             resultSet.getLong("id"),

@@ -116,15 +116,15 @@ public class ParametresController {
             DialogUtil.showInfo("Premium actif", "Votre compte est deja premium.", "Toutes les fonctionnalites premium sont disponibles.");
             return;
         }
-        try {
-            currentUser = AppState.context().getAuthService().upgradeToPremium(currentUser);
-            AppState.context().getSessionManager().open(currentUser);
-            refreshAccountFields();
-            DialogUtil.showInfo("Premium active", "Mise a niveau reussie", "Votre compte a maintenant acces aux fonctionnalites premium.");
-        } catch (Exception exception) {
-            AlertUtil.showWarning("Upgrade impossible", "Le compte ne peut pas passer premium.", exception.getMessage());
-        }
+        SceneRouter.goTo("payment.fxml");
     }
+
+    @FXML
+    private void goDemandesPremium() {
+        SceneRouter.goTo("payment.fxml");
+    }
+
+
 
     @FXML
     private void savePassword() {

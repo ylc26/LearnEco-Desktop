@@ -41,6 +41,12 @@ public class AuthService {
         return new User(id, normalized, role, premium, true);
     }
 
+    public User upgradeToPremiumById(long userId) {
+        User user = userDao.findById(userId)
+            .orElseThrow(() -> new IllegalStateException("Utilisateur introuvable."));
+        return upgradeToPremium(user);
+    }
+
     public User upgradeToPremium(User adultUser) {
         if (adultUser.getRole() == UserRole.CHILD) {
             throw new IllegalArgumentException("Le statut premium se gere depuis un compte adulte.");

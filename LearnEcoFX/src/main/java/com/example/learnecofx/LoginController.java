@@ -78,8 +78,11 @@ public class LoginController {
                 premium
             );
             AppState.context().getSessionManager().open(user);
-            DialogUtil.showInfo("Compte cree", "Creation reussie", "Votre compte a ete cree et connecte.");
-            AppState.goToHomeForCurrentUser();
+            if (role == UserRole.PARENT) {
+                SceneRouter.goTo("payment.fxml");
+            } else {
+                AppState.goToHomeForCurrentUser();
+            }
         } catch (Exception exception) {
             AlertUtil.showWarning("Creation impossible", "Le compte ne peut pas etre cree.", exception.getMessage());
         }
