@@ -1,10 +1,10 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.ChildProfile;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.AssetCatalog;
+import com.learneco.app.model.ProfilEnfant;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.CatalogueRessources;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
@@ -25,7 +25,7 @@ public class EnfantClassementController {
     // Le conteneur vertical dans lequel on ajoute les lignes du classement
     @FXML private VBox rankingContainer;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     /**
      * Charge et affiche le classement dès l'ouverture de la page.
@@ -33,27 +33,27 @@ public class EnfantClassementController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() != UserRole.CHILD) {
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() != RoleUtilisateur.CHILD) {
                 RouteurScene.goTo("classement.fxml");
                 return;
             }
-            List<ChildProfile> ranking = EtatApplication.context().getRankingService().rankingForChild(currentUser);
+            List<ProfilEnfant> ranking = EtatApplication.context().getRankingService().rankingForChild(utilisateurCourant);
             renderRanking(ranking);
         } catch (Exception exception) {
-            AlertUtil.showWarning("Chargement impossible", "Le classement enfant ne peut pas etre charge.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Chargement impossible", "Le classement enfant ne peut pas etre charge.", exception.getMessage());
         }
     }
 
     // Navigation du menu enfant
-    @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
+    @FXML private void goAccueil()    { RouteurScene.goTo("tableau_bord_enfant.fxml"); }
     @FXML private void goMissions()   { RouteurScene.goTo("enfant_missions.fxml"); }
     @FXML private void goJeux()       { RouteurScene.goTo("enfant_jeux.fxml"); }
     @FXML private void goStats()      { RouteurScene.goTo("enfant_statistiques.fxml"); }
 
     @FXML
-    private void logout() {
-        EtatApplication.logout();
+    private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 
@@ -61,7 +61,7 @@ public class EnfantClassementController {
      * Crée et affiche toutes les lignes du classement dans le conteneur.
      * Si la liste est vide, on affiche un message "aucun joueur".
      */
-    private void renderRanking(List<ChildProfile> ranking) {
+    private void renderRanking(List<ProfilEnfant> ranking) {
         rankingContainer.getChildren().clear();
         if (ranking.isEmpty()) {
             Label empty = new Label("Aucun joueur classe pour le moment.");
@@ -79,7 +79,7 @@ public class EnfantClassementController {
      * Construit une ligne de classement pour un enfant.
      * Le préfixe de rang utilise les emojis médaille pour le top 3.
      */
-    private VBox buildRow(int rank, ChildProfile child) {
+    private VBox buildRow(int rank, ProfilEnfant child) {
         VBox card = new VBox(12);
         card.getStyleClass().add("dashboard-card");
         card.setPadding(new Insets(18, 20, 18, 20));
@@ -94,7 +94,7 @@ public class EnfantClassementController {
             default -> "#" + rank;
         };
 
-        Label nameLabel = new Label(rankPrefix + " " + AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
+        Label nameLabel = new Label(rankPrefix + " " + CatalogueRessources.avatarGlyph(child.getAvatar()) + " " + child.getNomAffiche());
         nameLabel.getStyleClass().add("card-label");
 
         // Le spacer pousse le score tout à droite

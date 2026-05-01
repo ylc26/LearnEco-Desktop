@@ -1,12 +1,12 @@
 package com.example.learnecofx;
 
 import com.learneco.app.model.Badge;
-import com.learneco.app.model.ChildProfile;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.AssetCatalog;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.ProfilEnfant;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.CatalogueRessources;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -31,7 +31,7 @@ import java.util.List;
 public class ClassementController {
 
     // ComboBox pour choisir quel enfant voir dans les sections badge et personnalisation
-    @FXML private ComboBox<ChildProfile> childFilterCombo;
+    @FXML private ComboBox<ProfilEnfant> childFilterCombo;
 
     // Labels du podium (top 3 affiché en haut de la page)
     @FXML private Label top1NameLabel;
@@ -58,25 +58,25 @@ public class ClassementController {
 
     // Galeries d'icônes cliquables pour badge et avatar
     @FXML private FlowPane badgeIconCatalogPane;
-    @FXML private FlowPane avatarCatalogPane;
+    @FXML private FlowPane panneauCatalogueAvatars;
 
     // Sélecteur de couleur de thème pour l'enfant
-    @FXML private ComboBox<AssetCatalog.ThemeColor> colorCombo;
+    @FXML private ComboBox<CatalogueRessources.couleurTheme> colorCombo;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     // Liste des enfants classés par score (chargée depuis le service)
-    private List<ChildProfile> rankedChildren = List.of();
+    private List<ProfilEnfant> rankedChildren = List.of();
 
     // Icône sélectionnée dans la galerie de badges (clé normalisée)
     private String selectedBadgeIcon = "badge_seed";
 
     // Avatar sélectionné pour la personnalisation (clé normalisée)
-    private String selectedAvatar = "avatar_child";
+    private String avatarSelectionne = "avatar_child";
 
     // Listes des boutons des galeries, pour pouvoir mettre en évidence le sélectionné
     private final List<Button> badgeIconButtons = new ArrayList<>();
-    private final List<Button> avatarButtons = new ArrayList<>();
+    private final List<Button> boutonsAvatar = new ArrayList<>();
 
     /**
      * Méthode appelée automatiquement par JavaFX après le chargement du FXML.
@@ -85,10 +85,10 @@ public class ClassementController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
+            utilisateurCourant = EtatApplication.requireUser();
 
             // Un enfant ne doit pas voir la vue parent — on le redirige
-            if (currentUser.getRole() == UserRole.CHILD) {
+            if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
                 RouteurScene.goTo("enfant_classement.fxml");
                 return;
             }
@@ -96,16 +96,16 @@ public class ClassementController {
             // Configuration du ComboBox pour afficher le nom de l'enfant et non l'objet Java
             childFilterCombo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
                 @Override
-                protected void updateItem(ChildProfile item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getDisplayName());
+                protected void updateItem(ProfilEnfant element, boolean empty) {
+                    super.updateItem(element, empty);
+                    setText(empty || element == null ? null : element.getNomAffiche());
                 }
             });
             childFilterCombo.setButtonCell(new javafx.scene.control.ListCell<>() {
                 @Override
-                protected void updateItem(ChildProfile item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getDisplayName());
+                protected void updateItem(ProfilEnfant element, boolean empty) {
+                    super.updateItem(element, empty);
+                    setText(empty || element == null ? null : element.getNomAffiche());
                 }
             });
 
@@ -116,13 +116,13 @@ public class ClassementController {
             renderPremiumControls();
             refreshRanking();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     // Navigation du menu parent
-    @FXML private void goAccueil()      { RouteurScene.goTo("parent_dashboard.fxml"); }
+    @FXML private void goAccueil()      { RouteurScene.goTo("tableau_bord_parent.fxml"); }
     @FXML private void goMissions()     { RouteurScene.goTo("missions.fxml"); }
     @FXML private void goJeux()         { RouteurScene.goTo("jeux_quiz.fxml"); }
     @FXML private void goStatistiques() { RouteurScene.goTo("statistiques.fxml"); }
@@ -135,13 +135,13 @@ public class ClassementController {
      */
     @FXML
     private void selectionnerEnfant() {
-        ChildProfile selectedChild = childFilterCombo.getValue();
+        ProfilEnfant selectedChild = childFilterCombo.getValue();
         if (selectedChild == null) {
-            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
+            UtilitaireAlerte.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
             return;
         }
         selectChild(selectedChild);
-        DialogUtil.showInfo("Enfant selectionne", selectedChild.getDisplayName(), "La personnalisation utilisera ce profil.");
+        UtilitaireDialogue.showInfo("Enfant selectionne", selectedChild.getNomAffiche(), "La personnalisation utilisera ce profil.");
     }
 
     /**
@@ -150,27 +150,27 @@ public class ClassementController {
      */
     @FXML
     private void personnaliserEnfant() {
-        if (!currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Fonction reservee au premium.", "Activez premium pour personnaliser un enfant.");
+        if (!utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Fonction reservee au premium.", "Activez premium pour personnaliser un enfant.");
             return;
         }
-        ChildProfile selectedChild = childFilterCombo.getValue();
+        ProfilEnfant selectedChild = childFilterCombo.getValue();
         if (selectedChild == null) {
-            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
+            UtilitaireAlerte.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
             return;
         }
         try {
-            AssetCatalog.ThemeColor color = colorCombo.getValue();
+            CatalogueRessources.couleurTheme color = colorCombo.getValue();
             EtatApplication.context().getChildProfileService().personalizeChild(
-                currentUser,
+                utilisateurCourant,
                 selectedChild.getId(),
-                selectedAvatar,
-                color == null ? AssetCatalog.themeColors().get(0).hex() : color.hex()
+                avatarSelectionne,
+                color == null ? CatalogueRessources.themeColors().get(0).hex() : color.hex()
             );
-            DialogUtil.showInfo("Personnalisation appliquee", "Mise a jour reussie", "Le profil enfant a ete personnalise.");
+            UtilitaireDialogue.showInfo("Personnalisation appliquee", "Mise a jour reussie", "Le profil enfant a ete personnalise.");
             refreshRanking(); // On rafraîchit pour voir les changements dans le classement
         } catch (Exception exception) {
-            AlertUtil.showWarning("Personnalisation impossible", "La personnalisation ne peut pas etre appliquee.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Personnalisation impossible", "La personnalisation ne peut pas etre appliquee.", exception.getMessage());
         }
     }
 
@@ -180,38 +180,38 @@ public class ClassementController {
      */
     @FXML
     private void creerBadge() {
-        if (!currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Fonction reservee au premium.", "Activez premium pour creer un badge.");
+        if (!utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Fonction reservee au premium.", "Activez premium pour creer un badge.");
             return;
         }
         try {
             // On crée le badge dans la base
             long badgeId = EtatApplication.context().getBadgeService().createCustomBadge(
-                currentUser,
+                utilisateurCourant,
                 badgeNameField.getText(),
                 badgeDescriptionField.getText(),
                 selectedBadgeIcon,
                 null // couleur non utilisée pour l'instant
             );
             // Si un enfant est sélectionné, on lui assigne directement le badge
-            ChildProfile selectedChild = childFilterCombo.getValue();
+            ProfilEnfant selectedChild = childFilterCombo.getValue();
             if (selectedChild != null) {
-                EtatApplication.context().getBadgeService().assignBadge(currentUser, selectedChild.getId(), badgeId);
+                EtatApplication.context().getBadgeService().assignBadge(utilisateurCourant, selectedChild.getId(), badgeId);
             }
             // On remet le formulaire à zéro
             badgeNameField.clear();
             badgeDescriptionField.clear();
             selectBadgeIcon("badge_seed");
-            DialogUtil.showInfo("Badge cree", "Creation reussie", "Le badge a ete cree et attribue si un enfant etait selectionne.");
+            UtilitaireDialogue.showInfo("Badge cree", "Creation reussie", "Le badge a ete cree et attribue si un enfant etait selectionne.");
             refreshRanking();
         } catch (Exception exception) {
-            AlertUtil.showWarning("Creation impossible", "Le badge ne peut pas etre cree.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Creation impossible", "Le badge ne peut pas etre cree.", exception.getMessage());
         }
     }
 
     @FXML
-    private void logout() {
-        EtatApplication.logout();
+    private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 
@@ -220,7 +220,7 @@ public class ClassementController {
      * Si l'utilisateur est premium, on charge aussi les galeries d'icônes et de couleurs.
      */
     private void renderPremiumControls() {
-        boolean premium = currentUser.isPremium();
+        boolean premium = utilisateurCourant.isPremium();
         badgeCard.setVisible(premium);
         badgeCard.setManaged(premium);
         personalizationCard.setVisible(premium);
@@ -229,10 +229,10 @@ public class ClassementController {
             return;
         }
         // On remplit le ComboBox de couleurs et on construit les galeries d'icônes
-        colorCombo.getItems().setAll(AssetCatalog.themeColors());
-        colorCombo.setValue(AssetCatalog.themeColors().get(0));
+        colorCombo.getItems().setAll(CatalogueRessources.themeColors());
+        colorCombo.setValue(CatalogueRessources.themeColors().get(0));
         renderBadgeIconCatalog();
-        renderAvatarCatalog();
+        afficherCatalogueAvatars();
     }
 
     /**
@@ -240,13 +240,13 @@ public class ClassementController {
      * podium du top 3, ComboBox de sélection, et tableau des lignes.
      */
     private void refreshRanking() {
-        rankedChildren = EtatApplication.context().getRankingService().rankingForAdult(currentUser);
+        rankedChildren = EtatApplication.context().getRankingService().rankingForAdult(utilisateurCourant);
         childFilterCombo.getItems().setAll(rankedChildren);
 
         if (!rankedChildren.isEmpty()) {
             // On retrouve l'enfant sélectionné lors de la dernière navigation pour le re-sélectionner
             Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
-            ChildProfile selected = rankedChildren.stream()
+            ProfilEnfant selected = rankedChildren.stream()
                 .filter(c -> selectedId != null && c.getId() == selectedId)
                 .findFirst()
                 .orElse(rankedChildren.get(0));
@@ -262,15 +262,15 @@ public class ClassementController {
      * Sélectionne un enfant : met à jour la session, la galerie d'avatars
      * et la couleur de thème sélectionnée dans le ComboBox.
      */
-    private void selectChild(ChildProfile child) {
+    private void selectChild(ProfilEnfant child) {
         if (child == null) {
             return;
         }
         EtatApplication.context().getSessionManager().setSelectedChildId(child.getId());
-        selectedAvatar = AssetCatalog.normalizeAvatarKey(child.getAvatar());
-        selectAvatar(selectedAvatar); // on met en évidence l'avatar actuel de l'enfant
+        avatarSelectionne = CatalogueRessources.normalizeAvatarKey(child.getAvatar());
+        selectionnerAvatar(avatarSelectionne); // on met en évidence l'avatar actuel de l'enfant
         if (colorCombo != null) {
-            colorCombo.setValue(AssetCatalog.themeColorByHex(child.getThemeColor()));
+            colorCombo.setValue(CatalogueRessources.themeColorByHex(child.getCouleurTheme()));
         }
         refreshChildBadges(child); // on charge les badges de cet enfant
     }
@@ -285,8 +285,8 @@ public class ClassementController {
     // Remplit un label de podium pour l'enfant à la position `index` dans la liste classée
     private void setTop(Label nameLabel, Label scoreLabel, int index) {
         if (index < rankedChildren.size()) {
-            ChildProfile child = rankedChildren.get(index);
-            nameLabel.setText((index + 1) + ". " + AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
+            ProfilEnfant child = rankedChildren.get(index);
+            nameLabel.setText((index + 1) + ". " + CatalogueRessources.avatarGlyph(child.getAvatar()) + " " + child.getNomAffiche());
             scoreLabel.setText(child.getScore() + " pts");
         } else {
             // Pas assez d'enfants pour remplir ce rang du podium
@@ -306,13 +306,13 @@ public class ClassementController {
         }
         // i+1 car le rang commence à 1, pas à 0
         for (int i = 0; i < rankedChildren.size(); i++) {
-            ChildProfile child = rankedChildren.get(i);
+            ProfilEnfant child = rankedChildren.get(i);
             rankingContainer.getChildren().add(buildRankingRow(i + 1, child));
         }
     }
 
     // Construit une ligne du tableau : rang, avatar + nom, score, niveau
-    private HBox buildRankingRow(int rank, ChildProfile child) {
+    private HBox buildRankingRow(int rank, ProfilEnfant child) {
         HBox row = new HBox(20);
         row.setPadding(new Insets(10, 8, 10, 8));
         row.getStyleClass().add("table-row");
@@ -321,7 +321,7 @@ public class ClassementController {
         rankLabel.setPrefWidth(70);
         rankLabel.getStyleClass().add("card-title");
 
-        Label nameLabel = new Label(AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
+        Label nameLabel = new Label(CatalogueRessources.avatarGlyph(child.getAvatar()) + " " + child.getNomAffiche());
         nameLabel.setPrefWidth(280);
         nameLabel.getStyleClass().add("small-muted");
 
@@ -329,7 +329,7 @@ public class ClassementController {
         scoreLabel.setPrefWidth(140);
         scoreLabel.getStyleClass().add("green-text");
 
-        Label levelLabel = new Label("Niveau " + child.getLevel());
+        Label levelLabel = new Label("Niveau " + child.getNiveau());
         levelLabel.getStyleClass().add("small-muted");
 
         Region spacer = new Region();
@@ -344,7 +344,7 @@ public class ClassementController {
      * Avant de charger, on synchronise les badges de niveau automatiques
      * (ex: badge "Niveau 5" décerné automatiquement si l'enfant a atteint ce niveau).
      */
-    private void refreshChildBadges(ChildProfile child) {
+    private void refreshChildBadges(ProfilEnfant child) {
         if (childBadgesContainer == null) {
             return;
         }
@@ -367,17 +367,17 @@ public class ClassementController {
             row.setPadding(new Insets(8, 6, 8, 6));
             row.getStyleClass().add("table-row");
 
-            Label icon = new Label(AssetCatalog.badgeIconGlyph(badge.getIcon()));
-            icon.getStyleClass().add("badge-icon");
-            Label name = new Label(badge.getName());
-            name.getStyleClass().add("card-title");
+            Label icone = new Label(CatalogueRessources.badgeIconGlyph(badge.getIcon()));
+            icone.getStyleClass().add("badge-icon");
+            Label nom = new Label(badge.getName());
+            nom.getStyleClass().add("card-title");
             Label description = new Label(badge.getDescription() == null ? "" : badge.getDescription());
             description.setWrapText(true);
             description.getStyleClass().add("small-muted");
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
 
-            row.getChildren().addAll(icon, name, spacer, description);
+            row.getChildren().addAll(icone, nom, spacer, description);
             childBadgesContainer.getChildren().add(row);
         }
     }
@@ -386,50 +386,50 @@ public class ClassementController {
     private void renderBadgeIconCatalog() {
         badgeIconButtons.clear();
         badgeIconCatalogPane.getChildren().clear();
-        for (AssetCatalog.CatalogItem item : AssetCatalog.badgeIcons()) {
-            Button button = new Button(item.glyph());
-            button.setUserData(item.key());
-            button.getStyleClass().add("avatar-btn");
-            button.setOnAction(event -> selectBadgeIcon(item.key()));
-            badgeIconButtons.add(button);
-            badgeIconCatalogPane.getChildren().add(button);
+        for (CatalogueRessources.CatalogItem element : CatalogueRessources.badgeIcons()) {
+            Button bouton = new Button(element.glyph());
+            bouton.setUserData(element.key());
+            bouton.getStyleClass().add("avatar-btn");
+            bouton.setOnAction(event -> selectBadgeIcon(element.key()));
+            badgeIconButtons.add(bouton);
+            badgeIconCatalogPane.getChildren().add(bouton);
         }
         selectBadgeIcon(selectedBadgeIcon); // on pré-sélectionne l'icône par défaut
     }
 
     // Construit la galerie d'avatars pour la personnalisation de l'enfant
-    private void renderAvatarCatalog() {
-        avatarButtons.clear();
-        avatarCatalogPane.getChildren().clear();
-        for (AssetCatalog.CatalogItem item : AssetCatalog.avatars()) {
-            Button button = new Button(item.glyph());
-            button.setUserData(item.key());
-            button.getStyleClass().add("avatar-btn");
-            button.setOnAction(event -> selectAvatar(item.key()));
-            avatarButtons.add(button);
-            avatarCatalogPane.getChildren().add(button);
+    private void afficherCatalogueAvatars() {
+        boutonsAvatar.clear();
+        panneauCatalogueAvatars.getChildren().clear();
+        for (CatalogueRessources.CatalogItem element : CatalogueRessources.avatars()) {
+            Button bouton = new Button(element.glyph());
+            bouton.setUserData(element.key());
+            bouton.getStyleClass().add("avatar-btn");
+            bouton.setOnAction(event -> selectionnerAvatar(element.key()));
+            boutonsAvatar.add(bouton);
+            panneauCatalogueAvatars.getChildren().add(bouton);
         }
-        selectAvatar(selectedAvatar);
+        selectionnerAvatar(avatarSelectionne);
     }
 
     // Met à jour l'icône de badge sélectionnée et surligne le bon bouton
-    private void selectBadgeIcon(String iconKey) {
-        selectedBadgeIcon = AssetCatalog.normalizeBadgeIconKey(iconKey);
+    private void selectBadgeIcon(String cleIcone) {
+        selectedBadgeIcon = CatalogueRessources.normalizeBadgeIconKey(cleIcone);
         highlightSelection(badgeIconButtons, selectedBadgeIcon);
     }
 
-    // Met à jour l'avatar sélectionné et surligne le bon bouton dans la galerie
-    private void selectAvatar(String avatarKey) {
-        selectedAvatar = AssetCatalog.normalizeAvatarKey(avatarKey);
-        highlightSelection(avatarButtons, selectedAvatar);
+    // Met à jour l'avatar sélectionné et surligne le bon Button dans la galerie
+    private void selectionnerAvatar(String avatarKey) {
+        avatarSelectionne = CatalogueRessources.normalizeAvatarKey(avatarKey);
+        highlightSelection(boutonsAvatar, avatarSelectionne);
     }
 
-    // Méthode réutilisable pour mettre en évidence un bouton dans une galerie cliquable
-    private void highlightSelection(List<Button> buttons, String selectedKey) {
-        for (Button button : buttons) {
-            button.getStyleClass().remove("selected-avatar-btn");
-            if (selectedKey.equals(button.getUserData())) {
-                button.getStyleClass().add("selected-avatar-btn");
+    // Méthode réutilisable pour mettre en évidence un Button dans une galerie cliquable
+    private void highlightSelection(List<Button> boutons, String selectedKey) {
+        for (Button bouton : boutons) {
+            bouton.getStyleClass().remove("selected-avatar-btn");
+            if (selectedKey.equals(bouton.getUserData())) {
+                bouton.getStyleClass().add("selected-avatar-btn");
             }
         }
     }

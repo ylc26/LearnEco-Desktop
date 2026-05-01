@@ -1,8 +1,8 @@
 package com.learneco.app.dao.impl;
 
 import com.learneco.app.dao.BadgeDao;
-import com.learneco.app.dao.impl.mapper.JdbcMapperUtil;
-import com.learneco.app.db.ConnectionManager;
+import com.learneco.app.dao.impl.mapper.UtilitaireMappingJdbc;
+import com.learneco.app.db.GestionnaireConnexion;
 import com.learneco.app.model.Badge;
 
 import java.sql.Connection;
@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BadgeDaoJdbc implements BadgeDao {
-    private final ConnectionManager connectionManager;
+    private final GestionnaireConnexion connectionManager;
 
-    public BadgeDaoJdbc(ConnectionManager connectionManager) {
+    public BadgeDaoJdbc(GestionnaireConnexion connectionManager) {
         this.connectionManager = connectionManager;
     }
 
@@ -27,24 +27,24 @@ public class BadgeDaoJdbc implements BadgeDao {
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, badge.getName());
-            statement.setString(2, badge.getDescription());
-            statement.setString(3, badge.getIcon());
-            if (badge.getCreatedByUserId() == null) {
-                statement.setNull(4, Types.BIGINT);
+             PreparedStatement requete = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            requete.setString(1, badge.getName());
+            requete.setString(2, badge.getDescription());
+            requete.setString(3, badge.getIcon());
+            if (badge.getIdUtilisateurCreateur() == null) {
+                requete.setNull(4, Types.BIGINT);
             } else {
-                statement.setLong(4, badge.getCreatedByUserId());
+                requete.setLong(4, badge.getIdUtilisateurCreateur());
             }
             if (badge.getMissionId() == null) {
-                statement.setNull(5, Types.BIGINT);
+                requete.setNull(5, Types.BIGINT);
             } else {
-                statement.setLong(5, badge.getMissionId());
+                requete.setLong(5, badge.getMissionId());
             }
-            statement.setInt(6, badge.isCustom() ? 1 : 0);
-            statement.setInt(7, badge.isActive() ? 1 : 0);
-            statement.executeUpdate();
-            try (ResultSet keys = statement.getGeneratedKeys()) {
+            requete.setInt(6, badge.isPersonnalise() ? 1 : 0);
+            requete.setInt(7, badge.isActif() ? 1 : 0);
+            requete.executeUpdate();
+            try (ResultSet keys = requete.getGeneratedKeys()) {
                 if (keys.next()) {
                     return keys.getLong(1);
                 }
@@ -65,18 +65,18 @@ public class BadgeDaoJdbc implements BadgeDao {
             """;
         List<Badge> badges = new ArrayList<>();
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery()) {
+             PreparedStatement requete = connection.prepareStatement(sql);
+             ResultSet rs = requete.executeQuery()) {
             while (rs.next()) {
                 badges.add(new Badge(
                     rs.getLong("id"),
                     rs.getString("name"),
                     rs.getString("description"),
                     rs.getString("icon"),
-                    JdbcMapperUtil.nullableLong(rs, "created_by_user_id"),
-                    JdbcMapperUtil.nullableLong(rs, "mission_id"),
-                    JdbcMapperUtil.toBoolean(rs, "is_custom"),
-                    JdbcMapperUtil.toBoolean(rs, "is_active")
+                    UtilitaireMappingJdbc.nullableLong(rs, "created_by_user_id"),
+                    UtilitaireMappingJdbc.nullableLong(rs, "mission_id"),
+                    UtilitaireMappingJdbc.toBoolean(rs, "is_custom"),
+                    UtilitaireMappingJdbc.toBoolean(rs, "is_active")
                 ));
             }
             return badges;

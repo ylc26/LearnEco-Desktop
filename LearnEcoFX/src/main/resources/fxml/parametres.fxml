@@ -40,7 +40,7 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
+            <Button text="Deconnexion" onAction="#deconnecter" styleClass="logout-btn"/>
         </VBox>
     </left>
 
@@ -71,7 +71,7 @@
 
                         <VBox spacing="8">
                             <Label text="Nom d'utilisateur" styleClass="page-subtitle"/>
-                            <TextField fx:id="usernameField" editable="false"/>
+                            <TextField fx:id="champNomUtilisateur" editable="false"/>
                         </VBox>
 
                         <VBox spacing="8">
@@ -90,7 +90,7 @@
                                     styleClass="premium-status-btn"/>
                         </HBox>
 
-                        <Button fx:id="demandesPremiumButton"
+                        <Button fx:id="premiumActionButton"
                                 text="Gerer les demandes Premium"
                                 onAction="#goDemandesPremium"
                                 styleClass="action-btn"

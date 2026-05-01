@@ -1,8 +1,8 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -22,32 +22,32 @@ public class PaiementController {
     @FXML private Label errorLabel;
     @FXML private Button skipButton;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     // Initialise le formulaire et masque le bouton "Plus tard" si le paiement est obligatoire.
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
+            utilisateurCourant = EtatApplication.requireUser();
             errorLabel.setText("");
             configureMandatoryPayment();
             setupCardNumberFormatter();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     /**
      * Simule le paiement, active le premium et remplace l'utilisateur en session.
-     * La validation de carte reste volontairement centralisée dans SubscriptionService.
+     * La validation de carte reste volontairement centralisée dans ServiceAbonnement.
      */
     @FXML
     private void onPay() {
         errorLabel.setText("");
         try {
-            User upgraded = EtatApplication.context().getSubscriptionService().pay(
-                currentUser,
+            Utilisateur upgraded = EtatApplication.context().getSubscriptionService().pay(
+                utilisateurCourant,
                 cardNumberField.getText(),
                 expiryField.getText(),
                 cvvField.getText(),
@@ -55,7 +55,7 @@ public class PaiementController {
             );
             EtatApplication.clearPaymentRequirement();
             EtatApplication.context().getSessionManager().open(upgraded);
-            DialogUtil.showInfo(
+            UtilitaireDialogue.showInfo(
                 "Paiement accepte",
                 "Bienvenue dans le Premium !",
                 "Votre abonnement mensuel est actif. Profitez de toutes les fonctionnalites."
@@ -88,7 +88,7 @@ public class PaiementController {
     // Centralise la condition de paiement obligatoire.
     private boolean isMandatoryPayment() {
         return EtatApplication.isPaymentMandatory()
-            || (currentUser.getRole() == UserRole.TEACHER && !currentUser.isPremium());
+            || (utilisateurCourant.getRole() == RoleUtilisateur.TEACHER && !utilisateurCourant.isPremium());
     }
 
     // Formate le numéro de carte pendant la saisie sans modifier la validation métier.

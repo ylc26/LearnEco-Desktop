@@ -1,8 +1,8 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
 import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -17,25 +17,25 @@ import java.util.Optional;
  */
 public class ConnexionController {
 
-    @FXML private TextField usernameField;
-    @FXML private PasswordField passwordField;
-    @FXML private ToggleButton parentBtn;
-    @FXML private ToggleButton enseignantBtn;
-    @FXML private ToggleButton enfantBtn;
+    @FXML private TextField champNomUtilisateur;
+    @FXML private PasswordField champMotDePasse;
+    @FXML private ToggleButton boutonParent;
+    @FXML private ToggleButton boutonEnseignant;
+    @FXML private ToggleButton boutonEnfant;
 
-    private final ToggleGroup roleGroup = new ToggleGroup();
+    private final ToggleGroup groupeRole = new ToggleGroup();
 
     // Prépare les boutons de rôle utilisés par le service d'authentification.
     @FXML
     public void initialize() {
-        parentBtn.setToggleGroup(roleGroup);
-        enseignantBtn.setToggleGroup(roleGroup);
-        enfantBtn.setToggleGroup(roleGroup);
+        boutonParent.setToggleGroup(groupeRole);
+        boutonEnseignant.setToggleGroup(groupeRole);
+        boutonEnfant.setToggleGroup(groupeRole);
 
-        parentBtn.setUserData(UserRole.PARENT);
-        enseignantBtn.setUserData(UserRole.TEACHER);
-        enfantBtn.setUserData(UserRole.CHILD);
-        parentBtn.setSelected(true);
+        boutonParent.setUserData(RoleUtilisateur.PARENT);
+        boutonEnseignant.setUserData(RoleUtilisateur.TEACHER);
+        boutonEnfant.setUserData(RoleUtilisateur.CHILD);
+        boutonParent.setSelected(true);
     }
 
     /**
@@ -43,23 +43,23 @@ public class ConnexionController {
      * Les enseignants non premium sont renvoyés vers le paiement obligatoire.
      */
     @FXML
-    private void onLogin() {
+    private void connecter() {
         try {
-            UserRole selectedRole = resolveRole();
-            Optional<User> authenticated = EtatApplication.context().getAuthService().login(
-                usernameField.getText(),
-                passwordField.getText(),
-                selectedRole
+            RoleUtilisateur roleSelectionne = determinerRole();
+            Optional<Utilisateur> utilisateurAuthentifie = EtatApplication.context().getAuthService().connecter(
+                champNomUtilisateur.getText(),
+                champMotDePasse.getText(),
+                roleSelectionne
             );
 
-            if (authenticated.isEmpty()) {
-                AlertUtil.showWarning("Connexion refusee", "Identifiants invalides.", "Verifiez le role et les identifiants.");
+            if (utilisateurAuthentifie.isEmpty()) {
+                UtilitaireAlerte.showWarning("Connexion refusee", "Identifiants invalides.", "Verifiez le role et les identifiants.");
                 return;
             }
 
-            User user = authenticated.get();
-            EtatApplication.context().getSessionManager().open(user);
-            if (user.getRole() == UserRole.TEACHER && !user.isPremium()) {
+            Utilisateur utilisateur = utilisateurAuthentifie.get();
+            EtatApplication.context().getSessionManager().open(utilisateur);
+            if (utilisateur.getRole() == RoleUtilisateur.TEACHER && !utilisateur.isPremium()) {
                 EtatApplication.requirePaymentBeforeAccess();
                 RouteurScene.goTo("paiement.fxml");
                 return;
@@ -67,27 +67,27 @@ public class ConnexionController {
             EtatApplication.goToHomeForCurrentUser();
 
         } catch (Exception exception) {
-            AlertUtil.showWarning("Connexion impossible", "Le compte ne peut pas se connecter.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Connexion impossible", "Le compte ne peut pas se connecter.", exception.getMessage());
         }
     }
 
     // Ouvre la page dédiée à la création parent, séparée de la connexion.
     @FXML
-    private void onCreateParent() {
-        RouteurScene.goTo("create_parent_account.fxml");
+    private void creerParent() {
+        RouteurScene.goTo("creer_compte_parent.fxml");
     }
 
     // Ouvre la page dédiée à la création enseignant.
     @FXML
-    private void onCreateTeacher() {
-        RouteurScene.goTo("create_teacher_account.fxml");
+    private void creerEnseignant() {
+        RouteurScene.goTo("creer_compte_enseignant.fxml");
     }
 
     // Lit le rôle sélectionné dans le ToggleGroup avant l'appel backend.
-    private UserRole resolveRole() {
-        if (roleGroup.getSelectedToggle() == null) {
+    private RoleUtilisateur determinerRole() {
+        if (groupeRole.getSelectedToggle() == null) {
             throw new IllegalArgumentException("Selectionnez un role.");
         }
-        return (UserRole) roleGroup.getSelectedToggle().getUserData();
+        return (RoleUtilisateur) groupeRole.getSelectedToggle().getUserData();
     }
 }

@@ -1,10 +1,10 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.MiniGame;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.service.MiniGameService;
-import com.learneco.app.util.AlertUtil;
+import com.learneco.app.model.MiniJeu;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.service.ServiceMiniJeu;
+import com.learneco.app.util.UtilitaireAlerte;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -24,7 +24,7 @@ import java.util.List;
 public class MiniJeuMemoireController {
 
     // Chaque carte possède un libellé visible et une valeur de paire utilisée pour la comparaison.
-    private record Card(String label, String value) {}
+    private record Card(String label, String valeur) {}
 
     // Limite d'essais pour créer une vraie condition de victoire ou d'échec.
     private static final int MAX_ATTEMPTS = 8;
@@ -54,8 +54,8 @@ public class MiniJeuMemoireController {
     @FXML private VBox playBox;
     @FXML private VBox resultBox;
 
-    private User currentUser;
-    private MiniGame currentGame;
+    private Utilisateur utilisateurCourant;
+    private MiniJeu currentGame;
     private List<Card> currentCards = List.of();
     private Button firstSelectedButton;
     private int firstSelectedIndex = -1;
@@ -71,9 +71,9 @@ public class MiniJeuMemoireController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() != UserRole.CHILD) {
-                RouteurScene.goTo("jeux_mini.fxml");
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() != RoleUtilisateur.CHILD) {
+                RouteurScene.goTo("mini_jeux.fxml");
                 return;
             }
             Long selectedGameId = EtatApplication.getSelectedMiniGameId();
@@ -82,16 +82,16 @@ public class MiniJeuMemoireController {
                 return;
             }
 
-            currentGame = EtatApplication.context().getMiniGameService().requirePlayableGame(currentUser, selectedGameId);
-            if (!MiniGameService.MEMOIRE_ECO_TITLE.equalsIgnoreCase(currentGame.getTitle())) {
-                RouteurScene.goTo("mini_game_calcul.fxml");
+            currentGame = EtatApplication.context().getMiniGameService().requirePlayableGame(utilisateurCourant, selectedGameId);
+            if (!ServiceMiniJeu.MEMOIRE_ECO_TITLE.equalsIgnoreCase(currentGame.getTitre())) {
+                RouteurScene.goTo("mini_jeu_calcul.fxml");
                 return;
             }
-            titleLabel.setText(currentGame.getTitle());
+            titleLabel.setText(currentGame.getTitre());
             subtitleLabel.setText(currentGame.getDescription());
             startGame();
         } catch (Exception exception) {
-            AlertUtil.showWarning("Mini-jeu indisponible", "Impossible de lancer le mini-jeu.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Mini-jeu indisponible", "Impossible de lancer le mini-jeu.", exception.getMessage());
             RouteurScene.goTo("enfant_jeux.fxml");
         }
     }
@@ -133,29 +133,29 @@ public class MiniJeuMemoireController {
      * Gère le retournement d'une carte et la comparaison avec la carte précédente.
      * Une pause courte laisse le temps à l'enfant de voir les cartes non associées.
      */
-    private void revealCard(int index, Button button) {
-        if (finished || resolvingMismatch || button.isDisable()) {
+    private void revealCard(int index, Button bouton) {
+        if (finished || resolvingMismatch || bouton.isDisable()) {
             return;
         }
         Card card = currentCards.get(index);
-        button.setText(card.label());
-        button.setStyle("-fx-border-color: #16c652; -fx-border-width: 2;");
+        bouton.setText(card.label());
+        bouton.setStyle("-fx-border-color: #16c652; -fx-border-width: 2;");
 
         if (firstSelectedButton == null) {
-            firstSelectedButton = button;
+            firstSelectedButton = bouton;
             firstSelectedIndex = index;
             feedbackLabel.setText("Choisis une deuxieme carte.");
             return;
         }
 
-        if (firstSelectedButton == button) {
+        if (firstSelectedButton == bouton) {
             feedbackLabel.setText("Choisis une autre carte.");
             return;
         }
 
         attempts++;
         Card firstCard = currentCards.get(firstSelectedIndex);
-        boolean matched = firstCard.value().equals(card.value());
+        boolean matched = firstCard.valeur().equals(card.valeur());
         Button previousButton = firstSelectedButton;
         firstSelectedButton = null;
         firstSelectedIndex = -1;
@@ -163,9 +163,9 @@ public class MiniJeuMemoireController {
         if (matched) {
             pairsFound++;
             previousButton.setDisable(true);
-            button.setDisable(true);
+            bouton.setDisable(true);
             previousButton.setStyle("-fx-background-color: #dcfce7; -fx-border-color: #16c652; -fx-border-width: 2;");
-            button.setStyle("-fx-background-color: #dcfce7; -fx-border-color: #16c652; -fx-border-width: 2;");
+            bouton.setStyle("-fx-background-color: #dcfce7; -fx-border-color: #16c652; -fx-border-width: 2;");
             feedbackLabel.setText("Paire trouvee !");
             refreshProgress();
             if (pairsFound == TOTAL_PAIRS || attempts >= MAX_ATTEMPTS) {
@@ -176,9 +176,9 @@ public class MiniJeuMemoireController {
             PauseTransition pause = new PauseTransition(Duration.millis(650));
             pause.setOnFinished(event -> {
                 previousButton.setText("?");
-                button.setText("?");
+                bouton.setText("?");
                 previousButton.setStyle("");
-                button.setStyle("");
+                bouton.setStyle("");
                 resolvingMismatch = false;
                 if (pairsFound == TOTAL_PAIRS || attempts >= MAX_ATTEMPTS) {
                     finishGame();
@@ -196,37 +196,37 @@ public class MiniJeuMemoireController {
      */
     private void finishGame() {
         finished = true;
-        boolean won = pairsFound == TOTAL_PAIRS;
+        boolean gagne = pairsFound == TOTAL_PAIRS;
         try {
-            MiniGameService.CompletionResult result = EtatApplication.context().getMiniGameService().completeGameWithPartialPoints(
-                currentUser,
+            ServiceMiniJeu.CompletionResult result = EtatApplication.context().getMiniGameService().completeGameWithPartialPoints(
+                utilisateurCourant,
                 currentGame.getId(),
                 pairsFound,
                 TOTAL_PAIRS,
-                won
+                gagne
             );
             playBox.setVisible(false);
             playBox.setManaged(false);
             resultBox.setVisible(true);
             resultBox.setManaged(true);
             resultLabel.setText(
-                (result.won() ? "Reussite !" : "Echec pour cette partie.")
-                    + " Score : " + result.score() + "/" + result.maxScore()
+                (result.gagne() ? "Reussite !" : "Echec pour cette partie.")
+                    + " Score : " + result.score() + "/" + result.scoreMax()
                     + " | Paires trouvees : " + pairsFound
-                    + " | Points gagnes : " + result.pointsAwarded()
+                    + " | Points gagnes : " + result.pointsAttribues()
             );
             EtatApplication.setSelectedMiniGameId(null);
         } catch (Exception exception) {
-            AlertUtil.showWarning("Enregistrement impossible", "La partie n'a pas pu etre sauvegardee.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Enregistrement impossible", "La partie n'a pas pu etre sauvegardee.", exception.getMessage());
         }
     }
 
     // Remet les boutons dans leur état "face cachée".
     private void resetButtons() {
-        for (Button button : cardButtons()) {
-            button.setText("?");
-            button.setDisable(false);
-            button.setStyle("");
+        for (Button bouton : cardButtons()) {
+            bouton.setText("?");
+            bouton.setDisable(false);
+            bouton.setStyle("");
         }
     }
 

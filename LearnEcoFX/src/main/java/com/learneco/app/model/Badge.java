@@ -5,30 +5,30 @@ package com.learneco.app.model;
  */
 public class Badge {
     private final long id;
-    private final String name;
+    private final String nom;
     private final String description;
-    private final String icon;
-    private final Long createdByUserId;
+    private final String icone;
+    private final Long idUtilisateurCreateur;
     private final Long missionId;
-    private final boolean custom;
-    private final boolean active;
+    private final boolean personnalise;
+    private final boolean actif;
 
     public Badge(long id,
-                 String name,
+                 String nom,
                  String description,
-                 String icon,
-                 Long createdByUserId,
+                 String icone,
+                 Long idUtilisateurCreateur,
                  Long missionId,
-                 boolean custom,
-                 boolean active) {
+                 boolean personnalise,
+                 boolean actif) {
         this.id = id;
-        this.name = name;
+        this.nom = nom;
         this.description = description;
-        this.icon = icon;
-        this.createdByUserId = createdByUserId;
+        this.icone = icone;
+        this.idUtilisateurCreateur = idUtilisateurCreateur;
         this.missionId = missionId;
-        this.custom = custom;
-        this.active = active;
+        this.personnalise = personnalise;
+        this.actif = actif;
     }
 
     public long getId() {
@@ -36,7 +36,7 @@ public class Badge {
     }
 
     public String getName() {
-        return name;
+        return nom;
     }
 
     public String getDescription() {
@@ -44,22 +44,22 @@ public class Badge {
     }
 
     public String getIcon() {
-        return icon;
+        return icone;
     }
 
-    public Long getCreatedByUserId() {
-        return createdByUserId;
+    public Long getIdUtilisateurCreateur() {
+        return idUtilisateurCreateur;
     }
 
     public Long getMissionId() {
         return missionId;
     }
 
-    public boolean isCustom() {
-        return custom;
+    public boolean isPersonnalise() {
+        return personnalise;
     }
 
-    public boolean isActive() {
-        return active;
+    public boolean isActif() {
+        return actif;
     }
 }

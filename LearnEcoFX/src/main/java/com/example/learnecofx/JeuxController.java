@@ -4,7 +4,7 @@ import javafx.fxml.FXML;
 
 /**
  * Controller de compatibilite pour l'ancienne vue jeux.
- * Les parcours actifs utilisent maintenant jeux_quiz.fxml, jeux_mini.fxml et enfant_jeux.fxml.
+ * Les parcours actifs utilisent maintenant jeux_quiz.fxml, mini_jeux.fxml et enfant_jeux.fxml.
  */
 public class JeuxController {
 
@@ -19,8 +19,8 @@ public class JeuxController {
     @FXML private void goParametres() { RouteurScene.goTo("parametres.fxml"); }
 
     @FXML
-    private void logout() {
-        EtatApplication.logout();
+    private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 }

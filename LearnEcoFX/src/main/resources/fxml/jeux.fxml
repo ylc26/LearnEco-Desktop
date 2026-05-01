@@ -44,7 +44,7 @@
 
                 <VBox styleClass="logout-box">
                     <children>
-                        <Button text="↪  Déconnexion" styleClass="logout-btn" onAction="#logout"/>
+                        <Button text="↪  Déconnexion" styleClass="logout-btn" onAction="#deconnecter"/>
                     </children>
                     <padding>
                         <Insets top="15" right="20" bottom="25" left="20"/>

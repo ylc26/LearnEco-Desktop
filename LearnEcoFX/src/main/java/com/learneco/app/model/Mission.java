@@ -5,49 +5,49 @@ package com.learneco.app.model;
  */
 public class Mission {
     private final long id;
-    private final String title;
+    private final String titre;
     private final String description;
-    private final String iconKey;
+    private final String cleIcone;
     private final int points;
     private final boolean premium;
-    private final Long createdByUserId;
-    private final boolean custom;
-    private final boolean active;
+    private final Long idUtilisateurCreateur;
+    private final boolean personnalise;
+    private final boolean actif;
 
     public Mission(long id,
-                   String title,
+                   String titre,
                    String description,
-                   String iconKey,
+                   String cleIcone,
                    int points,
                    boolean premium,
-                   Long createdByUserId,
-                   boolean custom,
-                   boolean active) {
+                   Long idUtilisateurCreateur,
+                   boolean personnalise,
+                   boolean actif) {
         this.id = id;
-        this.title = title;
+        this.titre = titre;
         this.description = description;
-        this.iconKey = iconKey;
+        this.cleIcone = cleIcone;
         this.points = points;
         this.premium = premium;
-        this.createdByUserId = createdByUserId;
-        this.custom = custom;
-        this.active = active;
+        this.idUtilisateurCreateur = idUtilisateurCreateur;
+        this.personnalise = personnalise;
+        this.actif = actif;
     }
 
     public long getId() {
         return id;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTitre() {
+        return titre;
     }
 
     public String getDescription() {
         return description;
     }
 
-    public String getIconKey() {
-        return iconKey;
+    public String getCleIcone() {
+        return cleIcone;
     }
 
     public int getPoints() {
@@ -58,15 +58,15 @@ public class Mission {
         return premium;
     }
 
-    public Long getCreatedByUserId() {
-        return createdByUserId;
+    public Long getIdUtilisateurCreateur() {
+        return idUtilisateurCreateur;
     }
 
-    public boolean isCustom() {
-        return custom;
+    public boolean isPersonnalise() {
+        return personnalise;
     }
 
-    public boolean isActive() {
-        return active;
+    public boolean isActif() {
+        return actif;
     }
 }

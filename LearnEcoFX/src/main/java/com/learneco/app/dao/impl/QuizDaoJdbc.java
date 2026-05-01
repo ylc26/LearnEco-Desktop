@@ -1,36 +1,37 @@
 package com.learneco.app.dao.impl;
 
 import com.learneco.app.dao.QuizDao;
-import com.learneco.app.dao.impl.mapper.JdbcMapperUtil;
-import com.learneco.app.db.ConnectionManager;
+import com.learneco.app.dao.impl.mapper.UtilitaireMappingJdbc;
+import com.learneco.app.db.GestionnaireConnexion;
 import com.learneco.app.model.Quiz;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class QuizDaoJdbc implements QuizDao {
-    private final ConnectionManager connectionManager;
+    private final GestionnaireConnexion connectionManager;
 
-    public QuizDaoJdbc(ConnectionManager connectionManager) {
+    public QuizDaoJdbc(GestionnaireConnexion connectionManager) {
         this.connectionManager = connectionManager;
     }
 
     @Override
-    public Optional<Quiz> findById(long id) {
+    public Optional<Quiz> trouverParId(long id) {
         String sql = """
             SELECT id, title, description, is_premium, created_by_user_id, is_custom, is_active
             FROM quizzes
             WHERE id = ?
             """;
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, id);
-            try (ResultSet rs = statement.executeQuery()) {
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setLong(1, id);
+            try (ResultSet rs = requete.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(map(rs));
                 }
@@ -51,9 +52,9 @@ public class QuizDaoJdbc implements QuizDao {
             """;
         List<Quiz> quizzes = new ArrayList<>();
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, premium ? 1 : 0);
-            try (ResultSet rs = statement.executeQuery()) {
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setInt(1, premium ? 1 : 0);
+            try (ResultSet rs = requete.executeQuery()) {
                 while (rs.next()) {
                     quizzes.add(map(rs));
                 }
@@ -70,7 +71,7 @@ public class QuizDaoJdbc implements QuizDao {
      * - les quiz personnalisés restent isolés par créateur.
      */
     @Override
-    public List<Quiz> findAvailableForUser(boolean premium, Long creatorUserId) {
+    public List<Quiz> trouverDisponiblesPourUtilisateur(boolean premium, Long creatorUserId) {
         String sql = """
             SELECT id, title, description, is_premium, created_by_user_id, is_custom, is_active
             FROM quizzes
@@ -81,14 +82,14 @@ public class QuizDaoJdbc implements QuizDao {
             """;
         List<Quiz> quizzes = new ArrayList<>();
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, premium ? 1 : 0);
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setInt(1, premium ? 1 : 0);
             if (creatorUserId == null) {
-                statement.setNull(2, java.sql.Types.BIGINT);
+                requete.setNull(2, java.sql.Types.BIGINT);
             } else {
-                statement.setLong(2, creatorUserId);
+                requete.setLong(2, creatorUserId);
             }
-            try (ResultSet rs = statement.executeQuery()) {
+            try (ResultSet rs = requete.executeQuery()) {
                 while (rs.next()) {
                     quizzes.add(map(rs));
                 }
@@ -100,23 +101,23 @@ public class QuizDaoJdbc implements QuizDao {
     }
 
     @Override
-    public long createCustomQuiz(Quiz quiz) {
+    public long creerQuizPersonnalise(Quiz quiz) {
         String sql = """
             INSERT INTO quizzes (title, description, is_premium, created_by_user_id, is_custom, is_active)
             VALUES (?, ?, ?, ?, 1, 1)
             """;
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, quiz.getTitle());
-            statement.setString(2, quiz.getDescription());
-            statement.setInt(3, quiz.isPremium() ? 1 : 0);
-            if (quiz.getCreatedByUserId() == null) {
-                statement.setNull(4, java.sql.Types.BIGINT);
+             PreparedStatement requete = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            requete.setString(1, quiz.getTitre());
+            requete.setString(2, quiz.getDescription());
+            requete.setInt(3, quiz.isPremium() ? 1 : 0);
+            if (quiz.getIdUtilisateurCreateur() == null) {
+                requete.setNull(4, java.sql.Types.BIGINT);
             } else {
-                statement.setLong(4, quiz.getCreatedByUserId());
+                requete.setLong(4, quiz.getIdUtilisateurCreateur());
             }
-            statement.executeUpdate();
-            try (ResultSet keys = statement.getGeneratedKeys()) {
+            requete.executeUpdate();
+            try (ResultSet keys = requete.getGeneratedKeys()) {
                 if (keys.next()) {
                     return keys.getLong(1);
                 }
@@ -132,26 +133,26 @@ public class QuizDaoJdbc implements QuizDao {
      * Sert aussi d'annulation si la création complète d'un quiz échoue.
      */
     @Override
-    public void deleteById(long quizId) {
+    public void supprimerParId(long idQuiz) {
         String sql = "DELETE FROM quizzes WHERE id = ?";
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, quizId);
-            statement.executeUpdate();
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setLong(1, idQuiz);
+            requete.executeUpdate();
         } catch (Exception exception) {
             throw new IllegalStateException("Erreur de suppression du quiz.", exception);
         }
     }
 
-    private Quiz map(ResultSet rs) throws Exception {
+    private Quiz map(ResultSet rs) throws SQLException {
         return new Quiz(
             rs.getLong("id"),
             rs.getString("title"),
             rs.getString("description"),
-            JdbcMapperUtil.toBoolean(rs, "is_premium"),
-            JdbcMapperUtil.nullableLong(rs, "created_by_user_id"),
-            JdbcMapperUtil.toBoolean(rs, "is_custom"),
-            JdbcMapperUtil.toBoolean(rs, "is_active")
+            UtilitaireMappingJdbc.toBoolean(rs, "is_premium"),
+            UtilitaireMappingJdbc.nullableLong(rs, "created_by_user_id"),
+            UtilitaireMappingJdbc.toBoolean(rs, "is_custom"),
+            UtilitaireMappingJdbc.toBoolean(rs, "is_active")
         );
     }
 }

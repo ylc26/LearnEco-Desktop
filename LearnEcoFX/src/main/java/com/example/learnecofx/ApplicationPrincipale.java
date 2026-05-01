@@ -1,6 +1,6 @@
 package com.example.learnecofx;
 
-import com.learneco.app.config.AppConfig;
+import com.learneco.app.config.ConfigurationApplication;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -16,14 +16,14 @@ public class ApplicationPrincipale extends Application {
      * C'est la première méthode appelée après le lancement de JavaFX.
      */
     @Override
-    public void start(Stage stage) {
+    public void start(Stage fenetre) {
         // On donne le Stage au routeur pour qu'il puisse changer les pages
-        RouteurScene.setStage(stage);
-        stage.setTitle(AppConfig.APP_TITLE);
+        RouteurScene.setStage(fenetre);
+        fenetre.setTitle(ConfigurationApplication.APP_TITLE);
 
         // Taille minimale pour que l'interface reste lisible
-        stage.setMinWidth(1024);
-        stage.setMinHeight(680);
+        fenetre.setMinWidth(1024);
+        fenetre.setMinHeight(680);
 
         // On commence toujours par la page de connexion
         RouteurScene.goTo("connexion.fxml");

@@ -1,9 +1,9 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -16,8 +16,8 @@ import javafx.scene.control.ToggleGroup;
  */
 public class CreerCompteParentController {
 
-    @FXML private TextField usernameField;
-    @FXML private PasswordField passwordField;
+    @FXML private TextField champNomUtilisateur;
+    @FXML private PasswordField champMotDePasse;
     @FXML private PasswordField confirmPasswordField;
     @FXML private ToggleButton standardBtn;
     @FXML private ToggleButton premiumBtn;
@@ -43,13 +43,13 @@ public class CreerCompteParentController {
         try {
             validatePasswordConfirmation();
             boolean wantsPremium = Boolean.TRUE.equals(offerGroup.getSelectedToggle().getUserData());
-            User user = EtatApplication.context().getAuthService().createAdultAccount(
-                usernameField.getText(),
-                passwordField.getText(),
-                UserRole.PARENT,
+            Utilisateur utilisateur = EtatApplication.context().getAuthService().createAdultAccount(
+                champNomUtilisateur.getText(),
+                champMotDePasse.getText(),
+                RoleUtilisateur.PARENT,
                 false
             );
-            EtatApplication.context().getSessionManager().open(user);
+            EtatApplication.context().getSessionManager().open(utilisateur);
 
             if (wantsPremium) {
                 EtatApplication.requirePaymentBeforeAccess();
@@ -57,10 +57,10 @@ public class CreerCompteParentController {
                 return;
             }
 
-            DialogUtil.showInfo("Compte cree", "Bienvenue sur LearnEco+", "Votre compte parent standard est actif.");
+            UtilitaireDialogue.showInfo("Compte cree", "Bienvenue sur LearnEco+", "Votre compte parent standard est actif.");
             EtatApplication.goToHomeForCurrentUser();
         } catch (Exception exception) {
-            AlertUtil.showWarning("Creation impossible", "Le compte parent ne peut pas etre cree.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Creation impossible", "Le compte parent ne peut pas etre cree.", exception.getMessage());
         }
     }
 
@@ -72,9 +72,9 @@ public class CreerCompteParentController {
 
     // Vérifie la confirmation avant d'appeler le service d'authentification.
     private void validatePasswordConfirmation() {
-        String password = passwordField.getText() == null ? "" : passwordField.getText();
+        String motDePasse = champMotDePasse.getText() == null ? "" : champMotDePasse.getText();
         String confirmation = confirmPasswordField.getText() == null ? "" : confirmPasswordField.getText();
-        if (!password.equals(confirmation)) {
+        if (!motDePasse.equals(confirmation)) {
             throw new IllegalArgumentException("Les mots de passe ne correspondent pas.");
         }
     }

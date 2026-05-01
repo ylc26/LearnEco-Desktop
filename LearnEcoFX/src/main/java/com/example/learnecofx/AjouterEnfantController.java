@@ -1,11 +1,11 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.service.ChildProfileService;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.AssetCatalog;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.service.ServiceProfilEnfant;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.CatalogueRessources;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
@@ -17,109 +17,109 @@ import java.util.List;
 
 public class AjouterEnfantController {
 
-    @FXML private TextField nameField;
-    @FXML private TextField ageField;
-    @FXML private TextField loginField;
-    @FXML private PasswordField passwordField;
-    @FXML private FlowPane avatarCatalogPane;
+    @FXML private TextField champNom;
+    @FXML private TextField champAge;
+    @FXML private TextField champIdentifiant;
+    @FXML private PasswordField champMotDePasse;
+    @FXML private FlowPane panneauCatalogueAvatars;
 
-    private String selectedAvatar = "avatar_boy";
-    private User currentUser;
-    private final List<Button> avatarButtons = new ArrayList<>();
+    private String avatarSelectionne = "avatar_boy";
+    private Utilisateur utilisateurCourant;
+    private final List<Button> boutonsAvatar = new ArrayList<>();
 
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() == UserRole.CHILD) {
-                RouteurScene.goTo("enfant_dashboard.fxml");
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
+                RouteurScene.goTo("tableau_bord_enfant.fxml");
                 return;
             }
 
-            if (currentUser.getRole() == UserRole.PARENT && !currentUser.isPremium()
-                && EtatApplication.context().getChildProfileService().listByAdult(currentUser).size()
-                    >= ChildProfileService.STANDARD_PARENT_MAX_CHILDREN) {
-                AlertUtil.showWarning(
+            if (utilisateurCourant.getRole() == RoleUtilisateur.PARENT && !utilisateurCourant.isPremium()
+                && EtatApplication.context().getChildProfileService().listerParAdulte(utilisateurCourant).size()
+                    >= ServiceProfilEnfant.STANDARD_PARENT_MAX_CHILDREN) {
+                UtilitaireAlerte.showWarning(
                     "Limite standard atteinte",
                     "Le compte Standard accepte 1 enfant.",
                     "Passez en Premium pour ajouter des profils enfant illimites."
                 );
-                RouteurScene.goTo("parent_dashboard.fxml");
+                RouteurScene.goTo("tableau_bord_parent.fxml");
                 return;
             }
 
-            if (ageField != null) {
-                ageField.setText("8");
+            if (champAge != null) {
+                champAge.setText("8");
             }
-            renderAvatarCatalog();
+            afficherCatalogueAvatars();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     @FXML
-    private void onAdd() {
+    private void ajouter() {
         try {
-            String name = safe(nameField.getText());
-            int age = Integer.parseInt(safe(ageField.getText()));
-            String login = safe(loginField.getText());
-            String password = safe(passwordField.getText());
+            String nom = nettoyer(champNom.getText());
+            int age = Integer.parseInt(nettoyer(champAge.getText()));
+            String connecter = nettoyer(champIdentifiant.getText());
+            String motDePasse = nettoyer(champMotDePasse.getText());
 
-            if (login.isEmpty()) {
-                login = normalizeLogin(name);
+            if (connecter.isEmpty()) {
+                connecter = normaliserIdentifiant(nom);
             }
 
             EtatApplication.context().getChildProfileService().create(
-                currentUser,
-                name,
+                utilisateurCourant,
+                nom,
                 age,
-                selectedAvatar,
-                login,
-                password
+                avatarSelectionne,
+                connecter,
+                motDePasse
             );
-            DialogUtil.showInfo("Profil ajoute", "Creation reussie", "Le profil enfant a ete ajoute.");
-            RouteurScene.goTo("parent_dashboard.fxml");
+            UtilitaireDialogue.showInfo("Profil ajoute", "Creation reussie", "Le profil enfant a ete ajoute.");
+            RouteurScene.goTo("tableau_bord_parent.fxml");
         } catch (NumberFormatException exception) {
-            AlertUtil.showWarning("Age invalide", "Entrez un age valide.", "L'age doit etre un nombre entre 6 et 18.");
+            UtilitaireAlerte.showWarning("Age invalide", "Entrez un age valide.", "L'age doit etre un nombre entre 6 et 18.");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Ajout impossible", "Le profil ne peut pas etre ajoute.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Ajout impossible", "Le profil ne peut pas etre ajoute.", exception.getMessage());
         }
     }
 
-    @FXML private void onCancel() { RouteurScene.goTo("parent_dashboard.fxml"); }
-    @FXML private void onBack()   { RouteurScene.goTo("parent_dashboard.fxml"); }
+    @FXML private void annuler() { RouteurScene.goTo("tableau_bord_parent.fxml"); }
+    @FXML private void retour()   { RouteurScene.goTo("tableau_bord_parent.fxml"); }
 
-    private String normalizeLogin(String value) {
-        String normalized = value == null ? "" : value.trim().toLowerCase();
-        normalized = normalized.replaceAll("[^a-z0-9]", "");
-        return normalized.isEmpty() ? "child" : normalized;
+    private String normaliserIdentifiant(String valeur) {
+        String normalise = valeur == null ? "" : valeur.trim().toLowerCase();
+        normalise = normalise.replaceAll("[^a-z0-9]", "");
+        return normalise.isEmpty() ? "child" : normalise;
     }
 
-    private String safe(String value) {
-        return value == null ? "" : value.trim();
+    private String nettoyer(String valeur) {
+        return valeur == null ? "" : valeur.trim();
     }
 
-    private void renderAvatarCatalog() {
-        avatarButtons.clear();
-        avatarCatalogPane.getChildren().clear();
-        for (AssetCatalog.CatalogItem item : AssetCatalog.avatars()) {
-            Button button = new Button(item.glyph());
-            button.setUserData(item.key());
-            button.getStyleClass().add("avatar-btn");
-            button.setOnAction(event -> selectAvatar(item.key()));
-            avatarButtons.add(button);
-            avatarCatalogPane.getChildren().add(button);
+    private void afficherCatalogueAvatars() {
+        boutonsAvatar.clear();
+        panneauCatalogueAvatars.getChildren().clear();
+        for (CatalogueRessources.CatalogItem element : CatalogueRessources.avatars()) {
+            Button bouton = new Button(element.glyph());
+            bouton.setUserData(element.key());
+            bouton.getStyleClass().add("avatar-btn");
+            bouton.setOnAction(event -> selectionnerAvatar(element.key()));
+            boutonsAvatar.add(bouton);
+            panneauCatalogueAvatars.getChildren().add(bouton);
         }
-        selectAvatar(selectedAvatar);
+        selectionnerAvatar(avatarSelectionne);
     }
 
-    private void selectAvatar(String avatarKey) {
-        selectedAvatar = AssetCatalog.normalizeAvatarKey(avatarKey);
-        for (Button button : avatarButtons) {
-            button.getStyleClass().remove("selected-avatar-btn");
-            if (selectedAvatar.equals(button.getUserData())) {
-                button.getStyleClass().add("selected-avatar-btn");
+    private void selectionnerAvatar(String avatarKey) {
+        avatarSelectionne = CatalogueRessources.normalizeAvatarKey(avatarKey);
+        for (Button bouton : boutonsAvatar) {
+            bouton.getStyleClass().remove("selected-avatar-btn");
+            if (avatarSelectionne.equals(bouton.getUserData())) {
+                bouton.getStyleClass().add("selected-avatar-btn");
             }
         }
     }

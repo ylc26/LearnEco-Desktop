@@ -41,7 +41,7 @@
                 <Region VBox.vgrow="ALWAYS"/>
                 <VBox styleClass="logout-wrap">
                     <children>
-                        <Button text="Deconnexion" styleClass="logout-btn" onAction="#logout"/>
+                        <Button text="Deconnexion" styleClass="logout-btn" onAction="#deconnecter"/>
                     </children>
                     <padding><Insets top="10" right="12" bottom="14" left="12"/></padding>
                 </VBox>

@@ -1,8 +1,8 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
 import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -13,8 +13,8 @@ import javafx.scene.control.TextField;
  */
 public class CreerCompteEnseignantController {
 
-    @FXML private TextField usernameField;
-    @FXML private PasswordField passwordField;
+    @FXML private TextField champNomUtilisateur;
+    @FXML private PasswordField champMotDePasse;
     @FXML private PasswordField confirmPasswordField;
 
     // Crée un compte enseignant non premium, puis impose le paiement pour l'activer.
@@ -22,17 +22,17 @@ public class CreerCompteEnseignantController {
     private void createAccount() {
         try {
             validatePasswordConfirmation();
-            User user = EtatApplication.context().getAuthService().createAdultAccount(
-                usernameField.getText(),
-                passwordField.getText(),
-                UserRole.TEACHER,
+            Utilisateur utilisateur = EtatApplication.context().getAuthService().createAdultAccount(
+                champNomUtilisateur.getText(),
+                champMotDePasse.getText(),
+                RoleUtilisateur.TEACHER,
                 false
             );
-            EtatApplication.context().getSessionManager().open(user);
+            EtatApplication.context().getSessionManager().open(utilisateur);
             EtatApplication.requirePaymentBeforeAccess();
             RouteurScene.goTo("paiement.fxml");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Creation impossible", "Le compte enseignant ne peut pas etre cree.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Creation impossible", "Le compte enseignant ne peut pas etre cree.", exception.getMessage());
         }
     }
 
@@ -44,9 +44,9 @@ public class CreerCompteEnseignantController {
 
     // Empêche la création si les deux mots de passe saisis diffèrent.
     private void validatePasswordConfirmation() {
-        String password = passwordField.getText() == null ? "" : passwordField.getText();
+        String motDePasse = champMotDePasse.getText() == null ? "" : champMotDePasse.getText();
         String confirmation = confirmPasswordField.getText() == null ? "" : confirmPasswordField.getText();
-        if (!password.equals(confirmation)) {
+        if (!motDePasse.equals(confirmation)) {
             throw new IllegalArgumentException("Les mots de passe ne correspondent pas.");
         }
     }

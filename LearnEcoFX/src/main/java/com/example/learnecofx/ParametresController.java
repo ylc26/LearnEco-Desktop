@@ -1,12 +1,12 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.ChildProfile;
-import com.learneco.app.model.Settings;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.SettingsOwnerType;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.ProfilEnfant;
+import com.learneco.app.model.Parametres;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.TypeProprietaireParametres;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -24,14 +24,14 @@ import java.util.List;
  *   - Passer en compte premium (redirige vers le paiement)
  *   - Changer le thème ou la langue (fonctionnalités partiellement implémentées)
  *
- * Les paramètres sont stockés dans un objet Settings immuable :
- * chaque modification crée un nouvel objet Settings avec la valeur changée,
+ * Les paramètres sont stockés dans un objet Parametres immuable :
+ * chaque modification crée un nouvel objet Parametres avec la valeur changée,
  * puis on appelle persistSettings() pour le sauvegarder en BDD.
  */
 public class ParametresController {
 
     // Champs d'affichage du compte (lecture seule)
-    @FXML private TextField usernameField;
+    @FXML private TextField champNomUtilisateur;
     @FXML private TextField roleField;
     @FXML private TextField statusField;
 
@@ -44,17 +44,17 @@ public class ParametresController {
     @FXML private Button classementNotifBtn;
 
     // Formulaire de modification des identifiants enfant
-    @FXML private ComboBox<ChildProfile> childSelectorCombo;
+    @FXML private ComboBox<ProfilEnfant> childSelectorCombo;
     @FXML private TextField childLoginField;
     @FXML private PasswordField childPasswordField;
     @FXML private PasswordField childPasswordConfirmField;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     // Les paramètres actuels de l'utilisateur (immuable — on recrée à chaque modif)
-    private Settings currentSettings;
+    private Parametres currentSettings;
 
-    private List<ChildProfile> children = List.of();
+    private List<ProfilEnfant> children = List.of();
 
     /**
      * Initialisation : charge le profil, configure le ComboBox enfant,
@@ -63,11 +63,11 @@ public class ParametresController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
+            utilisateurCourant = EtatApplication.requireUser();
 
             // Les enfants n'ont pas de page paramètres — on les redirige
-            if (currentUser.getRole() == UserRole.CHILD) {
-                RouteurScene.goTo("enfant_dashboard.fxml");
+            if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
+                RouteurScene.goTo("tableau_bord_enfant.fxml");
                 return;
             }
 
@@ -76,60 +76,60 @@ public class ParametresController {
             loadChildren();
 
             // Charge les paramètres de notification de l'utilisateur depuis la BDD
-            currentSettings = EtatApplication.context().getSettingsService().getForUser(currentUser);
+            currentSettings = EtatApplication.context().getSettingsService().getForUser(utilisateurCourant);
             refreshToggleButtons();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     /**
      * Ces trois méthodes toggle inversent la valeur d'une notification.
-     * Comme Settings est immuable, on crée un nouvel objet avec la valeur inversée
+     * Comme Parametres est immuable, on crée un nouvel objet avec la valeur inversée
      * et on persiste immédiatement.
      */
     @FXML
     private void toggleMissionsNotif() {
-        currentSettings = new Settings(
+        currentSettings = new Parametres(
             currentSettings.getId(),
-            SettingsOwnerType.USER,
-            currentSettings.getOwnerId(),
+            TypeProprietaireParametres.utilisateur,
+            currentSettings.getIdProprietaire(),
             !currentSettings.isNotificationsMissions(), // on inverse cette valeur
             currentSettings.isNotificationsValidation(),
-            currentSettings.isNotificationsRanking(),
-            currentSettings.isPrivacyMode(),
-            currentSettings.isParentalControlEnabled()
+            currentSettings.isNotificationsClassement(),
+            currentSettings.isModeConfidentialite(),
+            currentSettings.isControleParentalActif()
         );
         persistSettings();
     }
 
     @FXML
     private void toggleValidationNotif() {
-        currentSettings = new Settings(
+        currentSettings = new Parametres(
             currentSettings.getId(),
-            SettingsOwnerType.USER,
-            currentSettings.getOwnerId(),
+            TypeProprietaireParametres.utilisateur,
+            currentSettings.getIdProprietaire(),
             currentSettings.isNotificationsMissions(),
             !currentSettings.isNotificationsValidation(), // on inverse cette valeur
-            currentSettings.isNotificationsRanking(),
-            currentSettings.isPrivacyMode(),
-            currentSettings.isParentalControlEnabled()
+            currentSettings.isNotificationsClassement(),
+            currentSettings.isModeConfidentialite(),
+            currentSettings.isControleParentalActif()
         );
         persistSettings();
     }
 
     @FXML
     private void toggleClassementNotif() {
-        currentSettings = new Settings(
+        currentSettings = new Parametres(
             currentSettings.getId(),
-            SettingsOwnerType.USER,
-            currentSettings.getOwnerId(),
+            TypeProprietaireParametres.utilisateur,
+            currentSettings.getIdProprietaire(),
             currentSettings.isNotificationsMissions(),
             currentSettings.isNotificationsValidation(),
-            !currentSettings.isNotificationsRanking(), // on inverse cette valeur
-            currentSettings.isPrivacyMode(),
-            currentSettings.isParentalControlEnabled()
+            !currentSettings.isNotificationsClassement(), // on inverse cette valeur
+            currentSettings.isModeConfidentialite(),
+            currentSettings.isControleParentalActif()
         );
         persistSettings();
     }
@@ -140,8 +140,8 @@ public class ParametresController {
      */
     @FXML
     private void upgradeToPremium() {
-        if (currentUser.isPremium()) {
-            DialogUtil.showInfo("Premium actif", "Votre compte est deja premium.", "Toutes les fonctionnalites premium sont disponibles.");
+        if (utilisateurCourant.isPremium()) {
+            UtilitaireDialogue.showInfo("Premium actif", "Votre compte est deja premium.", "Toutes les fonctionnalites premium sont disponibles.");
             return;
         }
         RouteurScene.goTo("paiement.fxml");
@@ -155,40 +155,40 @@ public class ParametresController {
      */
     @FXML
     private void savePassword() {
-        ChildProfile selectedChild = childSelectorCombo.getValue();
+        ProfilEnfant selectedChild = childSelectorCombo.getValue();
         if (selectedChild == null) {
-            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Choisissez le profil a modifier.");
+            UtilitaireAlerte.showWarning("Selection requise", "Selectionnez un enfant.", "Choisissez le profil a modifier.");
             return;
         }
-        String password = childPasswordField.getText();
+        String motDePasse = childPasswordField.getText();
         String confirm = childPasswordConfirmField.getText();
-        if (!password.equals(confirm)) {
-            AlertUtil.showWarning("Mot de passe different", "Confirmation invalide.", "Les deux mots de passe doivent etre identiques.");
+        if (!motDePasse.equals(confirm)) {
+            UtilitaireAlerte.showWarning("Mot de passe different", "Confirmation invalide.", "Les deux mots de passe doivent etre identiques.");
             return;
         }
         try {
             EtatApplication.context().getChildProfileService().updateChildCredentials(
-                currentUser,
+                utilisateurCourant,
                 selectedChild.getId(),
                 childLoginField.getText(),
-                password
+                motDePasse
             );
             // On efface les champs mot de passe après sauvegarde (sécurité)
             childPasswordField.clear();
             childPasswordConfirmField.clear();
             loadChildren(); // recharge pour voir les changements dans le ComboBox
-            DialogUtil.showInfo("Identifiants modifies", "Mise a jour reussie", "Le compte enfant a ete mis a jour.");
+            UtilitaireDialogue.showInfo("Identifiants modifies", "Mise a jour reussie", "Le compte enfant a ete mis a jour.");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Modification impossible", "Les identifiants ne peuvent pas etre modifies.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Modification impossible", "Les identifiants ne peuvent pas etre modifies.", exception.getMessage());
         }
     }
 
     // Annule les modifications : remet le login de l'enfant sélectionné et vide les mots de passe
     @FXML
     private void cancelPassword() {
-        ChildProfile selectedChild = childSelectorCombo.getValue();
+        ProfilEnfant selectedChild = childSelectorCombo.getValue();
         if (selectedChild != null) {
-            childLoginField.setText(selectedChild.getLoginUsername());
+            childLoginField.setText(selectedChild.getIdentifiantConnexion());
         }
         childPasswordField.clear();
         childPasswordConfirmField.clear();
@@ -196,15 +196,15 @@ public class ParametresController {
 
     // Ces fonctions de thème/langue sont partiellement implémentées
     @FXML private void setLightMode() {
-        DialogUtil.showInfo("Theme", "Mode clair", "Le mode clair est deja applique.");
+        UtilitaireDialogue.showInfo("Theme", "Mode clair", "Le mode clair est deja applique.");
     }
 
     @FXML private void setDarkMode() {
-        AlertUtil.showWarning("Theme indisponible", "Mode sombre non implemente.", "Le design actuel reste en mode clair.");
+        UtilitaireAlerte.showWarning("Theme indisponible", "Mode sombre non implemente.", "Le design actuel reste en mode clair.");
     }
 
     @FXML private void changeLanguage() {
-        DialogUtil.showInfo("Langue", "Francais actif", "Le changement de langue sera ajoute dans une prochaine iteration.");
+        UtilitaireDialogue.showInfo("Langue", "Francais actif", "Le changement de langue sera ajoute dans une prochaine iteration.");
     }
 
     @FXML private void saveSettings()  { persistSettings(); }
@@ -215,10 +215,10 @@ public class ParametresController {
      */
     @FXML
     private void resetSettings() {
-        currentSettings = new Settings(
+        currentSettings = new Parametres(
             currentSettings.getId(),
-            SettingsOwnerType.USER,
-            currentSettings.getOwnerId(),
+            TypeProprietaireParametres.utilisateur,
+            currentSettings.getIdProprietaire(),
             true,  // notifications missions activées
             true,  // notifications validation activées
             false, // notifications classement désactivées
@@ -229,20 +229,20 @@ public class ParametresController {
     }
 
     // Navigation du menu parent
-    @FXML private void goAccueil()      { RouteurScene.goTo("parent_dashboard.fxml"); }
+    @FXML private void goAccueil()      { RouteurScene.goTo("tableau_bord_parent.fxml"); }
     @FXML private void goMissions()     { RouteurScene.goTo("missions.fxml"); }
     @FXML private void goJeux()         { RouteurScene.goTo("jeux_quiz.fxml"); }
     @FXML private void goStatistiques() { RouteurScene.goTo("statistiques.fxml"); }
     @FXML private void goClassement()   { RouteurScene.goTo("classement.fxml"); }
-    @FXML private void logout()         { EtatApplication.logout(); RouteurScene.goTo("connexion.fxml"); }
+    @FXML private void deconnecter()         { EtatApplication.deconnecter(); RouteurScene.goTo("connexion.fxml"); }
 
     // Remplit les champs d'affichage du compte (nom, rôle, statut premium)
     private void refreshAccountFields() {
-        usernameField.setText(currentUser.getUsername());
-        roleField.setText(currentUser.getRole() == UserRole.PARENT ? "Parent" : "Enseignant");
-        statusField.setText(currentUser.isPremium() ? "Premium" : "Standard");
-        premiumActionButton.setText(currentUser.isPremium() ? "Premium actif" : "Passer Premium");
-        premiumActionButton.setDisable(currentUser.isPremium()); // désactivé si déjà premium
+        champNomUtilisateur.setText(utilisateurCourant.getNomUtilisateur());
+        roleField.setText(utilisateurCourant.getRole() == RoleUtilisateur.PARENT ? "Parent" : "Enseignant");
+        statusField.setText(utilisateurCourant.isPremium() ? "Premium" : "Standard");
+        premiumActionButton.setText(utilisateurCourant.isPremium() ? "Premium actif" : "Passer Premium");
+        premiumActionButton.setDisable(utilisateurCourant.isPremium()); // désactivé si déjà premium
     }
 
     /**
@@ -252,21 +252,21 @@ public class ParametresController {
     private void configureChildSelector() {
         childSelectorCombo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
             @Override
-            protected void updateItem(ChildProfile item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getDisplayName());
+            protected void updateItem(ProfilEnfant element, boolean empty) {
+                super.updateItem(element, empty);
+                setText(empty || element == null ? null : element.getNomAffiche());
             }
         });
         childSelectorCombo.setButtonCell(new javafx.scene.control.ListCell<>() {
             @Override
-            protected void updateItem(ChildProfile item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getDisplayName());
+            protected void updateItem(ProfilEnfant element, boolean empty) {
+                super.updateItem(element, empty);
+                setText(empty || element == null ? null : element.getNomAffiche());
             }
         });
         childSelectorCombo.valueProperty().addListener((obs, oldChild, newChild) -> {
             if (newChild != null) {
-                childLoginField.setText(newChild.getLoginUsername());
+                childLoginField.setText(newChild.getIdentifiantConnexion());
                 EtatApplication.context().getSessionManager().setSelectedChildId(newChild.getId());
             }
         });
@@ -277,7 +277,7 @@ public class ParametresController {
      * Si aucun enfant, on désactive tous les champs du formulaire identifiants.
      */
     private void loadChildren() {
-        children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
+        children = EtatApplication.context().getChildProfileService().listerParAdulte(utilisateurCourant);
         childSelectorCombo.getItems().setAll(children);
 
         if (children.isEmpty()) {
@@ -297,12 +297,12 @@ public class ParametresController {
 
         // On retrouve l'enfant sélectionné lors de la dernière navigation
         Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
-        ChildProfile selected = children.stream()
+        ProfilEnfant selected = children.stream()
             .filter(child -> selectedId != null && child.getId() == selectedId)
             .findFirst()
             .orElse(children.get(0));
         childSelectorCombo.setValue(selected);
-        childLoginField.setText(selected.getLoginUsername());
+        childLoginField.setText(selected.getIdentifiantConnexion());
     }
 
     // Sauvegarde les paramètres en BDD et rafraîchit les boutons toggle
@@ -311,33 +311,33 @@ public class ParametresController {
             EtatApplication.context().getSettingsService().save(currentSettings);
             refreshToggleButtons();
         } catch (Exception exception) {
-            AlertUtil.showWarning("Sauvegarde impossible", "Les parametres n'ont pas pu etre enregistres.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Sauvegarde impossible", "Les parametres n'ont pas pu etre enregistres.", exception.getMessage());
         }
     }
 
-    // Met à jour le style et le texte de chaque bouton toggle selon l'état actuel des paramètres
+    // Met à jour le style et le texte de chaque Button toggle selon l'état actuel des paramètres
     private void refreshToggleButtons() {
         setToggleStyle(missionsNotifBtn, currentSettings.isNotificationsMissions());
         setToggleStyle(validationNotifBtn, currentSettings.isNotificationsValidation());
-        setToggleStyle(classementNotifBtn, currentSettings.isNotificationsRanking());
+        setToggleStyle(classementNotifBtn, currentSettings.isNotificationsClassement());
     }
 
     /**
-     * Change le style CSS d'un bouton toggle pour le montrer comme ON (vert) ou OFF (gris).
+     * Change le style CSS d'un Button toggle pour le montrer comme ON (vert) ou OFF (gris).
      * On gère manuellement les classes CSS pour éviter qu'elles s'accumulent.
      */
-    private void setToggleStyle(Button button, boolean enabled) {
+    private void setToggleStyle(Button bouton, boolean enabled) {
         if (enabled) {
-            button.setText("ON");
-            button.getStyleClass().removeAll("toggle-switch-off");
-            if (!button.getStyleClass().contains("toggle-switch-on")) {
-                button.getStyleClass().add("toggle-switch-on");
+            bouton.setText("ON");
+            bouton.getStyleClass().removeAll("toggle-switch-off");
+            if (!bouton.getStyleClass().contains("toggle-switch-on")) {
+                bouton.getStyleClass().add("toggle-switch-on");
             }
         } else {
-            button.setText("OFF");
-            button.getStyleClass().removeAll("toggle-switch-on");
-            if (!button.getStyleClass().contains("toggle-switch-off")) {
-                button.getStyleClass().add("toggle-switch-off");
+            bouton.setText("OFF");
+            bouton.getStyleClass().removeAll("toggle-switch-on");
+            if (!bouton.getStyleClass().contains("toggle-switch-off")) {
+                bouton.getStyleClass().add("toggle-switch-off");
             }
         }
     }

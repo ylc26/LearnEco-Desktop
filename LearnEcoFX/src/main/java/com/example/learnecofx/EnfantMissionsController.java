@@ -1,13 +1,13 @@
 package com.example.learnecofx;
 
 import com.learneco.app.model.Mission;
-import com.learneco.app.model.MissionValidation;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.MissionStatus;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.AssetCatalog;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.ValidationMission;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.StatutMission;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.CatalogueRessources;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -31,35 +31,35 @@ public class EnfantMissionsController {
     // Conteneur vertical dans lequel on affiche les cartes mission
     @FXML private VBox missionsContainer;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     // Map pour retrouver rapidement le statut d'une mission à partir de son ID
-    private Map<Long, MissionStatus> statusByMission = new HashMap<>();
+    private Map<Long, StatutMission> statusByMission = new HashMap<>();
 
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() != UserRole.CHILD) {
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() != RoleUtilisateur.CHILD) {
                 RouteurScene.goTo("missions.fxml");
                 return;
             }
             refreshMissions();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     // Navigation du menu enfant
-    @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
+    @FXML private void goAccueil()    { RouteurScene.goTo("tableau_bord_enfant.fxml"); }
     @FXML private void goJeux()       { RouteurScene.goTo("enfant_jeux.fxml"); }
     @FXML private void goStats()      { RouteurScene.goTo("enfant_statistiques.fxml"); }
     @FXML private void goClassement() { RouteurScene.goTo("enfant_classement.fxml"); }
 
     @FXML
-    private void logout() {
-        EtatApplication.logout();
+    private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 
@@ -71,13 +71,13 @@ public class EnfantMissionsController {
         statusByMission.clear();
 
         // On récupère les statuts de validation de l'enfant (missions en attente, validées...)
-        List<MissionValidation> states = EtatApplication.context().getMissionService().listChildMissionStates(currentUser.getId());
-        for (MissionValidation state : states) {
-            statusByMission.put(state.getMissionId(), state.getStatus());
+        List<ValidationMission> states = EtatApplication.context().getMissionService().listChildMissionStates(utilisateurCourant.getId());
+        for (ValidationMission state : states) {
+            statusByMission.put(state.getMissionId(), state.getStatut());
         }
 
         // On charge les missions du jour (sélection pseudo-aléatoire basée sur la date)
-        List<Mission> missions = EtatApplication.context().getMissionService().listDailyMissions(currentUser, currentUser.getId());
+        List<Mission> missions = EtatApplication.context().getMissionService().listDailyMissions(utilisateurCourant, utilisateurCourant.getId());
         missionsContainer.getChildren().clear();
 
         if (missions.isEmpty()) {
@@ -89,8 +89,8 @@ public class EnfantMissionsController {
 
         for (Mission mission : missions) {
             // Si pas de statut connu pour cette mission, elle est "non complétée" par défaut
-            MissionStatus status = statusByMission.getOrDefault(mission.getId(), MissionStatus.NOT_COMPLETED);
-            missionsContainer.getChildren().add(buildMissionCard(mission, status));
+            StatutMission statut = statusByMission.getOrDefault(mission.getId(), StatutMission.NOT_COMPLETED);
+            missionsContainer.getChildren().add(buildMissionCard(mission, statut));
         }
     }
 
@@ -99,14 +99,14 @@ public class EnfantMissionsController {
      * Si la mission est "à faire", on affiche le bouton "Marquer terminée".
      * Sinon, on affiche juste le statut actuel.
      */
-    private VBox buildMissionCard(Mission mission, MissionStatus status) {
+    private VBox buildMissionCard(Mission mission, StatutMission statut) {
         VBox card = new VBox(10);
         card.getStyleClass().add("dashboard-card");
         card.setPadding(new Insets(20, 20, 20, 20));
 
-        Label title = new Label(AssetCatalog.missionIconGlyph(mission.getIconKey()) + " " + mission.getTitle());
-        title.getStyleClass().add("card-label");
-        title.setWrapText(true);
+        Label titre = new Label(CatalogueRessources.missionIconGlyph(mission.getCleIcone()) + " " + mission.getTitre());
+        titre.getStyleClass().add("card-label");
+        titre.setWrapText(true);
 
         Label description = new Label(mission.getDescription());
         description.setWrapText(true);
@@ -115,16 +115,16 @@ public class EnfantMissionsController {
         HBox meta = new HBox(10);
         Label points = new Label("â­ " + mission.getPoints() + " points");
         points.getStyleClass().add("row-score-green");
-        Label state = new Label(toFrenchStatus(status));
-        state.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "pending-text" : "small-muted");
+        Label state = new Label(toFrenchStatus(statut));
+        state.getStyleClass().add(statut == StatutMission.PENDING_VALIDATION ? "pending-text" : "small-muted");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         meta.getChildren().addAll(points, spacer, state);
 
-        card.getChildren().addAll(title, description, meta);
+        card.getChildren().addAll(titre, description, meta);
 
         // On affiche le bouton "terminée" seulement si la mission n'a pas encore été soumise
-        if (status == MissionStatus.NOT_COMPLETED) {
+        if (statut == StatutMission.NOT_COMPLETED) {
             Button completeButton = new Button("Marquer terminee");
             completeButton.getStyleClass().add("validate-btn");
             completeButton.setOnAction(event -> markCompleted(mission));
@@ -139,35 +139,35 @@ public class EnfantMissionsController {
      */
     private void markCompleted(Mission mission) {
         try {
-            EtatApplication.context().getMissionService().markCompletedByChild(currentUser, mission.getId());
-            DialogUtil.showInfo("Mission envoyee", "Validation demandee", "Ta mission est en attente de validation.");
+            EtatApplication.context().getMissionService().marquerTermineeParEnfant(utilisateurCourant, mission.getId());
+            UtilitaireDialogue.showInfo("Mission envoyee", "Validation demandee", "Ta mission est en attente de validation.");
             refreshMissions(); // On rafraîchit pour voir le nouveau statut
         } catch (Exception exception) {
-            AlertUtil.showWarning("Action impossible", "La mission ne peut pas etre envoyee.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Action impossible", "La mission ne peut pas etre envoyee.", exception.getMessage());
         }
     }
 
     // Traduit le statut enum en texte français lisible pour l'interface
-    private String toFrenchStatus(MissionStatus status) {
-        return switch (status) {
+    private String toFrenchStatus(StatutMission statut) {
+        return switch (statut) {
             case NOT_COMPLETED -> "A faire";
             case PENDING_VALIDATION -> "En attente validation";
             case VALIDATED -> "Validee";
         };
     }
 
-    // Méthode legacy laissée pour compatibilité, AssetCatalog.missionIconGlyph() fait la même chose
-    private String iconForMission(String iconKey) {
-        if (iconKey == null || iconKey.isBlank()) {
+    // Méthode legacy laissée pour compatibilité, CatalogueRessources.missionIconGlyph() fait la même chose
+    private String iconForMission(String cleIcone) {
+        if (cleIcone == null || cleIcone.isBlank()) {
             return "ðŸŽ¯";
         }
-        return switch (iconKey.toLowerCase()) {
+        return switch (cleIcone.toLowerCase()) {
             case "leaf", "ðŸƒ" -> "ðŸƒ";
             case "droplet", "drop", "ðŸ'§" -> "ðŸ'§";
             case "recycle", "â™»", "â™»ï¸" -> "â™»ï¸";
             case "sun", "â˜€" -> "â˜€ï¸";
             case "wind", "ðŸ'¨" -> "ðŸ'¨";
-            default -> iconKey;
+            default -> cleIcone;
         };
     }
 }

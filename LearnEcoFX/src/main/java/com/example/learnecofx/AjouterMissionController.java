@@ -1,10 +1,10 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.AssetCatalog;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.CatalogueRessources;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
@@ -21,33 +21,33 @@ import java.util.List;
  */
 public class AjouterMissionController {
 
-    @FXML private TextField titleField;
-    @FXML private TextArea descriptionArea;
-    @FXML private TextField pointsField;
+    @FXML private TextField champTitre;
+    @FXML private TextArea zoneDescription;
+    @FXML private TextField champPoints;
 
     // Galerie d'icônes cliquables pour choisir l'icône de la mission
-    @FXML private FlowPane iconCatalogPane;
+    @FXML private FlowPane panneauCatalogueIcones;
 
     // Icône sélectionnée par défaut (feuille verte)
-    private String selectedIcon = "leaf";
-    private User currentUser;
-    private final List<Button> iconButtons = new ArrayList<>();
+    private String iconeSelectionnee = "leaf";
+    private Utilisateur utilisateurCourant;
+    private final List<Button> boutonsIcones = new ArrayList<>();
 
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() == UserRole.CHILD) {
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
                 RouteurScene.goTo("enfant_missions.fxml");
                 return;
             }
             // Valeur par défaut : 10 points
-            if (pointsField != null) {
-                pointsField.setText("10");
+            if (champPoints != null) {
+                champPoints.setText("10");
             }
-            renderIconCatalog();
+            afficherCatalogueIcones();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
@@ -57,58 +57,58 @@ public class AjouterMissionController {
      * Vérifie d'abord que l'utilisateur est premium, puis crée la mission.
      */
     @FXML
-    private void createMission() {
+    private void creerMission() {
         try {
             // Double vérification premium côté interface (le service vérifie aussi)
-            if (!currentUser.isPremium()) {
-                AlertUtil.showWarning("Premium requis", "Creation reservee au premium.", "Activez premium pour creer une mission personnalisee.");
+            if (!utilisateurCourant.isPremium()) {
+                UtilitaireAlerte.showWarning("Premium requis", "Creation reservee au premium.", "Activez premium pour creer une mission personnalisee.");
                 return;
             }
-            int points = Integer.parseInt(pointsField.getText().trim());
-            EtatApplication.context().getMissionService().createCustomMission(
-                currentUser,
-                titleField.getText(),
-                descriptionArea.getText(),
-                selectedIcon,
+            int points = Integer.parseInt(champPoints.getText().trim());
+            EtatApplication.context().getMissionService().creerMissionPersonnalisee(
+                utilisateurCourant,
+                champTitre.getText(),
+                zoneDescription.getText(),
+                iconeSelectionnee,
                 points
             );
-            DialogUtil.showInfo("Mission creee", "Creation reussie", "La mission personnalisee est disponible.");
+            UtilitaireDialogue.showInfo("Mission creee", "Creation reussie", "La mission personnalisee est disponible.");
             RouteurScene.goTo("missions.fxml");
         } catch (NumberFormatException exception) {
-            AlertUtil.showWarning("Points invalides", "Valeur numerique requise.", "Le nombre de points doit etre un entier positif.");
+            UtilitaireAlerte.showWarning("Points invalides", "Valeur numerique requise.", "Le nombre de points doit etre un entier positif.");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Creation impossible", "La mission ne peut pas etre creee.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Creation impossible", "La mission ne peut pas etre creee.", exception.getMessage());
         }
     }
 
-    @FXML private void cancel() { RouteurScene.goTo("missions.fxml"); }
-    @FXML private void back()   { RouteurScene.goTo("missions.fxml"); }
+    @FXML private void annuler() { RouteurScene.goTo("missions.fxml"); }
+    @FXML private void retour()   { RouteurScene.goTo("missions.fxml"); }
 
     /**
      * Construit la galerie d'icônes de mission à partir du catalogue.
-     * Chaque bouton cliquable affiche l'emoji de l'icône et se surligne quand sélectionné.
+     * Chaque Button cliquable affiche l'emoji de l'icône et se surligne quand sélectionné.
      */
-    private void renderIconCatalog() {
-        iconButtons.clear();
-        iconCatalogPane.getChildren().clear();
-        for (AssetCatalog.CatalogItem item : AssetCatalog.missionIcons()) {
-            Button button = new Button(item.glyph());
-            button.setUserData(item.key());
-            button.getStyleClass().add("avatar-btn");
-            button.setOnAction(event -> selectIcon(item.key()));
-            iconButtons.add(button);
-            iconCatalogPane.getChildren().add(button);
+    private void afficherCatalogueIcones() {
+        boutonsIcones.clear();
+        panneauCatalogueIcones.getChildren().clear();
+        for (CatalogueRessources.CatalogItem element : CatalogueRessources.missionIcons()) {
+            Button bouton = new Button(element.glyph());
+            bouton.setUserData(element.key());
+            bouton.getStyleClass().add("avatar-btn");
+            bouton.setOnAction(event -> selectionnerIcone(element.key()));
+            boutonsIcones.add(bouton);
+            panneauCatalogueIcones.getChildren().add(bouton);
         }
-        selectIcon(selectedIcon); // on sélectionne l'icône par défaut
+        selectionnerIcone(iconeSelectionnee); // on sélectionne l'icône par défaut
     }
 
     // Met en évidence l'icône sélectionnée et enlève la sélection des autres
-    private void selectIcon(String iconKey) {
-        selectedIcon = AssetCatalog.normalizeMissionIconKey(iconKey);
-        for (Button button : iconButtons) {
-            button.getStyleClass().remove("selected-avatar-btn");
-            if (selectedIcon.equals(button.getUserData())) {
-                button.getStyleClass().add("selected-avatar-btn");
+    private void selectionnerIcone(String cleIcone) {
+        iconeSelectionnee = CatalogueRessources.normalizeMissionIconKey(cleIcone);
+        for (Button bouton : boutonsIcones) {
+            bouton.getStyleClass().remove("selected-avatar-btn");
+            if (iconeSelectionnee.equals(bouton.getUserData())) {
+                bouton.getStyleClass().add("selected-avatar-btn");
             }
         }
     }

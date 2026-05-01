@@ -37,7 +37,7 @@
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
-            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
+            <Button text="Deconnexion" onAction="#deconnecter" styleClass="logout-btn"/>
         </VBox>
     </left>
 

@@ -1,36 +1,37 @@
 package com.learneco.app.dao.impl;
 
 import com.learneco.app.dao.MissionDao;
-import com.learneco.app.dao.impl.mapper.JdbcMapperUtil;
-import com.learneco.app.db.ConnectionManager;
+import com.learneco.app.dao.impl.mapper.UtilitaireMappingJdbc;
+import com.learneco.app.db.GestionnaireConnexion;
 import com.learneco.app.model.Mission;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class MissionDaoJdbc implements MissionDao {
-    private final ConnectionManager connectionManager;
+    private final GestionnaireConnexion connectionManager;
 
-    public MissionDaoJdbc(ConnectionManager connectionManager) {
+    public MissionDaoJdbc(GestionnaireConnexion connectionManager) {
         this.connectionManager = connectionManager;
     }
 
     @Override
-    public Optional<Mission> findById(long id) {
+    public Optional<Mission> trouverParId(long id) {
         String sql = """
             SELECT id, title, description, icon_key, points, is_premium, created_by_user_id, is_custom, is_active
             FROM missions
             WHERE id = ?
             """;
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, id);
-            try (ResultSet rs = statement.executeQuery()) {
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setLong(1, id);
+            try (ResultSet rs = requete.executeQuery()) {
                 if (rs.next()) {
                     return Optional.of(map(rs));
                 }
@@ -51,9 +52,9 @@ public class MissionDaoJdbc implements MissionDao {
             """;
         List<Mission> missions = new ArrayList<>();
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, premium ? 1 : 0);
-            try (ResultSet rs = statement.executeQuery()) {
+             PreparedStatement requete = connection.prepareStatement(sql)) {
+            requete.setInt(1, premium ? 1 : 0);
+            try (ResultSet rs = requete.executeQuery()) {
                 while (rs.next()) {
                     missions.add(map(rs));
                 }
@@ -65,25 +66,25 @@ public class MissionDaoJdbc implements MissionDao {
     }
 
     @Override
-    public long createCustomMission(Mission mission) {
+    public long creerMissionPersonnalisee(Mission mission) {
         String sql = """
             INSERT INTO missions (title, description, icon_key, points, is_premium, created_by_user_id, is_custom, is_active)
             VALUES (?, ?, ?, ?, ?, ?, 1, 1)
             """;
         try (Connection connection = connectionManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, mission.getTitle());
-            statement.setString(2, mission.getDescription());
-            statement.setString(3, mission.getIconKey());
-            statement.setInt(4, mission.getPoints());
-            statement.setInt(5, mission.isPremium() ? 1 : 0);
-            if (mission.getCreatedByUserId() == null) {
-                statement.setNull(6, java.sql.Types.BIGINT);
+             PreparedStatement requete = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            requete.setString(1, mission.getTitre());
+            requete.setString(2, mission.getDescription());
+            requete.setString(3, mission.getCleIcone());
+            requete.setInt(4, mission.getPoints());
+            requete.setInt(5, mission.isPremium() ? 1 : 0);
+            if (mission.getIdUtilisateurCreateur() == null) {
+                requete.setNull(6, java.sql.Types.BIGINT);
             } else {
-                statement.setLong(6, mission.getCreatedByUserId());
+                requete.setLong(6, mission.getIdUtilisateurCreateur());
             }
-            statement.executeUpdate();
-            try (ResultSet keys = statement.getGeneratedKeys()) {
+            requete.executeUpdate();
+            try (ResultSet keys = requete.getGeneratedKeys()) {
                 if (keys.next()) {
                     return keys.getLong(1);
                 }
@@ -94,17 +95,17 @@ public class MissionDaoJdbc implements MissionDao {
         }
     }
 
-    private Mission map(ResultSet rs) throws Exception {
+    private Mission map(ResultSet rs) throws SQLException {
         return new Mission(
             rs.getLong("id"),
             rs.getString("title"),
             rs.getString("description"),
             rs.getString("icon_key"),
             rs.getInt("points"),
-            JdbcMapperUtil.toBoolean(rs, "is_premium"),
-            JdbcMapperUtil.nullableLong(rs, "created_by_user_id"),
-            JdbcMapperUtil.toBoolean(rs, "is_custom"),
-            JdbcMapperUtil.toBoolean(rs, "is_active")
+            UtilitaireMappingJdbc.toBoolean(rs, "is_premium"),
+            UtilitaireMappingJdbc.nullableLong(rs, "created_by_user_id"),
+            UtilitaireMappingJdbc.toBoolean(rs, "is_custom"),
+            UtilitaireMappingJdbc.toBoolean(rs, "is_active")
         );
     }
 }

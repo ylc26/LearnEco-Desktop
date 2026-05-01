@@ -2,15 +2,15 @@ package com.example.learnecofx;
 
 import java.util.List;
 
-import com.learneco.app.model.MiniGame;
+import com.learneco.app.model.MiniJeu;
 import com.learneco.app.model.Quiz;
-import com.learneco.app.model.QuizAnswer;
-import com.learneco.app.model.QuizQuestion;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.service.MiniGameService;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.ReponseQuiz;
+import com.learneco.app.model.QuestionQuiz;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.service.ServiceMiniJeu;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.UtilitaireDialogue;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -47,12 +47,12 @@ public class EnfantJeuxController {
     @FXML private VBox quizAnswersBox;
     @FXML private VBox quizResultBox;
 
-    private User currentUser;
-    private List<MiniGame> games = List.of();
+    private Utilisateur utilisateurCourant;
+    private List<MiniJeu> games = List.of();
 
     // Données du quiz en cours
-    private List<QuizQuestion> currentQuestions = List.of();
-    private List<List<QuizAnswer>> currentAnswers = List.of();
+    private List<QuestionQuiz> currentQuestions = List.of();
+    private List<List<ReponseQuiz>> currentAnswers = List.of();
     private int currentQuestionIndex = 0;
     private int currentScore = 0;
     private boolean quizStarted = false;
@@ -62,14 +62,14 @@ public class EnfantJeuxController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() != UserRole.CHILD) {
-                RouteurScene.goTo("jeux_mini.fxml");
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() != RoleUtilisateur.CHILD) {
+                RouteurScene.goTo("mini_jeux.fxml");
                 return;
             }
 
             // Chargement des mini-jeux depuis la BDD et binding sur les 3 cartes
-            games = EtatApplication.context().getMiniGameService().listAvailableGames(currentUser);
+            games = EtatApplication.context().getMiniGameService().listAvailableGames(utilisateurCourant);
             bindGame(0, gameCard1, game1Title, game1Description, game1Points);
             bindGame(1, gameCard2, game2Title, game2Description, game2Points);
             bindGame(2, gameCard3, game3Title, game3Description, game3Points);
@@ -89,13 +89,13 @@ public class EnfantJeuxController {
             }
 
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     // Navigation du menu enfant
-    @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
+    @FXML private void goAccueil()    { RouteurScene.goTo("tableau_bord_enfant.fxml"); }
     @FXML private void goMissions()   { RouteurScene.goTo("enfant_missions.fxml"); }
     @FXML private void goStats()      { RouteurScene.goTo("enfant_statistiques.fxml"); }
     @FXML private void goClassement() { RouteurScene.goTo("enfant_classement.fxml"); }
@@ -107,23 +107,23 @@ public class EnfantJeuxController {
     @FXML private void playMemo()    { playGameAt(3); }
     @FXML private void playChasse()  { playGameAt(4); }
 
-    @FXML private void logout() {
-        EtatApplication.logout();
+    @FXML private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 
     /**
      * Remplit une carte mini-jeu avec les données d'un jeu.
-     * Gère aussi l'affichage du badge "Premium" et le blocage du bouton si nécessaire.
+     * Gère aussi l'affichage du badge "Premium" et le blocage du Button si nécessaire.
      */
-    private void bindGame(int index, VBox card, Label title, Label description, Label points) {
+    private void bindGame(int index, VBox card, Label titre, Label description, Label points) {
         if (index >= games.size()) {
             card.setVisible(false);
             card.setManaged(false);
             return;
         }
-        MiniGame game = games.get(index);
-        title.setText(game.getTitle());
+        MiniJeu game = games.get(index);
+        titre.setText(game.getTitre());
         description.setText(game.getDescription());
         points.setText("+" + game.getPoints() + " pts");
 
@@ -158,7 +158,7 @@ public class EnfantJeuxController {
                 premiumLabel.setText("Premium");
                 premiumLabel.setVisible(true);
                 // Si le jeu est premium et l'enfant ne l'est pas, on désactive le bouton
-                if (!currentUser.isPremium()) {
+                if (!utilisateurCourant.isPremium()) {
                     playButton.setDisable(true);
                     upgradeLabel.setVisible(true);
                 } else {
@@ -175,10 +175,10 @@ public class EnfantJeuxController {
 
     // Charge la liste des quiz disponibles dans le ComboBox
     private void loadQuizzes() {
-        List<Quiz> quizzes = EtatApplication.context().getQuizService().listAvailableQuizzes(currentUser);
+        List<Quiz> quizzes = EtatApplication.context().getQuizService().listerQuizDisponibles(utilisateurCourant);
         quizSelector.getItems().setAll(quizzes);
         quizSelector.setConverter(new javafx.util.StringConverter<Quiz>() {
-            @Override public String toString(Quiz q) { return q == null ? "" : q.getTitle(); }
+            @Override public String toString(Quiz q) { return q == null ? "" : q.getTitre(); }
             @Override public Quiz fromString(String s) { return null; }
         });
     }
@@ -191,14 +191,14 @@ public class EnfantJeuxController {
     private void startQuiz() {
         Quiz selected = quizSelector.getValue();
         if (selected == null) {
-            AlertUtil.showWarning("Aucun quiz", "Selectionne un quiz.", "Choisis un quiz dans la liste avant de commencer.");
+            UtilitaireAlerte.showWarning("Aucun quiz", "Selectionne un quiz.", "Choisis un quiz dans la liste avant de commencer.");
             return;
         }
         if (!quizStarted) {
             // Premier clic : on charge les questions et on commence
-            currentQuestions = EtatApplication.context().getQuizService().listQuestions(selected.getId());
+            currentQuestions = EtatApplication.context().getQuizService().listerQuestions(selected.getId());
             currentAnswers = currentQuestions.stream()
-                .map(q -> EtatApplication.context().getQuizService().listAnswers(q.getId()))
+                .map(q -> EtatApplication.context().getQuizService().listerReponses(q.getId()))
                 .toList();
             currentQuestionIndex = 0;
             currentScore = 0;
@@ -226,10 +226,10 @@ public class EnfantJeuxController {
             finishQuiz();
             return;
         }
-        QuizQuestion question = currentQuestions.get(currentQuestionIndex);
-        List<QuizAnswer> answers = currentAnswers.get(currentQuestionIndex);
+        QuestionQuiz question = currentQuestions.get(currentQuestionIndex);
+        List<ReponseQuiz> answers = currentAnswers.get(currentQuestionIndex);
 
-        quizQuestionLabel.setText((currentQuestionIndex + 1) + ". " + question.getQuestionText());
+        quizQuestionLabel.setText((currentQuestionIndex + 1) + ". " + question.getTexteQuestion());
         quizProgressLabel.setText("Question " + (currentQuestionIndex + 1) + "/" + currentQuestions.size());
         quizProgressBar.setProgress((double) currentQuestionIndex / currentQuestions.size());
 
@@ -237,7 +237,7 @@ public class EnfantJeuxController {
         Button[] btns = {quizAnswer1Btn, quizAnswer2Btn, quizAnswer3Btn, quizAnswer4Btn};
         for (int i = 0; i < btns.length; i++) {
             if (i < answers.size()) {
-                btns[i].setText(answers.get(i).getAnswerText());
+                btns[i].setText(answers.get(i).getTexteReponse());
                 btns[i].setVisible(true);
                 btns[i].setManaged(true);
                 btns[i].setStyle(""); // on reset la couleur de sélection
@@ -269,11 +269,11 @@ public class EnfantJeuxController {
     // Vérifie si la réponse sélectionnée est correcte et passe à la question suivante
     private void validateAnswer() {
         if (selectedAnswerIndex < 0) {
-            AlertUtil.showWarning("Aucune reponse", "Selectionne une reponse.", "Clique sur une reponse avant de valider.");
+            UtilitaireAlerte.showWarning("Aucune reponse", "Selectionne une reponse.", "Clique sur une reponse avant de valider.");
             return;
         }
-        List<QuizAnswer> answers = currentAnswers.get(currentQuestionIndex);
-        if (answers.get(selectedAnswerIndex).isCorrect()) {
+        List<ReponseQuiz> answers = currentAnswers.get(currentQuestionIndex);
+        if (answers.get(selectedAnswerIndex).isCorrecte()) {
             currentScore += POINTS_PER_QUIZ_QUESTION;
         }
         selectedAnswersByQuestion.add(selectedAnswerIndex);
@@ -299,12 +299,12 @@ public class EnfantJeuxController {
         showQuizResult(max);
         try {
             // On enregistre la tentative en BDD pour les stats
-            EtatApplication.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, max);
+            EtatApplication.context().getQuizService().soumettreTentative(utilisateurCourant, quizSelector.getValue().getId(), currentScore, max);
         } catch (Exception ignored) {}
-        DialogUtil.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " pts !");
+        UtilitaireDialogue.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " pts !");
     }
 
-    private void showQuizResult(int maxScore) {
+    private void showQuizResult(int scoreMax) {
         if (quizResultBox == null) {
             return;
         }
@@ -312,32 +312,32 @@ public class EnfantJeuxController {
         quizResultBox.setVisible(true);
         quizResultBox.setManaged(true);
 
-        Label title = new Label("Resultat final : " + currentScore + "/" + maxScore + " pts");
-        title.getStyleClass().add("section-title");
-        quizResultBox.getChildren().add(title);
+        Label titre = new Label("Resultat final : " + currentScore + "/" + scoreMax + " pts");
+        titre.getStyleClass().add("section-title");
+        quizResultBox.getChildren().add(titre);
 
         int correctCount = 0;
         int errorCount = 0;
         for (int i = 0; i < currentQuestions.size(); i++) {
-            List<QuizAnswer> answers = currentAnswers.get(i);
+            List<ReponseQuiz> answers = currentAnswers.get(i);
             int selectedIndex = i < selectedAnswersByQuestion.size() ? selectedAnswersByQuestion.get(i) : -1;
-            QuizAnswer selected = selectedIndex >= 0 && selectedIndex < answers.size() ? answers.get(selectedIndex) : null;
-            QuizAnswer correct = answers.stream().filter(QuizAnswer::isCorrect).findFirst().orElse(null);
-            boolean ok = selected != null && selected.isCorrect();
+            ReponseQuiz selected = selectedIndex >= 0 && selectedIndex < answers.size() ? answers.get(selectedIndex) : null;
+            ReponseQuiz correcte = answers.stream().filter(ReponseQuiz::isCorrecte).findFirst().orElse(null);
+            boolean ok = selected != null && selected.isCorrecte();
             if (ok) {
                 correctCount++;
             } else {
                 errorCount++;
             }
 
-            Label question = new Label((i + 1) + ". " + currentQuestions.get(i).getQuestionText());
+            Label question = new Label((i + 1) + ". " + currentQuestions.get(i).getTexteQuestion());
             question.getStyleClass().add("card-title");
             question.setWrapText(true);
             Label detail = new Label(
                 (ok ? "Bonne reponse donnee : " : "Erreur : ")
-                    + (selected == null ? "aucune reponse" : selected.getAnswerText())
+                    + (selected == null ? "aucune reponse" : selected.getTexteReponse())
                     + " | Reponse correcte : "
-                    + (correct == null ? "non renseignee" : correct.getAnswerText())
+                    + (correcte == null ? "non renseignee" : correcte.getTexteReponse())
             );
             detail.getStyleClass().add(ok ? "green-text" : "pending-text");
             detail.setWrapText(true);
@@ -356,19 +356,19 @@ public class EnfantJeuxController {
      */
     private void playGameAt(int index) {
         if (index >= games.size()) return;
-        MiniGame game = games.get(index);
-        if (game.isPremium() && !currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Jeu reserve au premium.", "Ce mini-jeu n'est pas accessible en standard.");
+        MiniJeu game = games.get(index);
+        if (game.isPremium() && !utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Jeu reserve au premium.", "Ce mini-jeu n'est pas accessible en standard.");
             return;
         }
         try {
-            EtatApplication.context().getMiniGameService().requirePlayableGame(currentUser, game.getId());
+            EtatApplication.context().getMiniGameService().requirePlayableGame(utilisateurCourant, game.getId());
             EtatApplication.setSelectedMiniGameId(game.getId());
-            RouteurScene.goTo(MiniGameService.MEMOIRE_ECO_TITLE.equalsIgnoreCase(game.getTitle())
-                ? "mini_game_memoire.fxml"
-                : "mini_game_calcul.fxml");
+            RouteurScene.goTo(ServiceMiniJeu.MEMOIRE_ECO_TITLE.equalsIgnoreCase(game.getTitre())
+                ? "mini_jeu_memoire.fxml"
+                : "mini_jeu_calcul.fxml");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());
         }
     }
 }

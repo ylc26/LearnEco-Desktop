@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.example.learnecofx.JeuxPrincipalController"
+            fx:controller="com.example.learnecofx.PrincipalJeuxController"
             prefWidth="1200.0" prefHeight="780.0"
             styleClass="root-container">
 
@@ -37,7 +37,7 @@
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
-            <Button text="Deconnexion" onAction="#logout" styleClass="logout-btn"/>
+            <Button text="Deconnexion" onAction="#deconnecter" styleClass="logout-btn"/>
         </VBox>
     </left>
 

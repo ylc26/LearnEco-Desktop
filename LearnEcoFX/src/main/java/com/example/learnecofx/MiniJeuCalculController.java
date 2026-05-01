@@ -1,10 +1,10 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.MiniGame;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.service.MiniGameService;
-import com.learneco.app.util.AlertUtil;
+import com.learneco.app.model.MiniJeu;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.service.ServiceMiniJeu;
+import com.learneco.app.util.UtilitaireAlerte;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Controleur du mini-jeu "Calcul eco express".
  * Toute la partie visuelle reste ici, tandis que l'attribution des points
- * et l'enregistrement de la partie passent par MiniGameService.
+ * et l'enregistrement de la partie passent par ServiceMiniJeu.
  */
 public class MiniJeuCalculController {
 
@@ -48,8 +48,8 @@ public class MiniJeuCalculController {
     @FXML private VBox playBox;
     @FXML private VBox resultBox;
 
-    private User currentUser;
-    private MiniGame currentGame;
+    private Utilisateur utilisateurCourant;
+    private MiniJeu currentGame;
     private int currentRoundIndex;
     private int correctAnswers;
     private boolean currentRoundAnswered;
@@ -61,9 +61,9 @@ public class MiniJeuCalculController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            if (currentUser.getRole() != UserRole.CHILD) {
-                RouteurScene.goTo("jeux_mini.fxml");
+            utilisateurCourant = EtatApplication.requireUser();
+            if (utilisateurCourant.getRole() != RoleUtilisateur.CHILD) {
+                RouteurScene.goTo("mini_jeux.fxml");
                 return;
             }
             Long selectedGameId = EtatApplication.getSelectedMiniGameId();
@@ -72,12 +72,12 @@ public class MiniJeuCalculController {
                 return;
             }
 
-            currentGame = EtatApplication.context().getMiniGameService().requirePlayableGame(currentUser, selectedGameId);
-            titleLabel.setText(currentGame.getTitle());
+            currentGame = EtatApplication.context().getMiniGameService().requirePlayableGame(utilisateurCourant, selectedGameId);
+            titleLabel.setText(currentGame.getTitre());
             subtitleLabel.setText(currentGame.getDescription());
             startGame();
         } catch (Exception exception) {
-            AlertUtil.showWarning("Mini-jeu indisponible", "Impossible de lancer le mini-jeu.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Mini-jeu indisponible", "Impossible de lancer le mini-jeu.", exception.getMessage());
             RouteurScene.goTo("enfant_jeux.fxml");
         }
     }
@@ -92,9 +92,9 @@ public class MiniJeuCalculController {
             return;
         }
         String rawAnswer = answerField.getText() == null ? "" : answerField.getText().trim();
-        int value;
+        int valeur;
         try {
-            value = Integer.parseInt(rawAnswer);
+            valeur = Integer.parseInt(rawAnswer);
         } catch (NumberFormatException exception) {
             feedbackLabel.setText("Entre un nombre pour valider.");
             return;
@@ -106,7 +106,7 @@ public class MiniJeuCalculController {
         validateButton.setDisable(true);
         nextButton.setDisable(false);
 
-        if (value == round.expectedAnswer()) {
+        if (valeur == round.expectedAnswer()) {
             correctAnswers++;
             feedbackLabel.setText("Bonne reponse !");
         } else {
@@ -138,27 +138,27 @@ public class MiniJeuCalculController {
      */
     @FXML
     private void finishGame() {
-        boolean won = correctAnswers >= WIN_THRESHOLD;
+        boolean gagne = correctAnswers >= WIN_THRESHOLD;
         try {
-            MiniGameService.CompletionResult result = EtatApplication.context().getMiniGameService().completeGame(
-                currentUser,
+            ServiceMiniJeu.CompletionResult result = EtatApplication.context().getMiniGameService().completeGame(
+                utilisateurCourant,
                 currentGame.getId(),
                 correctAnswers,
                 ROUNDS.size(),
-                won
+                gagne
             );
             playBox.setVisible(false);
             playBox.setManaged(false);
             resultBox.setVisible(true);
             resultBox.setManaged(true);
             resultLabel.setText(
-                (result.won() ? "Gagne !" : "Perdu pour cette fois.")
-                    + " Score : " + result.score() + "/" + result.maxScore()
-                    + " | Points gagnes : " + result.pointsAwarded()
+                (result.gagne() ? "Gagne !" : "Perdu pour cette fois.")
+                    + " Score : " + result.score() + "/" + result.scoreMax()
+                    + " | Points gagnes : " + result.pointsAttribues()
             );
             EtatApplication.setSelectedMiniGameId(null);
         } catch (Exception exception) {
-            AlertUtil.showWarning("Enregistrement impossible", "La partie n'a pas pu etre sauvegardee.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Enregistrement impossible", "La partie n'a pas pu etre sauvegardee.", exception.getMessage());
         }
     }
 

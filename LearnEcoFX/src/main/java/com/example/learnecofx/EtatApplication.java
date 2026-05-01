@@ -1,14 +1,14 @@
 package com.example.learnecofx;
 
-import com.learneco.app.AppContext;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.ContexteApplication;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
 
 import java.util.Optional;
 
 /**
  * Classe centrale qui représente l'état global de l'application.
- * Elle garde une référence vers le contexte backend (AppContext) et la session.
+ * Elle garde une référence vers le contexte backend (ContexteApplication) et la session.
  *
  * Tout est static ici : on veut un état unique partagé entre tous les controllers.
  * C'est un peu comme un Singleton mais en plus simple.
@@ -16,11 +16,11 @@ import java.util.Optional;
 public final class EtatApplication {
 
     // On initialise le contexte une seule fois au démarrage (connexion BDD, création des services...)
-    private static final AppContext APP_CONTEXT = AppContext.bootstrap();
+    private static final ContexteApplication APP_CONTEXT = ContexteApplication.bootstrap();
     // Indique qu'un compte créé doit payer avant d'accéder au reste de l'application.
-    private static boolean paymentMandatory;
+    private static boolean paiementObligatoire;
     // Mémorise temporairement le mini-jeu choisi avant de charger son écran dédié.
-    private static Long selectedMiniGameId;
+    private static Long idMiniJeuSelectionne;
 
     // Pas d'instanciation : cette classe est utilisée comme un "namespace" static
     private EtatApplication() {
@@ -29,14 +29,14 @@ public final class EtatApplication {
     /**
      * Donne accès à tous les services de l'application (authService, missionService, etc.)
      */
-    public static AppContext context() {
+    public static ContexteApplication context() {
         return APP_CONTEXT;
     }
 
     /**
      * Retourne l'utilisateur actuellement connecté, ou Optional.empty() si personne.
      */
-    public static Optional<User> currentUser() {
+    public static Optional<Utilisateur> utilisateurCourant() {
         return APP_CONTEXT.getSessionManager().getCurrentUser();
     }
 
@@ -44,44 +44,44 @@ public final class EtatApplication {
      * Retourne l'utilisateur connecté ou lance une exception si personne n'est connecté.
      * Utile dans les controllers où on est sûr qu'un user est connecté.
      */
-    public static User requireUser() {
-        return currentUser().orElseThrow(() -> new IllegalStateException("Aucun utilisateur connecte."));
+    public static Utilisateur requireUser() {
+        return utilisateurCourant().orElseThrow(() -> new IllegalStateException("Aucun utilisateur connecte."));
     }
 
     // Vérifie rapidement si quelqu'un est connecté
-    public static boolean isAuthenticated() {
-        return APP_CONTEXT.getSessionManager().isAuthenticated();
+    public static boolean isAuthentifie() {
+        return APP_CONTEXT.getSessionManager().isAuthentifie();
     }
 
     // Déconnecte l'utilisateur courant (vide la session)
-    public static void logout() {
+    public static void deconnecter() {
         // Nettoie les états transitoires de navigation et de paiement.
-        paymentMandatory = false;
-        selectedMiniGameId = null;
+        paiementObligatoire = false;
+        idMiniJeuSelectionne = null;
         APP_CONTEXT.getSessionManager().clear();
     }
 
     public static void requirePaymentBeforeAccess() {
         // Utilisé par les flux parent premium et enseignant.
-        paymentMandatory = true;
+        paiementObligatoire = true;
     }
 
     public static void clearPaymentRequirement() {
         // Appelé après paiement accepté.
-        paymentMandatory = false;
+        paiementObligatoire = false;
     }
 
     public static boolean isPaymentMandatory() {
-        return paymentMandatory;
+        return paiementObligatoire;
     }
 
-    public static void setSelectedMiniGameId(Long miniGameId) {
+    public static void setSelectedMiniGameId(Long idMiniJeu) {
         // Permet au contrôleur du mini-jeu de savoir quel jeu lancer.
-        selectedMiniGameId = miniGameId;
+        idMiniJeuSelectionne = idMiniJeu;
     }
 
     public static Long getSelectedMiniGameId() {
-        return selectedMiniGameId;
+        return idMiniJeuSelectionne;
     }
 
     // Ferme proprement la BDD quand l'application se termine
@@ -95,16 +95,16 @@ public final class EtatApplication {
      */
     public static void goToHomeForCurrentUser() {
         // Si personne n'est connecté, on renvoie vers la page de connexion
-        if (!isAuthenticated()) {
+        if (!isAuthentifie()) {
             RouteurScene.goTo("connexion.fxml");
             return;
         }
-        User user = requireUser();
+        Utilisateur utilisateur = requireUser();
         // Routing selon le rôle de l'utilisateur
-        if (user.getRole() == UserRole.CHILD) {
-            RouteurScene.goTo("enfant_dashboard.fxml");
+        if (utilisateur.getRole() == RoleUtilisateur.CHILD) {
+            RouteurScene.goTo("tableau_bord_enfant.fxml");
         } else {
-            RouteurScene.goTo("parent_dashboard.fxml");
+            RouteurScene.goTo("tableau_bord_parent.fxml");
         }
     }
 }

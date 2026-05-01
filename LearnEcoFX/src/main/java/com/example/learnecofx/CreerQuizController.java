@@ -1,9 +1,9 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.fxml.FXML;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextArea;
@@ -30,7 +30,7 @@ public class CreerQuizController {
     // Conteneur vertical où on ajoute les formulaires de questions dynamiquement
     @FXML private VBox questionFormsContainer;
 
-    private User currentUser;
+    private Utilisateur utilisateurCourant;
 
     // Liste des formulaires de questions ajoutés par l'utilisateur
     private final List<QuestionForm> questionForms = new ArrayList<>();
@@ -42,10 +42,10 @@ public class CreerQuizController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
-            addQuestion(); // on commence avec une question vide
+            utilisateurCourant = EtatApplication.requireUser();
+            ajouterQuestion(); // on commence avec une question vide
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
@@ -55,10 +55,10 @@ public class CreerQuizController {
      * en bas de la liste. Le numéro de question est calculé à partir de la taille actuelle.
      */
     @FXML
-    private void addQuestion() {
+    private void ajouterQuestion() {
         QuestionForm form = new QuestionForm(questionForms.size() + 1);
         questionForms.add(form);
-        questionFormsContainer.getChildren().add(form.root);
+        questionFormsContainer.getChildren().add(form.racine);
     }
 
     /**
@@ -69,12 +69,12 @@ public class CreerQuizController {
     @FXML
     private void createQuiz() {
         // Vérifications de sécurité : seul un adulte premium peut créer un quiz
-        if (currentUser.getRole() == UserRole.CHILD) {
-            AlertUtil.showWarning("Action reservee", "Creation non autorisee.", "Seul un adulte peut creer un quiz.");
+        if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
+            UtilitaireAlerte.showWarning("Action reservee", "Creation non autorisee.", "Seul un adulte peut creer un quiz.");
             return;
         }
-        if (!currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Creation reservee au premium.", "Activez premium pour creer un quiz personnalise.");
+        if (!utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Creation reservee au premium.", "Activez premium pour creer un quiz personnalise.");
             return;
         }
         try {
@@ -94,31 +94,31 @@ public class CreerQuizController {
                 throw new IllegalArgumentException("Ajoutez au moins une question complete.");
             }
 
-            String title = "Quiz personnalise - " + currentUser.getUsername();
+            String titre = "Quiz personnalise - " + utilisateurCourant.getNomUtilisateur();
             String description = "Quiz cree depuis l'interface front-javafx";
 
-            EtatApplication.context().getQuizService().createFullCustomQuiz(
-                currentUser,
-                title,
+            EtatApplication.context().getQuizService().creerQuizPersonnaliseComplet(
+                utilisateurCourant,
+                titre,
                 description,
                 true, // le quiz est premium
                 raw.toString()
             );
-            DialogUtil.showInfo("Quiz cree", "Creation reussie", "Le quiz personnalise est maintenant disponible.");
+            UtilitaireDialogue.showInfo("Quiz cree", "Creation reussie", "Le quiz personnalise est maintenant disponible.");
             RouteurScene.goTo("jeux_quiz.fxml");
         } catch (Exception exception) {
-            AlertUtil.showWarning("Creation impossible", "Le quiz ne peut pas etre cree.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Creation impossible", "Le quiz ne peut pas etre cree.", exception.getMessage());
         }
     }
 
-    @FXML private void cancel() { RouteurScene.goTo("jeux_quiz.fxml"); }
+    @FXML private void annuler() { RouteurScene.goTo("jeux_quiz.fxml"); }
 
     // Vérifie qu'une valeur n'est pas vide, sinon lance une exception explicite
-    private String required(String value) {
-        if (value == null || value.trim().isEmpty()) {
+    private String required(String valeur) {
+        if (valeur == null || valeur.trim().isEmpty()) {
             throw new IllegalArgumentException("Veuillez remplir tous les champs d'une question complete.");
         }
-        return value.trim();
+        return valeur.trim();
     }
 
     /**
@@ -133,7 +133,7 @@ public class CreerQuizController {
     private final class QuestionForm {
 
         // Le conteneur graphique de ce formulaire (ajouté dans questionFormsContainer)
-        private final VBox root;
+        private final VBox racine;
 
         // Zone de texte pour saisir la question
         private final TextArea questionArea;
@@ -150,11 +150,11 @@ public class CreerQuizController {
          * @param number le numéro de la question (affiché dans le titre)
          */
         private QuestionForm(int number) {
-            root = new VBox(10);
-            root.getStyleClass().add("big-card");
+            racine = new VBox(10);
+            racine.getStyleClass().add("big-card");
 
-            javafx.scene.control.Label title = new javafx.scene.control.Label("Question " + number);
-            title.getStyleClass().add("section-title");
+            javafx.scene.control.Label titre = new javafx.scene.control.Label("Question " + number);
+            titre.getStyleClass().add("section-title");
 
             questionArea = new TextArea();
             questionArea.setPromptText("Ecrivez votre question ici...");
@@ -163,7 +163,7 @@ public class CreerQuizController {
 
             // Un seul RadioButton peut être sélectionné à la fois dans le groupe
             ToggleGroup correctGroup = new ToggleGroup();
-            root.getChildren().addAll(title, questionArea);
+            racine.getChildren().addAll(titre, questionArea);
 
             // On crée 4 lignes : champ texte réponse + radio "Bonne réponse"
             for (int i = 1; i <= 4; i++) {
@@ -179,7 +179,7 @@ public class CreerQuizController {
 
                 HBox row = new HBox(10, answerField, correctButton);
                 HBox.setHgrow(answerField, javafx.scene.layout.Priority.ALWAYS);
-                root.getChildren().add(row);
+                racine.getChildren().add(row);
             }
         }
 

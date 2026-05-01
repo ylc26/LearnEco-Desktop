@@ -18,13 +18,13 @@
    <!-- Champ identifiant utilisé par tous les rôles -->
    <VBox spacing="5" maxWidth="400">
       <Label text="Nom d'utilisateur" />
-      <TextField fx:id="usernameField" promptText="Entrez votre nom" />
+      <TextField fx:id="champNomUtilisateur" promptText="Entrez votre nom" />
    </VBox>
 
    <!-- Champ mot de passe vérifié par le service d'authentification -->
    <VBox spacing="5" maxWidth="400">
       <Label text="Mot de passe" />
-      <PasswordField fx:id="passwordField" promptText="********" />
+      <PasswordField fx:id="champMotDePasse" promptText="********" />
    </VBox>
 
    <!-- Choix rôle -->
@@ -32,21 +32,21 @@
    <Label text="Je suis un(e)" />
 
    <HBox spacing="10" alignment="CENTER">
-      <ToggleButton fx:id="parentBtn" text="Parent" />
-      <ToggleButton fx:id="enseignantBtn" text="Enseignant" />
-      <ToggleButton fx:id="enfantBtn" text="Enfant" />
+      <ToggleButton fx:id="boutonParent" text="Parent" />
+      <ToggleButton fx:id="boutonEnseignant" text="Enseignant" />
+      <ToggleButton fx:id="boutonEnfant" text="Enfant" />
    </HBox>
 
    <!-- Connexion au compte existant -->
    <Button text="Se connecter"
-           onAction="#onLogin"
+           onAction="#connecter"
            style="-fx-background-color: #12c94b; -fx-text-fill: white; -fx-font-size: 16px; -fx-padding: 10 20 10 20;" />
 
    <!-- Création compte -->
    <Button text="Créer compte Parent"
-           onAction="#onCreateParent" />
+           onAction="#creerParent" />
 
    <Button text="Créer compte Enseignant"
-           onAction="#onCreateTeacher" />
+           onAction="#creerEnseignant" />
 
 </VBox>

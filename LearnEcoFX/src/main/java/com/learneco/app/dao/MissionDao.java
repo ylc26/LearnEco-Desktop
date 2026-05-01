@@ -9,9 +9,9 @@ import java.util.Optional;
  * Accès aux missions écologiques, communes ou personnalisées.
  */
 public interface MissionDao {
-    Optional<Mission> findById(long id);
+    Optional<Mission> trouverParId(long id);
 
     List<Mission> findActiveForPremium(boolean premium);
 
-    long createCustomMission(Mission mission);
+    long creerMissionPersonnalisee(Mission mission);
 }

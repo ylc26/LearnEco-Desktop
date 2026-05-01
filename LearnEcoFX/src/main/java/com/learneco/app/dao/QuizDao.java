@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface QuizDao {
-    Optional<Quiz> findById(long id);
+    Optional<Quiz> trouverParId(long id);
 
     /**
      * Ancienne méthode conservée pour compatibilité.
@@ -22,13 +22,13 @@ public interface QuizDao {
      * @param premium       vrai si l'utilisateur possède un compte premium.
      * @param creatorUserId identifiant adulte dont les quiz personnalisés sont visibles.
      */
-    List<Quiz> findAvailableForUser(boolean premium, Long creatorUserId);
+    List<Quiz> trouverDisponiblesPourUtilisateur(boolean premium, Long creatorUserId);
 
-    long createCustomQuiz(Quiz quiz);
+    long creerQuizPersonnalise(Quiz quiz);
 
     /**
      * Supprime un quiz par identifiant.
      * Les questions et réponses sont supprimées par cascade en base.
      */
-    void deleteById(long quizId);
+    void supprimerParId(long idQuiz);
 }

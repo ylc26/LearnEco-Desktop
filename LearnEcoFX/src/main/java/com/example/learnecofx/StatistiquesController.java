@@ -1,13 +1,13 @@
 package com.example.learnecofx;
 
-import com.learneco.app.model.ActivityEvent;
-import com.learneco.app.model.ChildProfile;
-import com.learneco.app.model.StatisticsOverview;
-import com.learneco.app.model.StatisticsSnapshot;
-import com.learneco.app.model.User;
-import com.learneco.app.model.enums.UserRole;
-import com.learneco.app.util.AlertUtil;
-import com.learneco.app.util.DialogUtil;
+import com.learneco.app.model.EvenementActivite;
+import com.learneco.app.model.ProfilEnfant;
+import com.learneco.app.model.VueEnsembleStatistiques;
+import com.learneco.app.model.InstantaneStatistiques;
+import com.learneco.app.model.Utilisateur;
+import com.learneco.app.model.enums.RoleUtilisateur;
+import com.learneco.app.util.UtilitaireAlerte;
+import com.learneco.app.util.UtilitaireDialogue;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -32,7 +32,7 @@ import java.util.List;
 public class StatistiquesController {
 
     // Sélecteur d'enfant en haut de la page
-    @FXML private ComboBox<ChildProfile> childFilterCombo;
+    @FXML private ComboBox<ProfilEnfant> childFilterCombo;
 
     // Labels affichant les chiffres clés de l'enfant
     @FXML private Label scoreLabel;
@@ -52,8 +52,8 @@ public class StatistiquesController {
     @FXML private VBox activityChartCard;
     @FXML private VBox historyCard;
 
-    private User currentUser;
-    private List<ChildProfile> children = List.of();
+    private Utilisateur utilisateurCourant;
+    private List<ProfilEnfant> children = List.of();
 
     /**
      * Appelé automatiquement par JavaFX après le chargement du FXML.
@@ -62,10 +62,10 @@ public class StatistiquesController {
     @FXML
     public void initialize() {
         try {
-            currentUser = EtatApplication.requireUser();
+            utilisateurCourant = EtatApplication.requireUser();
 
             // Les enfants ont leur propre vue statistiques
-            if (currentUser.getRole() == UserRole.CHILD) {
+            if (utilisateurCourant.getRole() == RoleUtilisateur.CHILD) {
                 RouteurScene.goTo("enfant_statistiques.fxml");
                 return;
             }
@@ -73,16 +73,16 @@ public class StatistiquesController {
             // Configuration du ComboBox pour afficher le nom au lieu de l'objet Java
             childFilterCombo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
                 @Override
-                protected void updateItem(ChildProfile item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getDisplayName());
+                protected void updateItem(ProfilEnfant element, boolean empty) {
+                    super.updateItem(element, empty);
+                    setText(empty || element == null ? null : element.getNomAffiche());
                 }
             });
             childFilterCombo.setButtonCell(new javafx.scene.control.ListCell<>() {
                 @Override
-                protected void updateItem(ChildProfile item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getDisplayName());
+                protected void updateItem(ProfilEnfant element, boolean empty) {
+                    super.updateItem(element, empty);
+                    setText(empty || element == null ? null : element.getNomAffiche());
                 }
             });
 
@@ -94,13 +94,13 @@ public class StatistiquesController {
 
             loadChildren();
         } catch (Exception exception) {
-            EtatApplication.logout();
+            EtatApplication.deconnecter();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
     // Navigation du menu parent
-    @FXML private void goAccueil()      { RouteurScene.goTo("parent_dashboard.fxml"); }
+    @FXML private void goAccueil()      { RouteurScene.goTo("tableau_bord_parent.fxml"); }
     @FXML private void goMissions()     { RouteurScene.goTo("missions.fxml"); }
     @FXML private void goJeux()         { RouteurScene.goTo("jeux_quiz.fxml"); }
     @FXML private void goClassement()   { RouteurScene.goTo("classement.fxml"); }
@@ -112,23 +112,23 @@ public class StatistiquesController {
      */
     @FXML
     private void exportCSV() {
-        if (!currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Export indisponible.", "L'export est reserve aux comptes premium.");
+        if (!utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Export indisponible.", "L'export est reserve aux comptes premium.");
             return;
         }
-        ChildProfile child = childFilterCombo.getValue();
+        ProfilEnfant child = childFilterCombo.getValue();
         if (child == null) {
-            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
+            UtilitaireAlerte.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
             return;
         }
         try {
-            List<StatisticsSnapshot> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
+            List<InstantaneStatistiques> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
             // Le nom de fichier contient l'id de l'enfant et un timestamp pour éviter les doublons
             Path output = Path.of("exports", "stats-" + child.getId() + "-" + timestampForFile() + ".csv");
             EtatApplication.context().getCsvExportService().exportStatistics(output, history);
-            DialogUtil.showInfo("Export CSV termine", "Fichier genere", output.toAbsolutePath().toString());
+            UtilitaireDialogue.showInfo("Export CSV termine", "Fichier genere", output.toAbsolutePath().toString());
         } catch (Exception exception) {
-            AlertUtil.showWarning("Export impossible", "Le CSV n'a pas pu etre genere.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Export impossible", "Le CSV n'a pas pu etre genere.", exception.getMessage());
         }
     }
 
@@ -138,28 +138,28 @@ public class StatistiquesController {
      */
     @FXML
     private void exportPDF() {
-        if (!currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Export indisponible.", "L'export est reserve aux comptes premium.");
+        if (!utilisateurCourant.isPremium()) {
+            UtilitaireAlerte.showWarning("Premium requis", "Export indisponible.", "L'export est reserve aux comptes premium.");
             return;
         }
-        ChildProfile child = childFilterCombo.getValue();
+        ProfilEnfant child = childFilterCombo.getValue();
         if (child == null) {
-            AlertUtil.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
+            UtilitaireAlerte.showWarning("Selection requise", "Selectionnez un enfant.", "Aucun enfant selectionne.");
             return;
         }
         try {
-            List<StatisticsSnapshot> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
+            List<InstantaneStatistiques> history = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
             Path output = Path.of("exports", "stats-" + child.getId() + "-" + timestampForFile() + ".pdf");
             EtatApplication.context().getPdfExportService().exportStatistics(output, "Rapport statistiques LearnEco+", history);
-            DialogUtil.showInfo("Export PDF termine", "Fichier genere", output.toAbsolutePath().toString());
+            UtilitaireDialogue.showInfo("Export PDF termine", "Fichier genere", output.toAbsolutePath().toString());
         } catch (Exception exception) {
-            AlertUtil.showWarning("Export impossible", "Le PDF n'a pas pu etre genere.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Export impossible", "Le PDF n'a pas pu etre genere.", exception.getMessage());
         }
     }
 
     @FXML
-    private void logout() {
-        EtatApplication.logout();
+    private void deconnecter() {
+        EtatApplication.deconnecter();
         RouteurScene.goTo("connexion.fxml");
     }
 
@@ -168,7 +168,7 @@ public class StatistiquesController {
      * le dernier enfant consulté (mémorisé dans la session).
      */
     private void loadChildren() {
-        children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
+        children = EtatApplication.context().getChildProfileService().listerParAdulte(utilisateurCourant);
         childFilterCombo.getItems().setAll(children);
 
         if (children.isEmpty()) {
@@ -181,7 +181,7 @@ public class StatistiquesController {
 
         childFilterCombo.setDisable(false);
         Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
-        ChildProfile selected = children.stream()
+        ProfilEnfant selected = children.stream()
             .filter(c -> selectedId != null && c.getId() == selectedId)
             .findFirst()
             .orElse(children.get(0));
@@ -194,7 +194,7 @@ public class StatistiquesController {
      * Recharge toutes les statistiques pour l'enfant donné.
      * Remplit les labels de score/niveau/missions/quiz/jeux et le PieChart si premium.
      */
-    private void refreshForChild(ChildProfile child) {
+    private void refreshForChild(ProfilEnfant child) {
         if (child == null) {
             clear();
             return;
@@ -203,23 +203,23 @@ public class StatistiquesController {
         EtatApplication.context().getSessionManager().setSelectedChildId(child.getId());
         try {
             // Vue d'ensemble : score, niveau, missions validées, quizzes joués, badges
-            StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(child.getId());
+            VueEnsembleStatistiques overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(child.getId());
 
             // Pour les mini-jeux joués, on prend la valeur du snapshot le plus récent
             long miniGames = EtatApplication.context().getStatisticsService().miniGamesPlayedForChild(child.getId());
 
-            scoreLabel.setText(String.valueOf(overview.getTotalScore()));
-            niveauLabel.setText(String.valueOf(overview.getLevel()));
-            missionsCountLabel.setText(String.valueOf(overview.getMissionsValidated()));
-            quizCountLabel.setText(String.valueOf(overview.getQuizzesPlayed()));
+            scoreLabel.setText(String.valueOf(overview.getScoreTotal()));
+            niveauLabel.setText(String.valueOf(overview.getNiveau()));
+            missionsCountLabel.setText(String.valueOf(overview.getMissionsValidees()));
+            quizCountLabel.setText(String.valueOf(overview.getQuizJoues()));
             jeuxCountLabel.setText(String.valueOf(miniGames));
-            badgesCountLabel.setText(overview.getBadgesCount() + " badges");
+            badgesCountLabel.setText(overview.getNombreBadges() + " badges");
 
             // Le PieChart n'est visible que pour les comptes premium
-            if (currentUser.isPremium()) {
+            if (utilisateurCourant.isPremium()) {
                 activityChart.setData(FXCollections.observableArrayList(
-                    new PieChart.Data("Missions", overview.getMissionsValidated()),
-                    new PieChart.Data("Quiz", overview.getQuizzesPlayed()),
+                    new PieChart.Data("Missions", overview.getMissionsValidees()),
+                    new PieChart.Data("Quiz", overview.getQuizJoues()),
                     new PieChart.Data("Mini-jeux", miniGames)
                 ));
             }
@@ -227,7 +227,7 @@ public class StatistiquesController {
             refreshHistory(child.getId());
         } catch (Exception exception) {
             clear();
-            AlertUtil.showWarning("Chargement impossible", "Impossible de charger les statistiques.", exception.getMessage());
+            UtilitaireAlerte.showWarning("Chargement impossible", "Impossible de charger les statistiques.", exception.getMessage());
         }
     }
 
@@ -238,15 +238,15 @@ public class StatistiquesController {
     private void refreshHistory(long childId) {
         historyContainer.getChildren().clear();
         try {
-            if (!currentUser.isPremium()) {
+            if (!utilisateurCourant.isPremium()) {
                 return; // les non-premium n'ont pas accès à l'historique
             }
-            List<ActivityEvent> events = EtatApplication.context().getStatisticsService().activityHistoryForChild(childId);
+            List<EvenementActivite> events = EtatApplication.context().getStatisticsService().activityHistoryForChild(childId);
             if (events.isEmpty()) {
                 historyContainer.getChildren().add(historyRow("Aucune activite", "Pas d'evenement enregistre pour le moment.", "0"));
                 return;
             }
-            for (ActivityEvent event : events) {
+            for (EvenementActivite event : events) {
                 historyContainer.getChildren().add(historyRow(
                     event.getFormattedDate(),
                     event.getFormattedType() + " - " + event.getDescription(),
@@ -303,7 +303,7 @@ public class StatistiquesController {
 
     // Cache les sections graphique et historique si l'utilisateur n'est pas premium
     private void configurePremiumSections() {
-        boolean premium = currentUser.isPremium();
+        boolean premium = utilisateurCourant.isPremium();
         activityChartCard.setVisible(premium);
         activityChartCard.setManaged(premium);
         historyCard.setVisible(premium);
