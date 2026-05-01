@@ -1,4 +1,4 @@
-﻿package com.example.learnecofx;
+package com.example.learnecofx;
 
 import java.util.List;
 
@@ -18,75 +18,37 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.VBox;
 
+/**
+ * Controller de la page jeux pour les enfants.
+ * Contient deux sections :
+ *   1. Mini-jeux (tri des déchets, économie d'eau, énergie) — certains nécessitent le premium
+ *   2. Quiz interactif avec progression et score en temps réel
+ */
 public class EnfantJeuxController {
-    @FXML
-    private VBox gameCard1;
-    @FXML
-    private VBox gameCard2;
-    @FXML
-    private VBox gameCard3;
-    @FXML
-    private Label game1Title;
-    @FXML
-    private Label game2Title;
-    @FXML
-    private Label game3Title;
-    @FXML
-    private Label game1Description;
-    @FXML
-    private Label game2Description;
-    @FXML
-    private Label game3Description;
-    @FXML
-    private Label game1Points;
-    @FXML
-    private Label game2Points;
-    @FXML
-    private Label game3Points;
-    @FXML
-    private Label game1PremiumLabel;
-    @FXML
-    private Label game2PremiumLabel;
-    @FXML
-    private Label game3PremiumLabel;
-    @FXML
-    private Button game1PlayButton;
-    @FXML
-    private Button game2PlayButton;
-    @FXML
-    private Button game3PlayButton;
-    @FXML
-    private Label game1UpgradeLabel;
-    @FXML
-    private Label game2UpgradeLabel;
-    @FXML
-    private Label game3UpgradeLabel;
 
-    @FXML
-    private ComboBox<Quiz> quizSelector;
-    @FXML
-    private Label quizScoreLabel;
-    @FXML
-    private Label quizProgressLabel;
-    @FXML
-    private ProgressBar quizProgressBar;
-    @FXML
-    private Label quizQuestionLabel;
-    @FXML
-    private Button quizAnswer1Btn;
-    @FXML
-    private Button quizAnswer2Btn;
-    @FXML
-    private Button quizAnswer3Btn;
-    @FXML
-    private Button quizAnswer4Btn;
-    @FXML
-    private Button startQuizBtn;
-    @FXML
-    private VBox quizAnswersBox;
+    // Cartes des 3 mini-jeux (chaque carte = une VBox avec titre, description, points, bouton)
+    @FXML private VBox gameCard1, gameCard2, gameCard3;
+    @FXML private Label game1Title, game2Title, game3Title;
+    @FXML private Label game1Description, game2Description, game3Description;
+    @FXML private Label game1Points, game2Points, game3Points;
+    @FXML private Label game1PremiumLabel, game2PremiumLabel, game3PremiumLabel;
+    @FXML private Button game1PlayButton, game2PlayButton, game3PlayButton;
+    @FXML private Label game1UpgradeLabel, game2UpgradeLabel, game3UpgradeLabel;
+
+    // Section quiz : sélecteur, barre de progression, question et boutons réponse
+    @FXML private ComboBox<Quiz> quizSelector;
+    @FXML private Label quizScoreLabel;
+    @FXML private Label quizProgressLabel;
+    @FXML private ProgressBar quizProgressBar;
+    @FXML private Label quizQuestionLabel;
+    @FXML private Button quizAnswer1Btn, quizAnswer2Btn, quizAnswer3Btn, quizAnswer4Btn;
+    @FXML private Button startQuizBtn;
+    @FXML private VBox quizAnswersBox;
 
     private User currentUser;
     private List<MiniGame> games = List.of();
+
+    // Données du quiz en cours
     private List<QuizQuestion> currentQuestions = List.of();
     private List<List<QuizAnswer>> currentAnswers = List.of();
     private int currentQuestionIndex = 0;
@@ -101,62 +63,47 @@ public class EnfantJeuxController {
                 RouteurScene.goTo("jeux_mini.fxml");
                 return;
             }
+
+            // Chargement des mini-jeux depuis la BDD et binding sur les 3 cartes
             games = EtatApplication.context().getMiniGameService().listAvailableGames(currentUser);
             bindGame(0, gameCard1, game1Title, game1Description, game1Points);
             bindGame(1, gameCard2, game2Title, game2Description, game2Points);
             bindGame(2, gameCard3, game3Title, game3Description, game3Points);
+
             loadQuizzes();
+
+            // Au démarrage, on cache la zone de réponses tant qu'un quiz n'est pas lancé
             quizAnswersBox.setVisible(false);
             quizAnswersBox.setManaged(false);
             quizQuestionLabel.setVisible(false);
             quizQuestionLabel.setManaged(false);
+
         } catch (Exception exception) {
             EtatApplication.logout();
             RouteurScene.goTo("connexion.fxml");
         }
     }
 
-    @FXML
-    private void goAccueil() {
-        RouteurScene.goTo("enfant_dashboard.fxml");
-    }
+    // Navigation du menu enfant
+    @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
+    @FXML private void goMissions()   { RouteurScene.goTo("enfant_missions.fxml"); }
+    @FXML private void goStats()      { RouteurScene.goTo("enfant_statistiques.fxml"); }
+    @FXML private void goClassement() { RouteurScene.goTo("enfant_classement.fxml"); }
 
-    @FXML
-    private void goMissions() {
-        RouteurScene.goTo("enfant_missions.fxml");
-    }
+    // Boutons pour lancer les 3 mini-jeux
+    @FXML private void playTri()     { playGameAt(0); }
+    @FXML private void playEau()     { playGameAt(1); }
+    @FXML private void playEnergie() { playGameAt(2); }
 
-    @FXML
-    private void goStats() {
-        RouteurScene.goTo("enfant_statistiques.fxml");
-    }
-
-    @FXML
-    private void goClassement() {
-        RouteurScene.goTo("enfant_classement.fxml");
-    }
-
-    @FXML
-    private void playTri() {
-        playGameAt(0);
-    }
-
-    @FXML
-    private void playEau() {
-        playGameAt(1);
-    }
-
-    @FXML
-    private void playEnergie() {
-        playGameAt(2);
-    }
-
-    @FXML
-    private void logout() {
+    @FXML private void logout() {
         EtatApplication.logout();
         RouteurScene.goTo("connexion.fxml");
     }
 
+    /**
+     * Remplit une carte mini-jeu avec les données d'un jeu.
+     * Gère aussi l'affichage du badge "Premium" et le blocage du bouton si nécessaire.
+     */
     private void bindGame(int index, VBox card, Label title, Label description, Label points) {
         if (index >= games.size()) {
             card.setVisible(false);
@@ -167,8 +114,8 @@ public class EnfantJeuxController {
         title.setText(game.getTitle());
         description.setText(game.getDescription());
         points.setText("+" + game.getPoints() + " pts");
-        
-        // GÃ©rer l'affichage premium
+
+        // On récupère les bons composants selon l'index du jeu
         Label premiumLabel = switch (index) {
             case 0 -> game1PremiumLabel;
             case 1 -> game2PremiumLabel;
@@ -187,11 +134,12 @@ public class EnfantJeuxController {
             case 2 -> game3PlayButton;
             default -> null;
         };
-        
+
         if (premiumLabel != null && upgradeLabel != null && playButton != null) {
             if (game.isPremium()) {
                 premiumLabel.setText("Premium");
                 premiumLabel.setVisible(true);
+                // Si le jeu est premium et l'enfant ne l'est pas, on désactive le bouton
                 if (!currentUser.isPremium()) {
                     playButton.setDisable(true);
                     upgradeLabel.setVisible(true);
@@ -207,6 +155,7 @@ public class EnfantJeuxController {
         }
     }
 
+    // Charge la liste des quiz disponibles dans le ComboBox
     private void loadQuizzes() {
         List<Quiz> quizzes = EtatApplication.context().getQuizService().listAvailableQuizzes(currentUser);
         quizSelector.getItems().setAll(quizzes);
@@ -216,6 +165,10 @@ public class EnfantJeuxController {
         });
     }
 
+    /**
+     * Bouton "Commencer" / "Valider" du quiz.
+     * Premier clic = démarre le quiz, clics suivants = valide la réponse de la question actuelle.
+     */
     @FXML
     private void startQuiz() {
         Quiz selected = quizSelector.getValue();
@@ -224,6 +177,7 @@ public class EnfantJeuxController {
             return;
         }
         if (!quizStarted) {
+            // Premier clic : on charge les questions et on commence
             currentQuestions = EtatApplication.context().getQuizService().listQuestions(selected.getId());
             currentAnswers = currentQuestions.stream()
                 .map(q -> EtatApplication.context().getQuizService().listAnswers(q.getId()))
@@ -242,6 +196,7 @@ public class EnfantJeuxController {
         }
     }
 
+    // Affiche la question courante avec ses réponses possibles
     private void showQuestion() {
         if (currentQuestionIndex >= currentQuestions.size()) {
             finishQuiz();
@@ -249,16 +204,19 @@ public class EnfantJeuxController {
         }
         QuizQuestion question = currentQuestions.get(currentQuestionIndex);
         List<QuizAnswer> answers = currentAnswers.get(currentQuestionIndex);
+
         quizQuestionLabel.setText((currentQuestionIndex + 1) + ". " + question.getQuestionText());
         quizProgressLabel.setText("Question " + (currentQuestionIndex + 1) + "/" + currentQuestions.size());
         quizProgressBar.setProgress((double) currentQuestionIndex / currentQuestions.size());
+
+        // On affiche seulement les boutons pour lesquels il y a une réponse
         Button[] btns = {quizAnswer1Btn, quizAnswer2Btn, quizAnswer3Btn, quizAnswer4Btn};
         for (int i = 0; i < btns.length; i++) {
             if (i < answers.size()) {
                 btns[i].setText(answers.get(i).getAnswerText());
                 btns[i].setVisible(true);
                 btns[i].setManaged(true);
-                btns[i].setStyle("");
+                btns[i].setStyle(""); // on reset la couleur de sélection
             } else {
                 btns[i].setVisible(false);
                 btns[i].setManaged(false);
@@ -266,13 +224,16 @@ public class EnfantJeuxController {
         }
     }
 
+    // Index de la réponse sélectionnée par l'enfant (-1 si aucune)
     private int selectedAnswerIndex = -1;
 
+    // Les 4 boutons de réponse appellent highlightAnswer() avec leur index
     @FXML private void selectAnswer1() { highlightAnswer(0); }
     @FXML private void selectAnswer2() { highlightAnswer(1); }
     @FXML private void selectAnswer3() { highlightAnswer(2); }
     @FXML private void selectAnswer4() { highlightAnswer(3); }
 
+    // Met en évidence la réponse sélectionnée et remet les autres en normal
     private void highlightAnswer(int index) {
         selectedAnswerIndex = index;
         Button[] btns = {quizAnswer1Btn, quizAnswer2Btn, quizAnswer3Btn, quizAnswer4Btn};
@@ -281,6 +242,7 @@ public class EnfantJeuxController {
         }
     }
 
+    // Vérifie si la réponse sélectionnée est correcte et passe à la question suivante
     private void validateAnswer() {
         if (selectedAnswerIndex < 0) {
             AlertUtil.showWarning("Aucune reponse", "Selectionne une reponse.", "Clique sur une reponse avant de valider.");
@@ -295,6 +257,9 @@ public class EnfantJeuxController {
         showQuestion();
     }
 
+    /**
+     * Fin du quiz : on cache les réponses, affiche le score final et enregistre le résultat.
+     */
     private void finishQuiz() {
         quizStarted = false;
         quizAnswersBox.setVisible(false);
@@ -307,15 +272,19 @@ public class EnfantJeuxController {
         int max = currentQuestions.size();
         quizScoreLabel.setText("Score : " + currentScore + "/" + max);
         try {
+            // On enregistre la tentative en BDD pour les stats
             EtatApplication.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, max);
         } catch (Exception ignored) {}
         DialogUtil.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " !");
     }
 
+    /**
+     * Lance un mini-jeu à l'index donné.
+     * Si le jeu est premium et l'enfant ne l'est pas, on bloque avec un message.
+     * Sinon, on ajoute les points directement au score de l'enfant.
+     */
     private void playGameAt(int index) {
-        if (index >= games.size()) {
-            return;
-        }
+        if (index >= games.size()) return;
         MiniGame game = games.get(index);
         if (game.isPremium() && !currentUser.isPremium()) {
             AlertUtil.showWarning("Premium requis", "Jeu reserve au premium.", "Ce mini-jeu n'est pas accessible en standard.");

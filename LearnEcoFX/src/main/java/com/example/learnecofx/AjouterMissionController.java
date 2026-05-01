@@ -1,4 +1,4 @@
-﻿package com.example.learnecofx;
+package com.example.learnecofx;
 
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
@@ -14,17 +14,21 @@ import javafx.scene.layout.FlowPane;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Controller du formulaire de création de mission personnalisée.
+ * Réservé aux adultes premium : permet de créer une nouvelle mission avec
+ * un titre, une description, un nombre de points et une icône.
+ */
 public class AjouterMissionController {
 
-    @FXML
-    private TextField titleField;
-    @FXML
-    private TextArea descriptionArea;
-    @FXML
-    private TextField pointsField;
-    @FXML
-    private FlowPane iconCatalogPane;
+    @FXML private TextField titleField;
+    @FXML private TextArea descriptionArea;
+    @FXML private TextField pointsField;
 
+    // Galerie d'icônes cliquables pour choisir l'icône de la mission
+    @FXML private FlowPane iconCatalogPane;
+
+    // Icône sélectionnée par défaut (feuille verte)
     private String selectedIcon = "leaf";
     private User currentUser;
     private final List<Button> iconButtons = new ArrayList<>();
@@ -37,6 +41,7 @@ public class AjouterMissionController {
                 RouteurScene.goTo("enfant_missions.fxml");
                 return;
             }
+            // Valeur par défaut : 10 points
             if (pointsField != null) {
                 pointsField.setText("10");
             }
@@ -47,9 +52,14 @@ public class AjouterMissionController {
         }
     }
 
+    /**
+     * Appelé quand l'utilisateur clique sur "Créer la mission".
+     * Vérifie d'abord que l'utilisateur est premium, puis crée la mission.
+     */
     @FXML
     private void createMission() {
         try {
+            // Double vérification premium côté interface (le service vérifie aussi)
             if (!currentUser.isPremium()) {
                 AlertUtil.showWarning("Premium requis", "Creation reservee au premium.", "Activez premium pour creer une mission personnalisee.");
                 return;
@@ -71,16 +81,13 @@ public class AjouterMissionController {
         }
     }
 
-    @FXML
-    private void cancel() {
-        RouteurScene.goTo("missions.fxml");
-    }
+    @FXML private void cancel() { RouteurScene.goTo("missions.fxml"); }
+    @FXML private void back()   { RouteurScene.goTo("missions.fxml"); }
 
-    @FXML
-    private void back() {
-        RouteurScene.goTo("missions.fxml");
-    }
-
+    /**
+     * Construit la galerie d'icônes de mission à partir du catalogue.
+     * Chaque bouton cliquable affiche l'emoji de l'icône et se surligne quand sélectionné.
+     */
     private void renderIconCatalog() {
         iconButtons.clear();
         iconCatalogPane.getChildren().clear();
@@ -92,9 +99,10 @@ public class AjouterMissionController {
             iconButtons.add(button);
             iconCatalogPane.getChildren().add(button);
         }
-        selectIcon(selectedIcon);
+        selectIcon(selectedIcon); // on sélectionne l'icône par défaut
     }
 
+    // Met en évidence l'icône sélectionnée et enlève la sélection des autres
     private void selectIcon(String iconKey) {
         selectedIcon = AssetCatalog.normalizeMissionIconKey(iconKey);
         for (Button button : iconButtons) {

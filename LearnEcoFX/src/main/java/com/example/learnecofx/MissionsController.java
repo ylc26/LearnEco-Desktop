@@ -1,4 +1,4 @@
-﻿package com.example.learnecofx;
+package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.Mission;
@@ -23,15 +23,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controller de la page missions pour les parents/enseignants.
+ * Permet de voir les missions du jour d'un enfant sélectionné,
+ * de valider ou rejeter les missions en attente, et d'accéder à la création de mission.
+ */
 public class MissionsController {
-    @FXML
-    private ComboBox<ChildProfile> childFilterCombo;
-    @FXML
-    private Label pageTitleLabel;
-    @FXML
-    private FlowPane missionsContainer;
-    @FXML
-    private Button addMissionButton;
+
+    // Filtre par enfant en haut de la page
+    @FXML private ComboBox<ChildProfile> childFilterCombo;
+    @FXML private Label pageTitleLabel;
+
+    // Conteneur des cartes mission (FlowPane pour que ça s'adapte à la largeur)
+    @FXML private FlowPane missionsContainer;
+
+    // Bouton "Ajouter une mission" (désactivé si non-premium)
+    @FXML private Button addMissionButton;
 
     private User currentUser;
     private List<ChildProfile> children = List.of();
@@ -45,6 +52,7 @@ public class MissionsController {
                 return;
             }
 
+            // Configuration du ComboBox pour afficher le nom de l'enfant
             childFilterCombo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
                 @Override
                 protected void updateItem(ChildProfile item, boolean empty) {
@@ -59,6 +67,8 @@ public class MissionsController {
                     setText(empty || item == null ? null : item.getDisplayName());
                 }
             });
+
+            // Quand on change l'enfant sélectionné, on rafraîchit les missions
             childFilterCombo.valueProperty().addListener((obs, oldValue, newValue) -> refreshData());
 
             refreshChildren();
@@ -68,55 +78,37 @@ public class MissionsController {
         }
     }
 
-    @FXML
-    private void validateMission() {
+    // Ces méthodes sont liées au FXML mais la logique réelle est dans les cartes (boutons inline)
+    @FXML private void validateMission() {
+        AlertUtil.showWarning("Action contextuelle", "Selectionnez une mission.", "Utilisez les boutons dans la carte mission.");
+    }
+    @FXML private void rejectMission() {
         AlertUtil.showWarning("Action contextuelle", "Selectionnez une mission.", "Utilisez les boutons dans la carte mission.");
     }
 
-    @FXML
-    private void rejectMission() {
-        AlertUtil.showWarning("Action contextuelle", "Selectionnez une mission.", "Utilisez les boutons dans la carte mission.");
-    }
+    @FXML private void openAddMission() { RouteurScene.goTo("add_mission.fxml"); }
 
-    @FXML
-    private void openAddMission() {
-        RouteurScene.goTo("add_mission.fxml");
-    }
+    // Navigation du menu parent
+    @FXML private void goAccueil()     { RouteurScene.goTo("parent_dashboard.fxml"); }
+    @FXML private void goJeux()        { RouteurScene.goTo("jeux_quiz.fxml"); }
+    @FXML private void goStats()       { RouteurScene.goTo("statistiques.fxml"); }
+    @FXML private void goClassement()  { RouteurScene.goTo("classement.fxml"); }
+    @FXML private void goParametres()  { RouteurScene.goTo("parametres.fxml"); }
 
-    @FXML
-    private void goAccueil() {
-        RouteurScene.goTo("parent_dashboard.fxml");
-    }
-
-    @FXML
-    private void goJeux() {
-        RouteurScene.goTo("jeux_quiz.fxml");
-    }
-
-    @FXML
-    private void goStats() {
-        RouteurScene.goTo("statistiques.fxml");
-    }
-
-    @FXML
-    private void goClassement() {
-        RouteurScene.goTo("classement.fxml");
-    }
-
-    @FXML
-    private void goParametres() {
-        RouteurScene.goTo("parametres.fxml");
-    }
-
-    @FXML
-    private void logout() {
+    @FXML private void logout() {
         EtatApplication.logout();
         RouteurScene.goTo("connexion.fxml");
     }
 
+    /**
+     * Charge la liste des enfants dans le ComboBox.
+     * Si aucun enfant, on désactive l'interface et on affiche un message d'aide.
+     * On essaie de pré-sélectionner l'enfant mémorisé dans la session.
+     */
     private void refreshChildren() {
         children = EtatApplication.context().getChildProfileService().listByAdult(currentUser);
         childFilterCombo.getItems().setAll(children);
+
         if (children.isEmpty()) {
             childFilterCombo.setDisable(true);
             addMissionButton.setDisable(true);
@@ -124,19 +116,26 @@ public class MissionsController {
             pageTitleLabel.setText("Missions");
             return;
         }
+
         childFilterCombo.setDisable(false);
+        // Bouton "ajouter mission" réservé aux comptes premium
         addMissionButton.setDisable(!currentUser.isPremium());
 
+        // On retrouve l'enfant sélectionné lors de la dernière navigation
         Long selectedId = EtatApplication.context().getSessionManager().getSelectedChildId().orElse(null);
         ChildProfile selected = children.stream()
             .filter(child -> selectedId != null && child.getId() == selectedId)
             .findFirst()
-            .orElse(children.get(0));
+            .orElse(children.get(0)); // par défaut le premier
         childFilterCombo.setValue(selected);
         EtatApplication.context().getSessionManager().setSelectedChildId(selected.getId());
         refreshData();
     }
 
+    /**
+     * Recharge les missions de l'enfant sélectionné dans le ComboBox.
+     * Charge aussi les statuts de validation pour pouvoir afficher les boutons valider/rejeter.
+     */
     private void refreshData() {
         ChildProfile selectedChild = childFilterCombo.getValue();
         if (selectedChild == null) {
@@ -149,6 +148,8 @@ public class MissionsController {
         pageTitleLabel.setText("Missions - " + selectedChild.getDisplayName());
 
         List<Mission> missions = EtatApplication.context().getMissionService().listDailyMissions(currentUser, selectedChild.getId());
+
+        // On construit une map missionId → statut pour accès rapide dans buildMissionCard()
         Map<Long, MissionStatus> statusByMission = new HashMap<>();
         for (MissionValidation validation : EtatApplication.context().getMissionService().listChildMissionStates(selectedChild.getId())) {
             statusByMission.put(validation.getMissionId(), validation.getStatus());
@@ -161,8 +162,13 @@ public class MissionsController {
         }
     }
 
+    /**
+     * Construit la carte mission pour un parent.
+     * Si la mission est en attente, on affiche les boutons "Valider" et "Rejeter".
+     */
     private VBox buildMissionCard(ChildProfile selectedChild, Mission mission, MissionStatus status) {
         VBox card = new VBox(12);
+        // Carte avec fond différent si la mission est en attente (met en évidence les actions à faire)
         card.getStyleClass().add(status == MissionStatus.PENDING_VALIDATION ? "mission-card-pending" : "mission-card");
         card.setPrefWidth(430);
         card.setPadding(new Insets(22, 24, 22, 24));
@@ -174,6 +180,7 @@ public class MissionsController {
         VBox content = new VBox(10);
         content.setPrefWidth(320);
         HBox.setHgrow(content, javafx.scene.layout.Priority.ALWAYS);
+
         HBox titleRow = new HBox(10);
         Label title = new Label(mission.getTitle() + (mission.isPremium() ? " (Premium)" : ""));
         title.getStyleClass().add("mission-title");
@@ -194,6 +201,7 @@ public class MissionsController {
 
         content.getChildren().addAll(titleRow, description, statusLabel);
 
+        // Boutons de validation/rejet uniquement si la mission attend une décision
         if (status == MissionStatus.PENDING_VALIDATION) {
             HBox actions = new HBox(10);
             Button validate = new Button("Valider");
@@ -211,6 +219,7 @@ public class MissionsController {
         return card;
     }
 
+    // Crée une petite carte avec un message informatif (quand il n'y a rien à afficher)
     private VBox emptyMessage(String text) {
         VBox box = new VBox(8);
         box.getStyleClass().add("big-card");
@@ -221,6 +230,7 @@ public class MissionsController {
         return box;
     }
 
+    // Valide une mission après confirmation du parent
     private void validateMission(ChildProfile child, Mission mission) {
         if (!DialogUtil.confirm("Confirmer validation", "Valider cette mission ?", "Les points seront ajoutes au score de l'enfant.")) {
             return;
@@ -234,6 +244,7 @@ public class MissionsController {
         }
     }
 
+    // Rejette une mission après confirmation
     private void rejectMission(ChildProfile child, Mission mission) {
         if (!DialogUtil.confirm("Confirmer rejet", "Rejeter cette mission ?", "La mission reviendra en etat non complete.")) {
             return;
@@ -255,16 +266,15 @@ public class MissionsController {
         };
     }
 
+    // Méthode legacy conservée pour compatibilité
     private String iconForMission(String iconKey) {
-        if (iconKey == null || iconKey.isBlank()) {
-            return "ðŸŽ¯";
-        }
+        if (iconKey == null || iconKey.isBlank()) return "ðŸŽ¯";
         return switch (iconKey.toLowerCase()) {
-            case "leaf", "ðŸƒ" -> "ðŸƒ";
-            case "droplet", "drop", "ðŸ’§" -> "ðŸ’§";
-            case "recycle", "â™»", "â™»ï¸" -> "â™»ï¸";
-            case "sun", "â˜€" -> "â˜€ï¸";
-            case "wind", "ðŸ’¨" -> "ðŸ’¨";
+            case "leaf", "ðŸƒ" -> "ðŸƒ";
+            case "droplet", "drop", "ðŸ'§" -> "ðŸ'§";
+            case "recycle", "â™»", "â™»ï¸" -> "â™»ï¸";
+            case "sun", "â˜€" -> "â˜€ï¸";
+            case "wind", "ðŸ'¨" -> "ðŸ'¨";
             default -> iconKey;
         };
     }

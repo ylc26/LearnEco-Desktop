@@ -1,4 +1,4 @@
-﻿package com.example.learnecofx;
+package com.example.learnecofx;
 
 import com.learneco.app.model.ChildProfile;
 import com.learneco.app.model.User;
@@ -15,12 +15,21 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+/**
+ * Controller du classement pour les enfants.
+ * Affiche le top des enfants du même compte, triés par score décroissant.
+ * Les 3 premiers ont une médaille (🥇🥈🥉), les autres ont juste leur rang (#4, #5...).
+ */
 public class EnfantClassementController {
-    @FXML
-    private VBox rankingContainer;
+
+    // Le conteneur vertical dans lequel on ajoute les lignes du classement
+    @FXML private VBox rankingContainer;
 
     private User currentUser;
 
+    /**
+     * Charge et affiche le classement dès l'ouverture de la page.
+     */
     @FXML
     public void initialize() {
         try {
@@ -36,25 +45,11 @@ public class EnfantClassementController {
         }
     }
 
-    @FXML
-    private void goAccueil() {
-        RouteurScene.goTo("enfant_dashboard.fxml");
-    }
-
-    @FXML
-    private void goMissions() {
-        RouteurScene.goTo("enfant_missions.fxml");
-    }
-
-    @FXML
-    private void goJeux() {
-        RouteurScene.goTo("enfant_jeux.fxml");
-    }
-
-    @FXML
-    private void goStats() {
-        RouteurScene.goTo("enfant_statistiques.fxml");
-    }
+    // Navigation du menu enfant
+    @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
+    @FXML private void goMissions()   { RouteurScene.goTo("enfant_missions.fxml"); }
+    @FXML private void goJeux()       { RouteurScene.goTo("enfant_jeux.fxml"); }
+    @FXML private void goStats()      { RouteurScene.goTo("enfant_statistiques.fxml"); }
 
     @FXML
     private void logout() {
@@ -62,6 +57,10 @@ public class EnfantClassementController {
         RouteurScene.goTo("connexion.fxml");
     }
 
+    /**
+     * Crée et affiche toutes les lignes du classement dans le conteneur.
+     * Si la liste est vide, on affiche un message "aucun joueur".
+     */
     private void renderRanking(List<ChildProfile> ranking) {
         rankingContainer.getChildren().clear();
         if (ranking.isEmpty()) {
@@ -70,19 +69,24 @@ public class EnfantClassementController {
             rankingContainer.getChildren().add(empty);
             return;
         }
-
+        // i+1 car le rang commence à 1, pas à 0
         for (int i = 0; i < ranking.size(); i++) {
-            ChildProfile child = ranking.get(i);
-            rankingContainer.getChildren().add(buildRow(i + 1, child));
+            rankingContainer.getChildren().add(buildRow(i + 1, ranking.get(i)));
         }
     }
 
+    /**
+     * Construit une ligne de classement pour un enfant.
+     * Le préfixe de rang utilise les emojis médaille pour le top 3.
+     */
     private VBox buildRow(int rank, ChildProfile child) {
         VBox card = new VBox(12);
         card.getStyleClass().add("dashboard-card");
         card.setPadding(new Insets(18, 20, 18, 20));
 
         HBox row = new HBox(10);
+
+        // Emoji médaille pour le podium, numéro simple sinon
         String rankPrefix = switch (rank) {
             case 1 -> "ðŸ¥‡";
             case 2 -> "ðŸ¥ˆ";
@@ -92,8 +96,11 @@ public class EnfantClassementController {
 
         Label nameLabel = new Label(rankPrefix + " " + AssetCatalog.avatarGlyph(child.getAvatar()) + " " + child.getDisplayName());
         nameLabel.getStyleClass().add("card-label");
+
+        // Le spacer pousse le score tout à droite
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+
         Label scoreLabel = new Label(child.getScore() + " pts");
         scoreLabel.getStyleClass().add("row-score-green");
 
