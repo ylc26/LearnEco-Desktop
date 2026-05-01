@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Résumé statistique courant affiché dans les tableaux de bord et vues statistiques.
+ */
 public class StatisticsOverview {
     private final long childProfileId;
     private final String childName;

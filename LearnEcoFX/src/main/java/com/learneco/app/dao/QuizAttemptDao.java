@@ -4,6 +4,9 @@ import com.learneco.app.model.QuizAttempt;
 
 import java.util.List;
 
+/**
+ * Accès aux tentatives de quiz réalisées par les enfants.
+ */
 public interface QuizAttemptDao {
     long create(QuizAttempt attempt);
 

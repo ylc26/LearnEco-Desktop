@@ -86,7 +86,6 @@
                                 <Label text="♻️ Tri des déchets" styleClass="mission-title"/>
                                 <Label text="Classe les déchets dans la bonne poubelle." styleClass="mission-desc" wrapText="true"/>
                                 <Label text="+ 20 pts" styleClass="points-badge"/>
-                                <Button text="Jouer" styleClass="validate-btn" onAction="#jouerTri"/>
                             </children>
                         </VBox>
 
@@ -98,7 +97,6 @@
                                 <Label text="💧 Éco Quiz Eau" styleClass="mission-title"/>
                                 <Label text="Réponds à des questions sur l’économie d’eau." styleClass="mission-desc" wrapText="true"/>
                                 <Label text="+ 15 pts" styleClass="points-badge"/>
-                                <Button text="Commencer" styleClass="validate-btn" onAction="#jouerEau"/>
                             </children>
                         </VBox>
 
@@ -110,7 +108,6 @@
                                 <Label text="⚡ Mission Énergie" styleClass="mission-title"/>
                                 <Label text="Trouve les bons gestes pour économiser l’électricité." styleClass="mission-desc" wrapText="true"/>
                                 <Label text="+ 25 pts" styleClass="points-badge"/>
-                                <Button text="Jouer" styleClass="validate-btn" onAction="#jouerEnergie"/>
                             </children>
                         </VBox>
 

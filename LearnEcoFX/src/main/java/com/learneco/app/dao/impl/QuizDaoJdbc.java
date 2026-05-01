@@ -65,14 +65,9 @@ public class QuizDaoJdbc implements QuizDao {
     }
 
     /**
-     * Returns quizzes visible to a user:
-     *  - non-custom quizzes filtered by premium tier
-     *  - custom quizzes ONLY created by creatorUserId (strict creator isolation)
-     *
-     * SQL logic:
-     *   is_active = 1
-     *   AND (premium=1 OR is_premium=0)           -- premium tier filter
-     *   AND (is_custom=0 OR created_by_user_id=?) -- custom quiz creator filter
+     * Charge les quiz visibles pour un utilisateur :
+     * - les quiz communs sont filtrés selon le statut premium ;
+     * - les quiz personnalisés restent isolés par créateur.
      */
     @Override
     public List<Quiz> findAvailableForUser(boolean premium, Long creatorUserId) {
@@ -133,8 +128,8 @@ public class QuizDaoJdbc implements QuizDao {
     }
 
     /**
-     * Deletes a quiz and all its questions/answers (via ON DELETE CASCADE).
-     * Used as rollback when full quiz creation fails mid-way.
+     * Supprime le quiz et ses questions/réponses via les cascades SQL.
+     * Sert aussi d'annulation si la création complète d'un quiz échoue.
      */
     @Override
     public void deleteById(long quizId) {

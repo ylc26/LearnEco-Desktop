@@ -18,6 +18,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Navigation adulte vers les grandes sections de suivi -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
 
@@ -49,6 +50,7 @@
                 <VBox spacing="24" styleClass="content-root">
                     <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
 
+                    <!-- Filtre enfant utilisé pour les badges et la personnalisation -->
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <VBox spacing="6">
                             <Label text="Classement" styleClass="page-title"/>
@@ -59,6 +61,7 @@
                         <Button text="Selectionner l'enfant" onAction="#selectionnerEnfant" styleClass="menu-outline-btn"/>
                     </HBox>
 
+                    <!-- Podium des trois meilleurs scores calculé depuis les profils enfant -->
                     <HBox spacing="24" styleClass="big-card">
                         <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
                         <VBox spacing="8" prefWidth="260">
@@ -78,16 +81,19 @@
                         </VBox>
                     </HBox>
 
+                    <!-- Classement complet généré dynamiquement par le contrôleur -->
                     <VBox spacing="8" styleClass="big-card">
                         <Label text="Classement detaille" styleClass="section-title"/>
                         <VBox fx:id="rankingContainer" spacing="8"/>
                     </VBox>
 
+                    <!-- Badges attribués à l'enfant sélectionné -->
                     <VBox spacing="8" styleClass="big-card">
                         <Label text="Badges de l'enfant selectionne" styleClass="section-title"/>
                         <VBox fx:id="childBadgesContainer" spacing="8"/>
                     </VBox>
 
+                    <!-- Carte premium permettant de créer puis attribuer un badge personnalisé -->
                     <VBox fx:id="badgeCard" spacing="14" styleClass="big-card">
                         <Label text="Creer un badge personnalise" styleClass="section-title"/>
                         <TextField fx:id="badgeNameField" promptText="Nom du badge"/>
@@ -96,6 +102,7 @@
                         <Button text="Creer badge" onAction="#creerBadge" styleClass="purple-btn"/>
                     </VBox>
 
+                    <!-- Carte premium pour personnaliser avatar et couleur de thème de l'enfant -->
                     <VBox fx:id="personalizationCard" spacing="14" styleClass="big-card">
                         <Label text="Personnaliser l'enfant selectionne" styleClass="section-title"/>
                         <Label text="Avatar" styleClass="page-subtitle"/>

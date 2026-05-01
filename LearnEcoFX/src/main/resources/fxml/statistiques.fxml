@@ -18,6 +18,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Navigation adulte : l'onglet statistiques reste actif sur cette vue -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
 
@@ -49,6 +50,7 @@
                 <VBox spacing="24" styleClass="content-root">
                     <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
 
+                    <!-- En-tête avec filtre enfant et exports réservés aux statistiques -->
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <VBox spacing="6">
                             <Label text="Statistiques" styleClass="page-title"/>
@@ -60,6 +62,7 @@
                         <Button text="Export PDF" onAction="#exportPDF" styleClass="btn-info"/>
                     </HBox>
 
+                    <!-- Cartes de synthèse alimentées par le service de statistiques -->
                     <HBox spacing="22">
                         <VBox spacing="10" prefWidth="220" styleClass="card-summary">
                             <Label text="Score total" styleClass="card-title"/>
@@ -92,11 +95,13 @@
                         </VBox>
                     </HBox>
 
+                    <!-- Répartition visuelle des missions, quiz et mini-jeux terminés -->
                     <VBox fx:id="activityChartCard" spacing="20" styleClass="big-card">
                         <Label text="Repartition des activites" styleClass="section-title"/>
                         <PieChart fx:id="activityChart" prefHeight="360"/>
                     </VBox>
 
+                    <!-- Historique chronologique construit depuis les événements enregistrés -->
                     <VBox fx:id="historyCard" spacing="18" styleClass="big-card">
                         <Label text="Historique d'activite" styleClass="section-title"/>
                         <VBox fx:id="historyContainer" spacing="10"/>

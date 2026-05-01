@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Profil enfant rattaché à un adulte, utilisé pour le score, le niveau et la connexion enfant.
+ */
 public class ChildProfile {
     private final long id;
     private final long adultOwnerId;

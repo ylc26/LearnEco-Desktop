@@ -17,6 +17,10 @@ public final class EtatApplication {
 
     // On initialise le contexte une seule fois au démarrage (connexion BDD, création des services...)
     private static final AppContext APP_CONTEXT = AppContext.bootstrap();
+    // Indique qu'un compte créé doit payer avant d'accéder au reste de l'application.
+    private static boolean paymentMandatory;
+    // Mémorise temporairement le mini-jeu choisi avant de charger son écran dédié.
+    private static Long selectedMiniGameId;
 
     // Pas d'instanciation : cette classe est utilisée comme un "namespace" static
     private EtatApplication() {
@@ -51,7 +55,33 @@ public final class EtatApplication {
 
     // Déconnecte l'utilisateur courant (vide la session)
     public static void logout() {
+        // Nettoie les états transitoires de navigation et de paiement.
+        paymentMandatory = false;
+        selectedMiniGameId = null;
         APP_CONTEXT.getSessionManager().clear();
+    }
+
+    public static void requirePaymentBeforeAccess() {
+        // Utilisé par les flux parent premium et enseignant.
+        paymentMandatory = true;
+    }
+
+    public static void clearPaymentRequirement() {
+        // Appelé après paiement accepté.
+        paymentMandatory = false;
+    }
+
+    public static boolean isPaymentMandatory() {
+        return paymentMandatory;
+    }
+
+    public static void setSelectedMiniGameId(Long miniGameId) {
+        // Permet au contrôleur du mini-jeu de savoir quel jeu lancer.
+        selectedMiniGameId = miniGameId;
+    }
+
+    public static Long getSelectedMiniGameId() {
+        return selectedMiniGameId;
     }
 
     // Ferme proprement la BDD quand l'application se termine

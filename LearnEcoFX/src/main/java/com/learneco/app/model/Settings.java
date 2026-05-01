@@ -2,6 +2,9 @@ package com.learneco.app.model;
 
 import com.learneco.app.model.enums.SettingsOwnerType;
 
+/**
+ * Préférences d'affichage et de notifications associées à un utilisateur ou profil.
+ */
 public class Settings {
     private final long id;
     private final SettingsOwnerType ownerType;

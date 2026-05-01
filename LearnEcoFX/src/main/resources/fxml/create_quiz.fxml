@@ -23,8 +23,10 @@
             <Label text="Creer un quiz personnalise" styleClass="page-title"/>
             <Label text="Ajoutez plusieurs questions et cochez la bonne reponse pour chacune." styleClass="page-subtitle"/>
 
+            <!-- Conteneur rempli dynamiquement avec les formulaires de questions du quiz -->
             <VBox fx:id="questionFormsContainer" spacing="16"/>
 
+            <!-- Actions de création : ajouter une question, enregistrer ou annuler -->
             <HBox spacing="14">
                 <Button text="+ Ajouter une question" onAction="#addQuestion" styleClass="menu-outline-btn"/>
                 <Button text="Creer le quiz" onAction="#createQuiz" styleClass="purple-btn"/>

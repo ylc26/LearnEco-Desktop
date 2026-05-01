@@ -2,6 +2,9 @@ package com.learneco.app.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Photo statistique historisée d'un enfant à un instant donné.
+ */
 public class StatisticsSnapshot {
     private final long id;
     private final long childProfileId;

@@ -6,6 +6,10 @@ import com.learneco.app.model.User;
 
 import java.util.Optional;
 
+/**
+ * Service d'abonnement premium.
+ * Il simule le paiement, crée l'abonnement et active le statut premium du compte adulte.
+ */
 public class SubscriptionService {
 
     public static final double MONTHLY_PRICE = 4.99;
@@ -19,8 +23,8 @@ public class SubscriptionService {
     }
 
     /**
-     * Validates card fields, creates the subscription, and activates premium.
-     * Returns the updated User with premium=true.
+     * Valide les champs de carte, crée l'abonnement et active le premium.
+     * Retourne l'utilisateur mis à jour avec premium=true.
      */
     public User pay(User user, String cardNumber, String expiry, String cvv, String cardHolder) {
         if (user.isPremium()) {
@@ -36,6 +40,7 @@ public class SubscriptionService {
     }
 
     private void validateCard(String cardNumber, String expiry, String cvv, String cardHolder) {
+        // Validation volontairement simple : le projet simule un paiement local.
         String digits = cardNumber == null ? "" : cardNumber.replaceAll("\\s", "");
         if (digits.length() != 16 || !digits.matches("\\d+")) {
             throw new BusinessException("Numero de carte invalide. Saisissez 16 chiffres.");
@@ -55,6 +60,7 @@ public class SubscriptionService {
     }
 
     private boolean isExpiryValid(String expiry) {
+        // Compare le mois d'expiration avec le mois courant.
         String[] parts = expiry.split("/");
         int month = Integer.parseInt(parts[0]);
         int year = 2000 + Integer.parseInt(parts[1]);

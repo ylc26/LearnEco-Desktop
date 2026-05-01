@@ -6,6 +6,9 @@ import com.learneco.app.model.enums.MissionStatus;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Accès aux demandes de validation des missions enfant.
+ */
 public interface MissionValidationDao {
     Optional<MissionValidation> findByMissionAndChild(long missionId, long childProfileId);
 

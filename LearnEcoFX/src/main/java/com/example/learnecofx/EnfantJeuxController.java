@@ -8,6 +8,7 @@ import com.learneco.app.model.QuizAnswer;
 import com.learneco.app.model.QuizQuestion;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.service.MiniGameService;
 import com.learneco.app.util.AlertUtil;
 import com.learneco.app.util.DialogUtil;
 
@@ -27,13 +28,13 @@ import javafx.scene.layout.VBox;
 public class EnfantJeuxController {
 
     // Cartes des 3 mini-jeux (chaque carte = une VBox avec titre, description, points, bouton)
-    @FXML private VBox gameCard1, gameCard2, gameCard3;
-    @FXML private Label game1Title, game2Title, game3Title;
-    @FXML private Label game1Description, game2Description, game3Description;
-    @FXML private Label game1Points, game2Points, game3Points;
-    @FXML private Label game1PremiumLabel, game2PremiumLabel, game3PremiumLabel;
-    @FXML private Button game1PlayButton, game2PlayButton, game3PlayButton;
-    @FXML private Label game1UpgradeLabel, game2UpgradeLabel, game3UpgradeLabel;
+    @FXML private VBox gameCard1, gameCard2, gameCard3, gameCard4, gameCard5;
+    @FXML private Label game1Title, game2Title, game3Title, game4Title, game5Title;
+    @FXML private Label game1Description, game2Description, game3Description, game4Description, game5Description;
+    @FXML private Label game1Points, game2Points, game3Points, game4Points, game5Points;
+    @FXML private Label game1PremiumLabel, game2PremiumLabel, game3PremiumLabel, game4PremiumLabel, game5PremiumLabel;
+    @FXML private Button game1PlayButton, game2PlayButton, game3PlayButton, game4PlayButton, game5PlayButton;
+    @FXML private Label game1UpgradeLabel, game2UpgradeLabel, game3UpgradeLabel, game4UpgradeLabel, game5UpgradeLabel;
 
     // Section quiz : sélecteur, barre de progression, question et boutons réponse
     @FXML private ComboBox<Quiz> quizSelector;
@@ -44,6 +45,7 @@ public class EnfantJeuxController {
     @FXML private Button quizAnswer1Btn, quizAnswer2Btn, quizAnswer3Btn, quizAnswer4Btn;
     @FXML private Button startQuizBtn;
     @FXML private VBox quizAnswersBox;
+    @FXML private VBox quizResultBox;
 
     private User currentUser;
     private List<MiniGame> games = List.of();
@@ -54,6 +56,8 @@ public class EnfantJeuxController {
     private int currentQuestionIndex = 0;
     private int currentScore = 0;
     private boolean quizStarted = false;
+    private final java.util.List<Integer> selectedAnswersByQuestion = new java.util.ArrayList<>();
+    private static final int POINTS_PER_QUIZ_QUESTION = 5;
 
     @FXML
     public void initialize() {
@@ -69,6 +73,8 @@ public class EnfantJeuxController {
             bindGame(0, gameCard1, game1Title, game1Description, game1Points);
             bindGame(1, gameCard2, game2Title, game2Description, game2Points);
             bindGame(2, gameCard3, game3Title, game3Description, game3Points);
+            bindGame(3, gameCard4, game4Title, game4Description, game4Points);
+            bindGame(4, gameCard5, game5Title, game5Description, game5Points);
 
             loadQuizzes();
 
@@ -77,6 +83,10 @@ public class EnfantJeuxController {
             quizAnswersBox.setManaged(false);
             quizQuestionLabel.setVisible(false);
             quizQuestionLabel.setManaged(false);
+            if (quizResultBox != null) {
+                quizResultBox.setVisible(false);
+                quizResultBox.setManaged(false);
+            }
 
         } catch (Exception exception) {
             EtatApplication.logout();
@@ -94,6 +104,8 @@ public class EnfantJeuxController {
     @FXML private void playTri()     { playGameAt(0); }
     @FXML private void playEau()     { playGameAt(1); }
     @FXML private void playEnergie() { playGameAt(2); }
+    @FXML private void playMemo()    { playGameAt(3); }
+    @FXML private void playChasse()  { playGameAt(4); }
 
     @FXML private void logout() {
         EtatApplication.logout();
@@ -120,18 +132,24 @@ public class EnfantJeuxController {
             case 0 -> game1PremiumLabel;
             case 1 -> game2PremiumLabel;
             case 2 -> game3PremiumLabel;
+            case 3 -> game4PremiumLabel;
+            case 4 -> game5PremiumLabel;
             default -> null;
         };
         Label upgradeLabel = switch (index) {
             case 0 -> game1UpgradeLabel;
             case 1 -> game2UpgradeLabel;
             case 2 -> game3UpgradeLabel;
+            case 3 -> game4UpgradeLabel;
+            case 4 -> game5UpgradeLabel;
             default -> null;
         };
         Button playButton = switch (index) {
             case 0 -> game1PlayButton;
             case 1 -> game2PlayButton;
             case 2 -> game3PlayButton;
+            case 3 -> game4PlayButton;
+            case 4 -> game5PlayButton;
             default -> null;
         };
 
@@ -184,7 +202,13 @@ public class EnfantJeuxController {
                 .toList();
             currentQuestionIndex = 0;
             currentScore = 0;
+            selectedAnswersByQuestion.clear();
             quizStarted = true;
+            if (quizResultBox != null) {
+                quizResultBox.setVisible(false);
+                quizResultBox.setManaged(false);
+                quizResultBox.getChildren().clear();
+            }
             quizAnswersBox.setVisible(true);
             quizAnswersBox.setManaged(true);
             quizQuestionLabel.setVisible(true);
@@ -250,8 +274,9 @@ public class EnfantJeuxController {
         }
         List<QuizAnswer> answers = currentAnswers.get(currentQuestionIndex);
         if (answers.get(selectedAnswerIndex).isCorrect()) {
-            currentScore++;
+            currentScore += POINTS_PER_QUIZ_QUESTION;
         }
+        selectedAnswersByQuestion.add(selectedAnswerIndex);
         selectedAnswerIndex = -1;
         currentQuestionIndex++;
         showQuestion();
@@ -269,13 +294,59 @@ public class EnfantJeuxController {
         startQuizBtn.setText("Commencer");
         quizProgressBar.setProgress(1.0);
         quizProgressLabel.setText("Termine !");
-        int max = currentQuestions.size();
-        quizScoreLabel.setText("Score : " + currentScore + "/" + max);
+        int max = currentQuestions.size() * POINTS_PER_QUIZ_QUESTION;
+        quizScoreLabel.setText("Score : " + currentScore + "/" + max + " pts");
+        showQuizResult(max);
         try {
             // On enregistre la tentative en BDD pour les stats
             EtatApplication.context().getQuizService().submitAttempt(currentUser, quizSelector.getValue().getId(), currentScore, max);
         } catch (Exception ignored) {}
-        DialogUtil.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " !");
+        DialogUtil.showInfo("Quiz termine", "Bravo !", "Tu as obtenu " + currentScore + "/" + max + " pts !");
+    }
+
+    private void showQuizResult(int maxScore) {
+        if (quizResultBox == null) {
+            return;
+        }
+        quizResultBox.getChildren().clear();
+        quizResultBox.setVisible(true);
+        quizResultBox.setManaged(true);
+
+        Label title = new Label("Resultat final : " + currentScore + "/" + maxScore + " pts");
+        title.getStyleClass().add("section-title");
+        quizResultBox.getChildren().add(title);
+
+        int correctCount = 0;
+        int errorCount = 0;
+        for (int i = 0; i < currentQuestions.size(); i++) {
+            List<QuizAnswer> answers = currentAnswers.get(i);
+            int selectedIndex = i < selectedAnswersByQuestion.size() ? selectedAnswersByQuestion.get(i) : -1;
+            QuizAnswer selected = selectedIndex >= 0 && selectedIndex < answers.size() ? answers.get(selectedIndex) : null;
+            QuizAnswer correct = answers.stream().filter(QuizAnswer::isCorrect).findFirst().orElse(null);
+            boolean ok = selected != null && selected.isCorrect();
+            if (ok) {
+                correctCount++;
+            } else {
+                errorCount++;
+            }
+
+            Label question = new Label((i + 1) + ". " + currentQuestions.get(i).getQuestionText());
+            question.getStyleClass().add("card-title");
+            question.setWrapText(true);
+            Label detail = new Label(
+                (ok ? "Bonne reponse donnee : " : "Erreur : ")
+                    + (selected == null ? "aucune reponse" : selected.getAnswerText())
+                    + " | Reponse correcte : "
+                    + (correct == null ? "non renseignee" : correct.getAnswerText())
+            );
+            detail.getStyleClass().add(ok ? "green-text" : "pending-text");
+            detail.setWrapText(true);
+            quizResultBox.getChildren().addAll(question, detail);
+        }
+
+        Label summary = new Label("Reponses correctes : " + correctCount + " | Erreurs : " + errorCount);
+        summary.getStyleClass().add("page-subtitle");
+        quizResultBox.getChildren().add(1, summary);
     }
 
     /**
@@ -291,8 +362,11 @@ public class EnfantJeuxController {
             return;
         }
         try {
-            EtatApplication.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
-            DialogUtil.showInfo("Mini-jeu lance", game.getTitle(), "Session enregistree (+ " + game.getPoints() + " pts).");
+            EtatApplication.context().getMiniGameService().requirePlayableGame(currentUser, game.getId());
+            EtatApplication.setSelectedMiniGameId(game.getId());
+            RouteurScene.goTo(MiniGameService.MEMOIRE_ECO_TITLE.equalsIgnoreCase(game.getTitle())
+                ? "mini_game_memoire.fxml"
+                : "mini_game_calcul.fxml");
         } catch (Exception exception) {
             AlertUtil.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());
         }

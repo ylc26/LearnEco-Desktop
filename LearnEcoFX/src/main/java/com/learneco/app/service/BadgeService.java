@@ -10,6 +10,10 @@ import com.learneco.app.util.InputValidator;
 
 import java.util.List;
 
+/**
+ * Service métier des badges.
+ * Il gère les badges personnalisés, l'attribution aux enfants et la consultation des badges gagnés.
+ */
 public class BadgeService {
     private final BadgeDao badgeDao;
     private final ChildBadgeDao childBadgeDao;
@@ -27,6 +31,7 @@ public class BadgeService {
     }
 
     public long createCustomBadge(User adultUser, String name, String description, String icon, Long missionId) {
+        // Les badges personnalisés sont réservés aux adultes premium.
         accessControlService.requireAdult(adultUser);
         accessControlService.requirePremium(adultUser, "Creation de badge personnalise");
         InputValidator.requireNonBlank(name, "Le nom du badge est requis.");
@@ -37,6 +42,7 @@ public class BadgeService {
     }
 
     public void assignBadge(User adultUser, long childProfileId, long badgeId) {
+        // Un adulte ne peut attribuer un badge qu'à un enfant qu'il possède.
         accessControlService.requireAdult(adultUser);
         childProfileService.requireOwnedChild(adultUser, childProfileId);
         childBadgeDao.assign(childProfileId, badgeId);
@@ -47,6 +53,7 @@ public class BadgeService {
     }
 
     public List<Badge> listBadgesForChild(long childProfileId) {
+        // On récupère d'abord les identifiants gagnés, puis les détails des badges actifs.
         List<Long> childBadgeIds = childBadgeDao.findByChild(childProfileId).stream()
             .map(ChildBadge::getBadgeId)
             .toList();

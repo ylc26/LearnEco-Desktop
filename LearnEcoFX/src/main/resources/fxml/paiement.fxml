@@ -60,7 +60,8 @@
                             onAction="#onPay"
                             styleClass="validate-btn"
                             maxWidth="Infinity"/>
-                    <Button text="Plus tard"
+                    <Button fx:id="skipButton"
+                            text="Plus tard"
                             onAction="#onSkip"
                             styleClass="cancel-btn"
                             maxWidth="Infinity"/>

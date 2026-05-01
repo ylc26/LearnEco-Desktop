@@ -5,6 +5,9 @@ import com.learneco.app.model.enums.UserRole;
 
 import java.util.Optional;
 
+/**
+ * Accès aux comptes parent, enseignant et enfant.
+ */
 public interface UserDao {
     Optional<User> findAdultByCredentials(String username, String password, UserRole role);
 

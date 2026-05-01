@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Quiz disponible dans le catalogue, standard ou premium, commun ou personnalisé.
+ */
 public class Quiz {
     private final long id;
     private final String title;

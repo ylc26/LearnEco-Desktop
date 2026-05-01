@@ -16,6 +16,7 @@
             styleClass="root-bg">
 
     <left>
+        <!-- Menu enfant : accès rapide aux missions, jeux, statistiques et classement -->
         <VBox prefWidth="230" styleClass="sidebar">
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="12" prefHeight="80" styleClass="sidebar-top">
@@ -60,6 +61,7 @@
                         </children>
                     </VBox>
 
+                    <!-- Cartes de résumé enfant alimentées par les scores et activités réelles -->
                     <FlowPane hgap="20" vgap="20" prefWrapLength="1000">
                         <padding><Insets left="24" right="24"/></padding>
                         <children>
@@ -94,6 +96,7 @@
                         </children>
                     </FlowPane>
 
+                    <!-- Conseil affiché depuis le contrôleur pour guider l'enfant -->
                     <HBox styleClass="dashboard-card">
                         <padding><Insets top="20" left="20" right="20" bottom="20"/></padding>
                         <children>

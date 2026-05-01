@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Badge pouvant être attribué à un enfant après progression ou action adulte.
+ */
 public class Badge {
     private final long id;
     private final String name;

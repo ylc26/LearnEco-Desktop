@@ -1,7 +1,6 @@
 package com.example.learnecofx;
 
 import com.learneco.app.model.StatisticsOverview;
-import com.learneco.app.model.StatisticsSnapshot;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
 import com.learneco.app.util.AlertUtil;
@@ -10,28 +9,15 @@ import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Label;
 
-import java.util.List;
-
-/**
- * Controller de la page statistiques pour les enfants.
- * Affiche le score, le niveau, le nombre de badges, et un graphique camembert
- * qui montre la répartition des activités (missions / quiz / mini-jeux).
- */
 public class EnfantStatistiquesController {
 
     @FXML private Label scoreLabel;
     @FXML private Label levelLabel;
     @FXML private Label badgesLabel;
-
-    // Graphique en camembert pour visualiser la répartition des activités
     @FXML private PieChart activityPieChart;
 
     private User currentUser;
 
-    /**
-     * Chargement des stats de l'enfant et remplissage du camembert.
-     * Les données du mini-jeu viennent du dernier snapshot (historique) et pas du overview.
-     */
     @FXML
     public void initialize() {
         try {
@@ -42,16 +28,12 @@ public class EnfantStatistiquesController {
             }
 
             StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(currentUser.getId());
-            List<StatisticsSnapshot> snapshots = EtatApplication.context().getStatisticsService().historyForChild(currentUser.getId());
-
-            // Le nombre de mini-jeux joués est dans le snapshot le plus récent
-            int miniGames = snapshots.isEmpty() ? 0 : snapshots.get(0).getMiniGamesPlayed();
+            long miniGames = EtatApplication.context().getStatisticsService().miniGamesPlayedForChild(currentUser.getId());
 
             scoreLabel.setText(String.valueOf(overview.getTotalScore()));
             levelLabel.setText(String.valueOf(overview.getLevel()));
             badgesLabel.setText(String.valueOf(overview.getBadgesCount()));
 
-            // On alimente le camembert avec les 3 types d'activités
             activityPieChart.setData(FXCollections.observableArrayList(
                 new PieChart.Data("Missions", overview.getMissionsValidated()),
                 new PieChart.Data("Quiz", overview.getQuizzesPlayed()),
@@ -62,7 +44,6 @@ public class EnfantStatistiquesController {
         }
     }
 
-    // Boutons de navigation du menu enfant
     @FXML private void goAccueil()    { RouteurScene.goTo("enfant_dashboard.fxml"); }
     @FXML private void goMissions()   { RouteurScene.goTo("enfant_missions.fxml"); }
     @FXML private void goJeux()       { RouteurScene.goTo("enfant_jeux.fxml"); }

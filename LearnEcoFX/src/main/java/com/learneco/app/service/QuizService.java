@@ -16,6 +16,11 @@ import com.learneco.app.util.InputValidator;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service métier des quiz.
+ * Il gère la visibilité Standard/Premium, la création de quiz personnalisés,
+ * les questions/réponses et l'enregistrement des tentatives enfant.
+ */
 public class QuizService {
     private final QuizDao quizDao;
     private final QuizQuestionDao quizQuestionDao;
@@ -39,9 +44,8 @@ public class QuizService {
     }
 
     /**
-     * Returns quizzes available to a user, with creator isolation for custom quizzes:
-     * - ADULT user: sees non-custom quizzes (filtered by premium) + custom quizzes they created
-     * - CHILD user: sees non-custom quizzes (filtered by premium) + custom quizzes created by their parent
+     * Retourne les quiz visibles pour un utilisateur.
+     * Un adulte voit ses quiz personnalisés ; un enfant voit ceux créés par son adulte référent.
      */
     public List<Quiz> listAvailableQuizzes(User user) {
         Long creatorUserId;
@@ -63,6 +67,7 @@ public class QuizService {
     }
 
     public long createCustomQuiz(User adultUser, String title, String description, boolean premiumQuiz) {
+        // La création de quiz personnalisés est une fonctionnalité premium adulte.
         accessControlService.requireAdult(adultUser);
         accessControlService.requirePremium(adultUser, "Creation de quiz personnalise");
         InputValidator.requireNonBlank(title, "Le titre du quiz est requis.");
@@ -71,11 +76,10 @@ public class QuizService {
     }
 
     /**
-     * Atomically creates a full custom quiz with all its questions and answers.
-     * If parsing the questions fails for any reason, the quiz header row is deleted
-     * so no invalid/incomplete quiz remains in the database.
+     * Crée un quiz complet avec ses questions et réponses.
+     * Si une erreur survient, le quiz créé au début est supprimé pour éviter un quiz incomplet.
      *
-     * @throws BusinessException if any validation or persistence step fails
+     * @throws BusinessException si la validation ou la persistance échoue.
      */
     public void createFullCustomQuiz(User adultUser, String title, String description,
                                      boolean premiumQuiz, String rawQuestions) {
@@ -83,11 +87,11 @@ public class QuizService {
         try {
             parseAndPersistQuestions(quizId, rawQuestions);
         } catch (Exception e) {
-            // Rollback: delete the orphan quiz header (FK CASCADE removes questions/answers)
+            // Annulation : la suppression du quiz supprime aussi ses questions/réponses par cascade.
             try {
                 quizDao.deleteById(quizId);
             } catch (Exception ignored) {
-                // Swallow cleanup error to propagate the original error
+                // On conserve l'erreur d'origine, plus utile pour l'utilisateur.
             }
             if (e instanceof BusinessException be) {
                 throw be;
@@ -113,8 +117,8 @@ public class QuizService {
     }
 
     /**
-     * Records a child's completed quiz attempt and immediately adds the earned score
-     * to the child's profile so rankings and statistics are updated in real time.
+     * Enregistre la tentative d'un enfant et ajoute immédiatement les points gagnés.
+     * Le classement et les statistiques restent ainsi à jour.
      */
     public long submitAttempt(User childUser, long quizId, int score, int maxScore) {
         if (childUser.getRole() != UserRole.CHILD) {
@@ -130,7 +134,7 @@ public class QuizService {
         long attemptId = quizAttemptDao.create(
             new QuizAttempt(0L, quizId, childUser.getId(), score, maxScore, LocalDateTime.now())
         );
-        // Update the child's score in child_profiles immediately — keeps ranking/statistics fresh
+        // Met à jour le score enfant immédiatement pour garder classement/statistiques cohérents.
         if (score > 0) {
             childProfileService.addScore(childUser.getId(), score);
         }
@@ -150,14 +154,13 @@ public class QuizService {
     }
 
     // -------------------------------------------------------------------------
-    // Private helpers
+    // Méthodes privées de préparation des questions et réponses.
     // -------------------------------------------------------------------------
 
     /**
-     * Parses the raw multi-line question string and persists all questions/answers.
-     * Format per line: "Question text|Answer*|Answer|Answer|Answer"
-     * The correct answer is marked with a trailing *.
-     * A minimum of one valid question with at least one correct answer is required.
+     * Analyse le texte multi-ligne et enregistre les questions/réponses.
+     * Format par ligne : "Question|BonneReponse*|Reponse|Reponse|Reponse".
+     * La bonne réponse est marquée par une étoile finale.
      */
     private void parseAndPersistQuestions(long quizId, String rawQuestions) {
         if (rawQuestions == null || rawQuestions.trim().isEmpty()) {

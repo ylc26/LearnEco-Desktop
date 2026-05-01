@@ -103,12 +103,18 @@ public class ParentDashboardController {
             welcomeLabel.setText("Bienvenue, " + currentUser.getUsername() + " (Enseignant)");
             subtitleLabel.setText("Suivez vos eleves et leurs activites");
             addChildButton.setText("+ Ajouter un eleve");
+            addChildButton.setDisable(false);
             tipLabel.setText("Conseil: une mission simple par jour cree une habitude durable.");
         } else {
             welcomeLabel.setText("Bienvenue, " + currentUser.getUsername() + " (Parent)");
             subtitleLabel.setText("Suivez vos enfants et leurs progres ecologiques");
-            addChildButton.setText("+ Ajouter un enfant");
-            tipLabel.setText("Conseil: valorisez les petites actions eco au quotidien.");
+            boolean standardLimitReached = !currentUser.isPremium()
+                && children.size() >= com.learneco.app.service.ChildProfileService.STANDARD_PARENT_MAX_CHILDREN;
+            addChildButton.setDisable(standardLimitReached);
+            addChildButton.setText(standardLimitReached ? "Limite standard atteinte" : "+ Ajouter un enfant");
+            tipLabel.setText(standardLimitReached
+                ? "Conseil: le compte Standard accepte 1 enfant. Passez en Premium pour en ajouter davantage."
+                : "Conseil: valorisez les petites actions eco au quotidien.");
         }
 
         // On reconstruit les cartes enfant à chaque refresh

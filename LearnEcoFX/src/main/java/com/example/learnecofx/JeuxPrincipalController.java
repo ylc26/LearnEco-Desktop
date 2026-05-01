@@ -6,9 +6,9 @@ import com.learneco.app.model.QuizAnswer;
 import com.learneco.app.model.QuizQuestion;
 import com.learneco.app.model.User;
 import com.learneco.app.model.enums.UserRole;
+import com.learneco.app.service.MiniGameService;
 import com.learneco.app.util.AlertUtil;
 import com.learneco.app.util.AssetCatalog;
-import com.learneco.app.util.DialogUtil;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -58,17 +58,18 @@ public class JeuxPrincipalController {
     @FXML private VBox quizReviewContainer;
 
     // Cartes des 3 mini-jeux
-    @FXML private VBox gameCard1, gameCard2, gameCard3;
+    @FXML private VBox gameCard1, gameCard2, gameCard3, gameCard4, gameCard5;
 
     // Icônes, badges premium, titres, descriptions, points et boutons pour chaque mini-jeu
-    @FXML private Label game1Icon, game2Icon, game3Icon;
-    @FXML private Label game1PremiumLabel, game2PremiumLabel, game3PremiumLabel;
-    @FXML private Label game1Title, game2Title, game3Title;
-    @FXML private Label game1Description, game2Description, game3Description;
-    @FXML private Label game1Points, game2Points, game3Points;
-    @FXML private Button game1Button, game2Button, game3Button;
+    @FXML private Label game1Icon, game2Icon, game3Icon, game4Icon, game5Icon;
+    @FXML private Label game1PremiumLabel, game2PremiumLabel, game3PremiumLabel, game4PremiumLabel, game5PremiumLabel;
+    @FXML private Label game1Title, game2Title, game3Title, game4Title, game5Title;
+    @FXML private Label game1Description, game2Description, game3Description, game4Description, game5Description;
+    @FXML private Label game1Points, game2Points, game3Points, game4Points, game5Points;
+    @FXML private Button game1Button, game2Button, game3Button, game4Button, game5Button;
 
     private User currentUser;
+    private static final int POINTS_PER_QUIZ_QUESTION = 5;
 
     // Données du quiz chargé : questions et leurs réponses possibles
     private List<QuizQuestion> currentQuestions = List.of();
@@ -110,11 +111,6 @@ public class JeuxPrincipalController {
             // On vérifie si la section mini-jeux est présente
             if (game1Title != null) {
                 // Les adultes non-premium ne peuvent pas accéder aux mini-jeux
-                if (currentUser.getRole() != UserRole.CHILD && !currentUser.isPremium()) {
-                    AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
-                    RouteurScene.goTo("jeux_quiz.fxml");
-                    return;
-                }
                 refreshMiniGamesSection();
             }
         } catch (Exception exception) {
@@ -154,7 +150,7 @@ public class JeuxPrincipalController {
         }
         QuizAnswer selectedAnswer = currentAnswers.get(currentQuestionIndex).get(selectedAnswerIndex);
         if (selectedAnswer.isCorrect()) {
-            currentScore += 10;
+            currentScore += POINTS_PER_QUIZ_QUESTION;
         }
         answerValidated = true;
         quizScoreLabel.setText("Score: " + currentScore + " pts");
@@ -202,6 +198,8 @@ public class JeuxPrincipalController {
     @FXML private void playMiniGame1() { playMiniGame(0); }
     @FXML private void playMiniGame2() { playMiniGame(1); }
     @FXML private void playMiniGame3() { playMiniGame(2); }
+    @FXML private void playMiniGame4() { playMiniGame(3); }
+    @FXML private void playMiniGame5() { playMiniGame(4); }
 
     // Navigation — adapte la destination selon le rôle (enfant ou adulte)
     @FXML private void goAccueil() { EtatApplication.goToHomeForCurrentUser(); }
@@ -219,10 +217,6 @@ public class JeuxPrincipalController {
 
     @FXML
     private void goMiniGames() {
-        if (currentUser.getRole() != UserRole.CHILD && !currentUser.isPremium()) {
-            AlertUtil.showWarning("Premium requis", "Mini-jeux reserves au premium.", "Les comptes standard n'ont pas acces aux mini-jeux.");
-            return;
-        }
         RouteurScene.goTo("jeux_mini.fxml");
     }
 
@@ -408,7 +402,7 @@ public class JeuxPrincipalController {
      * (uniquement pour les enfants — les adultes ne jouent pas vraiment).
      */
     private void endQuiz() {
-        int maxScore = currentQuestions.size() * 10;
+        int maxScore = currentQuestions.size() * POINTS_PER_QUIZ_QUESTION;
         quizProgressLabel.setText("Quiz termine - " + currentScore + " / " + maxScore + " pts");
         quizQuestionLabel.setText("Bravo ! Cliquez sur Recommencer pour rejouer.");
         quizScoreLabel.setText("Score final: " + currentScore + " pts");
@@ -500,6 +494,8 @@ public class JeuxPrincipalController {
         bindMiniGameCard(0, gameCard1, game1Icon, game1PremiumLabel, game1Title, game1Description, game1Points, game1Button);
         bindMiniGameCard(1, gameCard2, game2Icon, game2PremiumLabel, game2Title, game2Description, game2Points, game2Button);
         bindMiniGameCard(2, gameCard3, game3Icon, game3PremiumLabel, game3Title, game3Description, game3Points, game3Button);
+        bindMiniGameCard(3, gameCard4, game4Icon, game4PremiumLabel, game4Title, game4Description, game4Points, game4Button);
+        bindMiniGameCard(4, gameCard5, game5Icon, game5PremiumLabel, game5Title, game5Description, game5Points, game5Button);
     }
 
     /**
@@ -532,7 +528,11 @@ public class JeuxPrincipalController {
         descriptionLabel.setText(game.getDescription());
         pointsLabel.setText("+" + game.getPoints() + " pts");
         // Bouton désactivé si le jeu est premium et l'utilisateur ne l'est pas
-        playButton.setDisable(game.isPremium() && !currentUser.isPremium());
+        if (playButton != null) {
+            playButton.setVisible(currentUser.getRole() == UserRole.CHILD);
+            playButton.setManaged(currentUser.getRole() == UserRole.CHILD);
+            playButton.setDisable(game.isPremium() && !currentUser.isPremium());
+        }
     }
 
     /**
@@ -550,11 +550,11 @@ public class JeuxPrincipalController {
             return;
         }
         try {
-            if (currentUser.getRole() == UserRole.CHILD) {
-                // Seuls les enfants accumulent des points via les mini-jeux
-                EtatApplication.context().getChildProfileService().addScore(currentUser.getId(), game.getPoints());
-            }
-            DialogUtil.showInfo("Mini-jeu lance", game.getTitle(), "Session enregistree (+ " + game.getPoints() + " pts).");
+            EtatApplication.context().getMiniGameService().requirePlayableGame(currentUser, game.getId());
+            EtatApplication.setSelectedMiniGameId(game.getId());
+            RouteurScene.goTo(MiniGameService.MEMOIRE_ECO_TITLE.equalsIgnoreCase(game.getTitle())
+                ? "mini_game_memoire.fxml"
+                : "mini_game_calcul.fxml");
         } catch (Exception exception) {
             AlertUtil.showWarning("Action impossible", "Le mini-jeu ne peut pas etre lance.", exception.getMessage());
         }

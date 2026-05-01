@@ -5,6 +5,9 @@ import com.learneco.app.model.StatisticsSnapshot;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Accès aux instantanés statistiques historisés.
+ */
 public interface StatisticsSnapshotDao {
     long create(StatisticsSnapshot snapshot);
 

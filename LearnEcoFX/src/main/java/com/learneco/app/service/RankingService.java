@@ -16,9 +16,8 @@ public class RankingService {
     }
 
     /**
-     * Ranking for an adult user: ALL their own children sorted by score DESC.
-     * The selected child (childSelector) has no effect on the ranking scope —
-     * adults always see the full ranking of their children.
+     * Classement d'un adulte : tous ses enfants, triés par score décroissant.
+     * L'enfant sélectionné dans l'interface ne limite pas ce périmètre.
      */
     public List<ChildProfile> rankingForAdult(User adult) {
         accessControlService.requireAdult(adult);
@@ -28,8 +27,8 @@ public class RankingService {
     }
 
     /**
-     * Ranking for a child user: ONLY siblings (children belonging to the same adult),
-     * sorted by score DESC. Children never see children from other families.
+     * Classement d'un enfant : uniquement les profils rattachés au même adulte,
+     * afin qu'un enfant ne voie jamais les autres familles.
      */
     public List<ChildProfile> rankingForChild(User childUser) {
         ChildProfile self = childProfileService.requireById(childUser.getId());
@@ -37,15 +36,15 @@ public class RankingService {
     }
 
     // -------------------------------------------------------------------------
-    // Deprecated — kept for any legacy call sites; delegates to the correct method
+    // Anciennes signatures conservées pour compatibilité avec les appels existants.
     // -------------------------------------------------------------------------
-    /** @deprecated Use {@link #rankingForAdult(User)} instead. */
+    /** @deprecated Utiliser {@link #rankingForAdult(User)} à la place. */
     @Deprecated
     public List<ChildProfile> globalRanking() {
         return childProfileService.listAllActive();
     }
 
-    /** @deprecated Use {@link #rankingForAdult(User)} instead. */
+    /** @deprecated Utiliser {@link #rankingForAdult(User)} à la place. */
     @Deprecated
     public List<ChildProfile> rankingForAdult(User adult, Long ignoredSelectedChildId) {
         return rankingForAdult(adult);

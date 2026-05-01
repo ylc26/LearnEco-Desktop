@@ -15,6 +15,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Menu latéral adulte partagé avec les pages principales -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding>
                 <Insets top="24" right="16" bottom="24" left="16"/>
@@ -40,6 +41,7 @@
     </left>
 
     <center>
+        <!-- Tableau de bord parent : résumé des enfants suivis et accès à leur gestion -->
         <VBox spacing="24" styleClass="content-root">
             <padding>
                 <Insets top="28" right="32" bottom="28" left="32"/>
@@ -57,6 +59,7 @@
                         styleClass="validate-btn"/>
             </HBox>
 
+            <!-- Indicateurs calculés depuis les profils enfant et les validations de missions -->
             <HBox spacing="24">
                 <VBox spacing="12" styleClass="card-summary" prefWidth="260">
                     <Label text="Profils suivis" styleClass="card-title"/>
@@ -78,6 +81,7 @@
             </HBox>
 
             <Label text="Mes profils" styleClass="section-title"/>
+            <!-- Conteneur dynamique des cartes enfant créées côté contrôleur -->
             <FlowPane fx:id="profilesContainer" hgap="24" vgap="24" prefWrapLength="900"/>
 
             <VBox spacing="12" styleClass="tip-box">

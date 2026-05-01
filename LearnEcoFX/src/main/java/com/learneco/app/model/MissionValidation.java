@@ -4,6 +4,9 @@ import com.learneco.app.model.enums.MissionStatus;
 
 import java.time.LocalDateTime;
 
+/**
+ * Demande de validation d'une mission enfant, relue ensuite par un adulte.
+ */
 public class MissionValidation {
     private final long id;
     private final long missionId;

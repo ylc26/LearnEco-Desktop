@@ -2,6 +2,9 @@ package com.learneco.app.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Événement d'activité affiché dans l'historique : mission, quiz ou mini-jeu.
+ */
 public class ActivityEvent {
     private final long id;
     private final long childProfileId;
@@ -43,18 +46,19 @@ public class ActivityEvent {
         return createdAt;
     }
 
-    /** Formatted date for table display: "YYYY-MM-DD HH:mm" */
+    /** Date formatée pour les tableaux : "YYYY-MM-DD HH:mm". */
     public String getFormattedDate() {
         if (createdAt == null) return "—";
         String s = createdAt.toString().replace('T', ' ');
         return s.length() > 16 ? s.substring(0, 16) : s;
     }
 
-    /** Localised human-readable event type for table display */
+    /** Libellé lisible du type d'événement pour l'affichage. */
     public String getFormattedType() {
         return switch (eventType) {
             case "MISSION_VALIDATED" -> "Mission validée";
             case "QUIZ_COMPLETED"    -> "Quiz terminé";
+            case "MINI_GAME_PLAYED"  -> "Mini-jeu joue";
             default -> eventType;
         };
     }

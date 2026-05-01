@@ -18,6 +18,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Menu adulte : l'entrée paramètres reste active sur cette page -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding>
                 <Insets top="24" right="16" bottom="24" left="16"/>
@@ -60,6 +61,7 @@
                         <Label text="Gerez votre compte LearnEco+" styleClass="page-subtitle"/>
                     </VBox>
 
+                    <!-- Section compte : statut premium et accès aux demandes associées -->
                     <VBox spacing="18" styleClass="big-card">
                         <padding>
                             <Insets top="24" right="24" bottom="24" left="24"/>
@@ -96,6 +98,7 @@
                                 managed="false"/>
                     </VBox>
 
+                    <!-- Préférences de notifications conservées par le contrôleur -->
                     <VBox spacing="18" styleClass="big-card">
                         <padding>
                             <Insets top="24" right="24" bottom="24" left="24"/>
@@ -137,6 +140,7 @@
                         </HBox>
                     </VBox>
 
+                    <!-- Gestion de la confidentialité et des identifiants enfant -->
                     <VBox spacing="18" styleClass="big-card">
                         <padding>
                             <Insets top="24" right="24" bottom="24" left="24"/>
@@ -170,6 +174,7 @@
                         </HBox>
                     </VBox>
 
+                    <!-- Préférences visuelles et linguistiques de l'interface -->
                     <VBox spacing="18" styleClass="big-card">
                         <padding>
                             <Insets top="24" right="24" bottom="24" left="24"/>

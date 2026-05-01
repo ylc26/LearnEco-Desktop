@@ -4,6 +4,9 @@ import com.learneco.app.model.ChildBadge;
 
 import java.util.List;
 
+/**
+ * Accès aux badges attribués aux profils enfant.
+ */
 public interface ChildBadgeDao {
     void assign(long childProfileId, long badgeId);
 

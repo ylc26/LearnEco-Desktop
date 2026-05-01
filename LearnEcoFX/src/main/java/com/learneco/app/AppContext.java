@@ -153,11 +153,11 @@ public final class AppContext {
         ChildProfileService childProfileService   = new ChildProfileService(childProfileDao, badgeDao, childBadgeDao, accessControlService);
         MissionService missionService             = new MissionService(missionDao, missionValidationDao, childProfileService, accessControlService);
         QuizService quizService                   = new QuizService(quizDao, quizQuestionDao, quizAnswerDao, quizAttemptDao, childProfileService, accessControlService);
-        MiniGameService miniGameService           = new MiniGameService(miniGameDao);
+        MiniGameService miniGameService           = new MiniGameService(miniGameDao, childProfileService);
         BadgeService badgeService                 = new BadgeService(badgeDao, childBadgeDao, childProfileService, accessControlService);
         SettingsService settingsService           = new SettingsService(settingsDao);
         StatisticsService statisticsService       = new StatisticsService(
-            statisticsSnapshotDao, missionValidationDao, quizAttemptDao,
+            statisticsSnapshotDao, missionValidationDao, quizAttemptDao, miniGameDao,
             badgeService, childProfileService, accessControlService, activityLogDao
         );
         RankingService rankingService             = new RankingService(childProfileService, accessControlService);

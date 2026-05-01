@@ -16,6 +16,7 @@
             styleClass="root-container">
 
     <center>
+        <!-- Formulaire adulte pour créer une mission personnalisée -->
         <VBox spacing="18" maxWidth="520" alignment="TOP_LEFT" styleClass="content-root">
             <padding>
                 <Insets top="30" right="30" bottom="30" left="30"/>
@@ -38,6 +39,7 @@
                           wrapText="true"/>
             </VBox>
 
+            <!-- Catalogue d'icônes injecté par le contrôleur pour personnaliser la mission -->
             <VBox spacing="10">
                 <Label text="Icone" styleClass="page-subtitle"/>
                 <FlowPane fx:id="iconCatalogPane" hgap="10" vgap="10" prefWrapLength="420"/>
@@ -48,6 +50,7 @@
                 <TextField fx:id="pointsField"/>
             </VBox>
 
+            <!-- Boutons de soumission : le contrôleur gère la validation et la persistance -->
             <HBox spacing="14">
                 <Button text="Creer la mission"
                         onAction="#createMission"

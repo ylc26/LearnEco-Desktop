@@ -4,6 +4,9 @@ import com.learneco.app.model.enums.SubscriptionStatus;
 
 import java.time.LocalDateTime;
 
+/**
+ * Abonnement premium simulé, lié à un utilisateur parent ou enseignant.
+ */
 public class Subscription {
     private final long id;
     private final long userId;

@@ -15,6 +15,7 @@
             styleClass="root-bg">
 
     <left>
+        <!-- Navigation dédiée à l'espace enfant -->
         <VBox prefWidth="230.0" styleClass="sidebar">
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="12" prefHeight="80" styleClass="sidebar-top">
@@ -59,6 +60,7 @@
                         </children>
                     </VBox>
 
+                    <!-- Liste dynamique des missions que l'enfant peut consulter ou demander à valider -->
                     <VBox spacing="18">
                         <padding><Insets top="0" right="24" bottom="24" left="24"/></padding>
                         <children>

@@ -17,6 +17,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Menu adulte conservant le style commun de l'application -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding>
                 <Insets top="24" right="16" bottom="24" left="16"/>
@@ -52,6 +53,7 @@
                         <Insets top="28" right="32" bottom="28" left="32"/>
                     </padding>
 
+                    <!-- En-tête avec filtre enfant et création de mission personnalisée -->
                     <HBox alignment="CENTER_LEFT">
                         <VBox spacing="6">
                             <Label fx:id="pageTitleLabel" text="Missions" styleClass="page-title"/>
@@ -62,6 +64,7 @@
                         <Button fx:id="addMissionButton" text="+ Ajouter mission" onAction="#openAddMission" styleClass="purple-btn"/>
                     </HBox>
 
+                    <!-- Cartes de missions et validations créées dynamiquement par le contrôleur -->
                     <FlowPane fx:id="missionsContainer" hgap="18" vgap="18" prefWrapLength="880"/>
 
                     <VBox spacing="12" styleClass="tip-box">

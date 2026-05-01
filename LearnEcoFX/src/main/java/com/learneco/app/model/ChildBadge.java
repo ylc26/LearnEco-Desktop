@@ -2,6 +2,9 @@ package com.learneco.app.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Association entre un enfant et un badge obtenu, avec sa date d'attribution.
+ */
 public class ChildBadge {
     private final long childProfileId;
     private final long badgeId;

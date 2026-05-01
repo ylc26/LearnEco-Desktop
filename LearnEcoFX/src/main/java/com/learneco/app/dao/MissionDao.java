@@ -5,6 +5,9 @@ import com.learneco.app.model.Mission;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Accès aux missions écologiques, communes ou personnalisées.
+ */
 public interface MissionDao {
     Optional<Mission> findById(long id);
 

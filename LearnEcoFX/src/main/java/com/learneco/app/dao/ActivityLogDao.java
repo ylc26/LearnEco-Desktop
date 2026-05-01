@@ -6,8 +6,8 @@ import java.util.List;
 
 public interface ActivityLogDao {
     /**
-     * Returns all activity events for a child (mission validations + quiz completions),
-     * ordered by date descending.
+     * Retourne tous les événements d'activité d'un enfant
+     * (missions validées, quiz terminés et mini-jeux joués), du plus récent au plus ancien.
      */
     List<ActivityEvent> findByChild(long childProfileId);
 }

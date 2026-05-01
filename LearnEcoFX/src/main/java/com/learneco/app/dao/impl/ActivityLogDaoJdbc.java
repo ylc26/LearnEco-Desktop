@@ -19,12 +19,9 @@ public class ActivityLogDaoJdbc implements ActivityLogDao {
     }
 
     /**
-     * Returns a combined, time-ordered list of:
-     *   - missions validated (from mission_validations JOIN missions)
-     *   - quiz attempts completed (from quiz_attempts JOIN quizzes)
-     *
-     * No separate activity_log table needed — we derive events from existing tables.
-     * Each quiz attempt is ONE row (one event per quiz completed).
+     * Reconstruit l'historique d'activité à partir des tables existantes :
+     * missions validées, tentatives de quiz et parties de mini-jeux.
+     * Une table activity_log séparée n'est donc pas nécessaire.
      */
     @Override
     public List<ActivityEvent> findByChild(long childProfileId) {
@@ -53,6 +50,19 @@ public class ActivityLogDaoJdbc implements ActivityLogDao {
             JOIN quizzes q ON q.id = qa.quiz_id
             WHERE qa.child_profile_id = ?
 
+            UNION ALL
+
+            -- Ajoute les mini-jeux terminés à l'historique premium.
+            SELECT mga.id              AS id,
+                   mga.child_profile_id AS child_profile_id,
+                   'MINI_GAME_PLAYED'  AS event_type,
+                   mg.title            AS description,
+                   mga.points_awarded  AS points,
+                   mga.attempted_at    AS created_at
+            FROM mini_game_attempts mga
+            JOIN mini_games mg ON mg.id = mga.mini_game_id
+            WHERE mga.child_profile_id = ?
+
             ORDER BY created_at DESC
             """;
         List<ActivityEvent> events = new ArrayList<>();
@@ -60,6 +70,7 @@ public class ActivityLogDaoJdbc implements ActivityLogDao {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, childProfileId);
             statement.setLong(2, childProfileId);
+            statement.setLong(3, childProfileId);
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     events.add(new ActivityEvent(

@@ -9,25 +9,26 @@ public interface QuizDao {
     Optional<Quiz> findById(long id);
 
     /**
-     * Legacy method kept for backward compatibility. Prefer {@link #findAvailableForUser}.
+     * Ancienne méthode conservée pour compatibilité.
+     * Préférer {@link #findAvailableForUser(boolean, Long)}.
      */
     List<Quiz> findActiveForPremium(boolean premium);
 
     /**
-     * Returns active quizzes visible to a specific user:
-     * - non-custom quizzes filtered by premium tier
-     * - custom quizzes ONLY if created by creatorUserId (enforces creator isolation)
+     * Retourne les quiz actifs visibles pour un utilisateur :
+     * - les quiz standards filtrés selon le statut premium ;
+     * - les quiz personnalisés uniquement s'ils appartiennent au créateur demandé.
      *
-     * @param premium       true if the user has a premium account
-     * @param creatorUserId the user ID whose custom quizzes are visible (adult ID or parent ID for children)
+     * @param premium       vrai si l'utilisateur possède un compte premium.
+     * @param creatorUserId identifiant adulte dont les quiz personnalisés sont visibles.
      */
     List<Quiz> findAvailableForUser(boolean premium, Long creatorUserId);
 
     long createCustomQuiz(Quiz quiz);
 
     /**
-     * Deletes a quiz by ID. Cascades to quiz_questions and quiz_answers via FK.
-     * Used for rollback when quiz creation fails after the header row is inserted.
+     * Supprime un quiz par identifiant.
+     * Les questions et réponses sont supprimées par cascade en base.
      */
     void deleteById(long quizId);
 }

@@ -10,24 +10,25 @@
       fx:controller="com.example.learnecofx.ConnexionController"
       style="-fx-padding: 40;">
 
-   <!-- Logo -->
+   <!-- Identité visuelle de la page de connexion -->
    <Label text="●" style="-fx-text-fill: #12c94b; -fx-font-size: 60px;" />
    <Label text="LearnEco+" style="-fx-font-size: 26px; -fx-font-weight: bold;" />
    <Label text="Apprendre l'écologie en s'amusant" />
 
-   <!-- Username -->
+   <!-- Champ identifiant utilisé par tous les rôles -->
    <VBox spacing="5" maxWidth="400">
       <Label text="Nom d'utilisateur" />
       <TextField fx:id="usernameField" promptText="Entrez votre nom" />
    </VBox>
 
-   <!-- Password -->
+   <!-- Champ mot de passe vérifié par le service d'authentification -->
    <VBox spacing="5" maxWidth="400">
       <Label text="Mot de passe" />
       <PasswordField fx:id="passwordField" promptText="********" />
    </VBox>
 
    <!-- Choix rôle -->
+   <!-- Choix du rôle pour orienter la connexion vers le bon espace -->
    <Label text="Je suis un(e)" />
 
    <HBox spacing="10" alignment="CENTER">
@@ -36,7 +37,7 @@
       <ToggleButton fx:id="enfantBtn" text="Enfant" />
    </HBox>
 
-   <!-- Bouton login -->
+   <!-- Connexion au compte existant -->
    <Button text="Se connecter"
            onAction="#onLogin"
            style="-fx-background-color: #12c94b; -fx-text-fill: white; -fx-font-size: 16px; -fx-padding: 10 20 10 20;" />

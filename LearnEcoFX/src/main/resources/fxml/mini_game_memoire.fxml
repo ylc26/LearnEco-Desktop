@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.example.learnecofx.MiniJeuMemoireController"
+            prefWidth="1200.0" prefHeight="780.0"
+            styleClass="root-bg">
+
+    <left>
+        <VBox prefWidth="230" styleClass="sidebar">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="12" prefHeight="80" styleClass="sidebar-top">
+                    <children>
+                        <Label text="LearnEco+" styleClass="brand-text"/>
+                    </children>
+                    <padding><Insets top="20" right="20" bottom="20" left="16"/></padding>
+                </HBox>
+
+                <VBox spacing="8" styleClass="menu-box">
+                    <children>
+                        <Button text="Retour" styleClass="menu-btn" onAction="#backToGames"/>
+                        <Button text="Jeux" styleClass="menu-btn-active"/>
+                    </children>
+                    <padding><Insets top="18" right="12" bottom="18" left="12"/></padding>
+                </VBox>
+
+                <Region VBox.vgrow="ALWAYS"/>
+                <Button text="Retour aux jeux" styleClass="logout-btn" onAction="#backToGames"/>
+            </children>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="22" styleClass="main-area">
+            <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
+
+            <VBox spacing="6" styleClass="page-header">
+                <padding><Insets top="0" right="0" bottom="20" left="0"/></padding>
+                <children>
+                    <Label fx:id="titleLabel" text="Memoire eco" styleClass="page-title"/>
+                    <Label fx:id="subtitleLabel" text="Retrouve les paires pour gagner des points." styleClass="page-subtitle" wrapText="true"/>
+                </children>
+            </VBox>
+
+            <!-- Plateau du jeu mémoire : les cartes sont révélées par le contrôleur -->
+            <VBox fx:id="playBox" spacing="18" maxWidth="640" styleClass="dashboard-card">
+                <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+                <children>
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="progressLabel" text="Paires 0 / 3" styleClass="small-muted"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Objectif : 3 paires" styleClass="green-text"/>
+                    </HBox>
+                    <FlowPane hgap="12" vgap="12" prefWrapLength="500">
+                        <children>
+                            <Button fx:id="card1Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard1"/>
+                            <Button fx:id="card2Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard2"/>
+                            <Button fx:id="card3Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard3"/>
+                            <Button fx:id="card4Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard4"/>
+                            <Button fx:id="card5Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard5"/>
+                            <Button fx:id="card6Button" text="?" prefWidth="150" prefHeight="72" styleClass="quiz-answer" onAction="#revealCard6"/>
+                        </children>
+                    </FlowPane>
+                    <Label fx:id="feedbackLabel" text="" wrapText="true" styleClass="pending-text"/>
+                </children>
+            </VBox>
+
+            <!-- Résumé de fin : score, paires trouvées, réussite et points gagnés -->
+            <VBox fx:id="resultBox" spacing="16" maxWidth="640" styleClass="dashboard-card" visible="false" managed="false">
+                <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+                <children>
+                    <Label text="Partie terminee" styleClass="section-title"/>
+                    <Label fx:id="resultLabel" text="" wrapText="true" styleClass="green-text"/>
+                    <Button text="Retour aux jeux" styleClass="menu-btn-active" onAction="#backToGames"/>
+                </children>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

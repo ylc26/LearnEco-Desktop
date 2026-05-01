@@ -65,6 +65,7 @@
                     <FlowPane hgap="20" vgap="20" prefWrapLength="1000">
                         <padding><Insets left="24" right="24"/></padding>
                         <children>
+                            <!-- Cartes de mini-jeux visibles par l'enfant avec bouton Jouer -->
                             <VBox fx:id="gameCard1" prefWidth="260" spacing="12" styleClass="dashboard-card">
                                 <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
                                 <children>
@@ -109,10 +110,41 @@
                                     <Label fx:id="game3UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
                                 </children>
                             </VBox>
+
+                            <VBox fx:id="gameCard4" prefWidth="260" spacing="12" styleClass="dashboard-card">
+                                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                                <children>
+                                    <HBox>
+                                        <Label fx:id="game4Title" text="Mini-jeu 4" styleClass="card-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="game4PremiumLabel" text="" styleClass="premium-badge"/>
+                                    </HBox>
+                                    <Label fx:id="game4Description" text="Description" wrapText="true" styleClass="page-subtitle"/>
+                                    <Label fx:id="game4Points" text="+0 pts" styleClass="row-score-green"/>
+                                    <Button fx:id="game4PlayButton" text="Jouer" styleClass="menu-btn" onAction="#playMemo"/>
+                                    <Label fx:id="game4UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
+                                </children>
+                            </VBox>
+
+                            <VBox fx:id="gameCard5" prefWidth="260" spacing="12" styleClass="dashboard-card">
+                                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                                <children>
+                                    <HBox>
+                                        <Label fx:id="game5Title" text="Mini-jeu 5" styleClass="card-label"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="game5PremiumLabel" text="" styleClass="premium-badge"/>
+                                    </HBox>
+                                    <Label fx:id="game5Description" text="Description" wrapText="true" styleClass="page-subtitle"/>
+                                    <Label fx:id="game5Points" text="+0 pts" styleClass="row-score-green"/>
+                                    <Button fx:id="game5PlayButton" text="Jouer" styleClass="menu-btn" onAction="#playChasse"/>
+                                    <Label fx:id="game5UpgradeLabel" text="Passer a Premium pour jouer" styleClass="upgrade-text" visible="false"/>
+                                </children>
+                            </VBox>
                         </children>
                     </FlowPane>
 
                     <!-- Section Quiz -->
+                    <!-- Zone de quiz enfant : sélection, réponses et résultat détaillé -->
                     <VBox spacing="12" styleClass="dashboard-card">
                         <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
                         <children>
@@ -135,6 +167,7 @@
                                     <Button fx:id="quizAnswer4Btn" text="" prefWidth="380" styleClass="menu-btn" onAction="#selectAnswer4"/>
                                 </children>
                             </VBox>
+                            <VBox fx:id="quizResultBox" spacing="8" visible="false" managed="false"/>
                             <Button fx:id="startQuizBtn" text="Commencer" styleClass="menu-btn-active" onAction="#startQuiz"/>
                         </children>
                     </VBox>

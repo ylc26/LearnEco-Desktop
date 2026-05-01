@@ -2,6 +2,9 @@ package com.learneco.app.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Tentative de quiz terminée par un enfant, utilisée pour les points et statistiques.
+ */
 public class QuizAttempt {
     private final long id;
     private final long quizId;

@@ -5,6 +5,9 @@ import com.learneco.app.model.ChildProfile;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Accès aux profils enfant et à leurs informations de connexion.
+ */
 public interface ChildProfileDao {
     long create(ChildProfile profile, String password);
 

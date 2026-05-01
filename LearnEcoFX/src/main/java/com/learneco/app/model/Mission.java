@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Mission écologique proposée à l'enfant, avec ses points et son état actif.
+ */
 public class Mission {
     private final long id;
     private final String title;

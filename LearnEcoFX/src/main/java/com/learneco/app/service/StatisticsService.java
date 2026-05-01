@@ -1,6 +1,7 @@
 package com.learneco.app.service;
 
 import com.learneco.app.dao.ActivityLogDao;
+import com.learneco.app.dao.MiniGameDao;
 import com.learneco.app.dao.MissionValidationDao;
 import com.learneco.app.dao.QuizAttemptDao;
 import com.learneco.app.dao.StatisticsSnapshotDao;
@@ -13,10 +14,15 @@ import com.learneco.app.model.User;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service de statistiques.
+ * Il agrège les données provenant des missions, quiz, mini-jeux et badges.
+ */
 public class StatisticsService {
     private final StatisticsSnapshotDao statisticsSnapshotDao;
     private final MissionValidationDao missionValidationDao;
     private final QuizAttemptDao quizAttemptDao;
+    private final MiniGameDao miniGameDao;
     private final BadgeService badgeService;
     private final ChildProfileService childProfileService;
     private final AccessControlService accessControlService;
@@ -25,6 +31,7 @@ public class StatisticsService {
     public StatisticsService(StatisticsSnapshotDao statisticsSnapshotDao,
                              MissionValidationDao missionValidationDao,
                              QuizAttemptDao quizAttemptDao,
+                             MiniGameDao miniGameDao,
                              BadgeService badgeService,
                              ChildProfileService childProfileService,
                              AccessControlService accessControlService,
@@ -32,6 +39,7 @@ public class StatisticsService {
         this.statisticsSnapshotDao = statisticsSnapshotDao;
         this.missionValidationDao = missionValidationDao;
         this.quizAttemptDao = quizAttemptDao;
+        this.miniGameDao = miniGameDao;
         this.badgeService = badgeService;
         this.childProfileService = childProfileService;
         this.accessControlService = accessControlService;
@@ -39,6 +47,7 @@ public class StatisticsService {
     }
 
     public long captureSnapshot(long childProfileId, int totalScore, int miniGamesPlayed) {
+        // Le compteur de mini-jeux vient désormais des tentatives réelles enregistrées.
         long missionsCompleted = missionValidationDao.countValidatedByChild(childProfileId);
         long quizzesCompleted = quizAttemptDao.countByChild(childProfileId);
         int level = ChildProfileService.levelForScore(totalScore);
@@ -49,7 +58,7 @@ public class StatisticsService {
             level,
             Math.toIntExact(missionsCompleted),
             Math.toIntExact(quizzesCompleted),
-            miniGamesPlayed,
+                Math.toIntExact(miniGameDao.countAttemptsByChild(childProfileId)),
             LocalDateTime.now()
         );
         return statisticsSnapshotDao.create(snapshot);
@@ -64,9 +73,14 @@ public class StatisticsService {
             .orElseThrow(() -> new BusinessException("Aucune statistique disponible."));
     }
 
+    public long miniGamesPlayedForChild(long childProfileId) {
+        // Utilisé par les écrans statistiques pour éviter une dépendance aux anciens snapshots.
+        return miniGameDao.countAttemptsByChild(childProfileId);
+    }
+
     /**
-     * Returns the combined activity history for a child (missions validated + quizzes completed),
-     * ordered newest-first. Only call this for premium users.
+     * Retourne l'historique combiné d'un enfant, du plus récent au plus ancien.
+     * L'appelant garde la responsabilité de réserver cet affichage aux comptes premium.
      */
     public List<ActivityEvent> activityHistoryForChild(long childProfileId) {
         return activityLogDao.findByChild(childProfileId);
@@ -81,6 +95,7 @@ public class StatisticsService {
     }
 
     public StatisticsOverview buildOverviewForChild(long childProfileId) {
+        // Synchronise les badges de niveau avant d'afficher le tableau de bord statistique.
         childProfileService.synchronizeLevelBadges(childProfileId);
         ChildProfile child = childProfileService.requireById(childProfileId);
         long missionsCompleted = missionValidationDao.countValidatedByChild(childProfileId);

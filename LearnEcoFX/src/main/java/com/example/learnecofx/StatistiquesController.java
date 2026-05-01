@@ -206,8 +206,7 @@ public class StatistiquesController {
             StatisticsOverview overview = EtatApplication.context().getStatisticsService().buildOverviewForChild(child.getId());
 
             // Pour les mini-jeux joués, on prend la valeur du snapshot le plus récent
-            List<StatisticsSnapshot> snapshots = EtatApplication.context().getStatisticsService().historyForChild(child.getId());
-            int miniGames = snapshots.isEmpty() ? 0 : snapshots.get(0).getMiniGamesPlayed();
+            long miniGames = EtatApplication.context().getStatisticsService().miniGamesPlayedForChild(child.getId());
 
             scoreLabel.setText(String.valueOf(overview.getTotalScore()));
             niveauLabel.setText(String.valueOf(overview.getLevel()));

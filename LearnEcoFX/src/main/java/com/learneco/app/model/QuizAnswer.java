@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Réponse possible d'une question de quiz, avec l'indication de bonne réponse.
+ */
 public class QuizAnswer {
     private final long id;
     private final long questionId;

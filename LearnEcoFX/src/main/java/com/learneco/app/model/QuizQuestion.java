@@ -1,5 +1,8 @@
 package com.learneco.app.model;
 
+/**
+ * Question appartenant à un quiz, ordonnée pour l'affichage côté enfant.
+ */
 public class QuizQuestion {
     private final long id;
     private final long quizId;

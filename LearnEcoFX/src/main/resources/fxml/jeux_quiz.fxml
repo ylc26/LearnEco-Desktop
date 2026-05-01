@@ -18,6 +18,7 @@
             styleClass="root-container">
 
     <left>
+        <!-- Navigation adulte autour des quiz et mini-jeux -->
         <VBox prefWidth="250.0" spacing="20.0" styleClass="sidebar">
             <padding><Insets top="24" right="16" bottom="24" left="16"/></padding>
 
@@ -49,6 +50,7 @@
                 <VBox spacing="24" styleClass="content-root">
                     <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
 
+                    <!-- Sélecteur du quiz actuellement consulté ou joué selon le rôle -->
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <VBox spacing="6">
                             <Label text="Quiz et Mini-jeux" styleClass="page-title"/>
@@ -63,12 +65,14 @@
                         <Button text="Mini-jeux" styleClass="toggle-tab" onAction="#goMiniGames"/>
                     </HBox>
 
+                    <!-- Bouton visible uniquement pour les adultes premium via le contrôleur -->
                     <Button fx:id="createQuizButton"
                             text="+ Creer un quiz personnalise"
                             onAction="#openCreateQuiz"
                             styleClass="purple-btn"
                             maxWidth="300"/>
 
+                    <!-- Zone quiz : interactive pour l'enfant, lecture seule pour parent/enseignant -->
                     <VBox spacing="18" styleClass="big-card" maxWidth="860">
                         <padding><Insets top="28" right="28" bottom="28" left="28"/></padding>
 
@@ -90,6 +94,7 @@
                         <Button fx:id="answer3Btn" text="Reponse 3" styleClass="quiz-answer" onAction="#selectAnswer3"/>
                         <Button fx:id="answer4Btn" text="Reponse 4" styleClass="quiz-answer" onAction="#selectAnswer4"/>
 
+                        <!-- Récapitulatif des réponses utilisé lorsque l'adulte consulte le quiz -->
                         <VBox fx:id="quizReviewContainer" spacing="12" visible="false" managed="false"/>
 
                         <HBox fx:id="quizActionsBox" spacing="12">

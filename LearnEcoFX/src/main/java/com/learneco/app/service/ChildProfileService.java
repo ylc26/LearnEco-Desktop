@@ -14,10 +14,16 @@ import com.learneco.app.util.PasswordUtil;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Service métier des profils enfant.
+ * Il gère la création, la limite Standard/Premium, le score, le niveau et les badges automatiques.
+ */
 public class ChildProfileService {
-    /** Maximum number of children for a non-premium parent. Premium parents have no limit. */
-    private static final long STANDARD_PARENT_MAX_CHILDREN = 5;
+    /** Nombre maximum d'enfants pour un parent non premium. Les parents premium n'ont pas de limite. */
+    public static final long STANDARD_PARENT_MAX_CHILDREN = 1;
+    // Chaque palier de 100 points fait monter l'enfant d'un niveau.
     private static final int POINTS_PER_LEVEL = 100;
+    // Niveaux qui déclenchent automatiquement l'attribution d'un badge.
     private static final List<Integer> LEVEL_BADGE_THRESHOLDS = List.of(1, 5, 10, 20);
 
     private final ChildProfileDao childProfileDao;
@@ -45,8 +51,8 @@ public class ChildProfileService {
     }
 
     /**
-     * Returns all active children for a given adult owner ID, sorted by score DESC.
-     * Used internally by RankingService for child-scoped ranking (finding siblings).
+     * Retourne les enfants actifs d'un adulte, triés par score décroissant.
+     * Utilisé par le classement pour comparer les enfants d'un même adulte.
      */
     public List<ChildProfile> listByAdultOwnerIdSortedByScore(long adultOwnerId) {
         return childProfileDao.findByAdultOwner(adultOwnerId).stream()
@@ -58,8 +64,8 @@ public class ChildProfileService {
         accessControlService.requireAdult(adult);
         validateChildInput(displayName, age, avatar, loginUsername, password);
 
-        // Only non-premium parents are subject to the 5-child limit.
-        // Premium parents (and teachers) may have unlimited children.
+        // Seuls les parents standard sont limités à un enfant.
+        // Les parents premium et les enseignants peuvent créer plusieurs profils.
         if (adult.getRole() == UserRole.PARENT && !adult.isPremium()) {
             long current = childProfileDao.countByAdultOwner(adult.getId());
             if (current >= STANDARD_PARENT_MAX_CHILDREN) {
@@ -124,17 +130,21 @@ public class ChildProfileService {
     }
 
     public void addScore(long childId, int points) {
+        // Les scores nuls ou négatifs ne doivent pas modifier la progression.
         if (points <= 0) {
             return;
         }
+        // Le DAO met à jour le score et recalcule le niveau dans la même opération.
         childProfileDao.addScoreAndRefreshLevel(childId, points);
         unlockLevelBadges(childId);
     }
 
+    // Réapplique les badges de niveau, utile quand les statistiques sont consultées.
     public void synchronizeLevelBadges(long childId) {
         unlockLevelBadges(childId);
     }
 
+    // Formule unique de conversion score -> niveau.
     public static int levelForScore(int score) {
         return (Math.max(score, 0) / POINTS_PER_LEVEL) + 1;
     }
@@ -195,6 +205,7 @@ public class ChildProfileService {
     }
 
     private void unlockLevelBadges(long childId) {
+        // Parcourt tous les seuils atteints et attribue les badges manquants.
         ChildProfile child = requireById(childId);
         for (int threshold : LEVEL_BADGE_THRESHOLDS) {
             if (child.getLevel() >= threshold) {
@@ -204,6 +215,7 @@ public class ChildProfileService {
     }
 
     private long levelBadgeId(int level) {
+        // Réutilise le badge existant ou le crée si la base ne le contient pas encore.
         String name = "Badge niveau " + level;
         return badgeDao.findActive().stream()
             .filter(badge -> name.equalsIgnoreCase(badge.getName()))
