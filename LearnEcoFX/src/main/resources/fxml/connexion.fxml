@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
@@ -11,9 +11,9 @@
       style="-fx-padding: 40;">
 
    <!-- Logo -->
-   <Label text="â—" style="-fx-text-fill: #12c94b; -fx-font-size: 60px;" />
+   <Label text="●" style="-fx-text-fill: #12c94b; -fx-font-size: 60px;" />
    <Label text="LearnEco+" style="-fx-font-size: 26px; -fx-font-weight: bold;" />
-   <Label text="Apprendre l'Ã©cologie en s'amusant" />
+   <Label text="Apprendre l'écologie en s'amusant" />
 
    <!-- Username -->
    <VBox spacing="5" maxWidth="400">
@@ -27,7 +27,7 @@
       <PasswordField fx:id="passwordField" promptText="********" />
    </VBox>
 
-   <!-- Choix rÃ´le -->
+   <!-- Choix rôle -->
    <Label text="Je suis un(e)" />
 
    <HBox spacing="10" alignment="CENTER">
@@ -41,11 +41,11 @@
            onAction="#onLogin"
            style="-fx-background-color: #12c94b; -fx-text-fill: white; -fx-font-size: 16px; -fx-padding: 10 20 10 20;" />
 
-   <!-- CrÃ©ation compte -->
-   <Button text="CrÃ©er compte Parent"
+   <!-- Création compte -->
+   <Button text="Créer compte Parent"
            onAction="#onCreateParent" />
 
-   <Button text="CrÃ©er compte Enseignant"
+   <Button text="Créer compte Enseignant"
            onAction="#onCreateTeacher" />
 
 </VBox>

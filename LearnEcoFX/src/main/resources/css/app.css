@@ -499,6 +499,7 @@
     -fx-min-width: 72px;
     -fx-min-height: 54px;
     -fx-font-size: 24px;
+    -fx-font-family: "Segoe UI Emoji";
     -fx-background-color: #f3f4f6;
     -fx-background-radius: 12;
     -fx-border-radius: 12;
@@ -520,6 +521,7 @@
 .avatar-silver,
 .avatar-bronze {
     -fx-font-size: 34px;
+    -fx-font-family: "Segoe UI Emoji";
     -fx-alignment: CENTER;
     -fx-min-width: 84px;
     -fx-min-height: 84px;
